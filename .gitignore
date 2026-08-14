@@ -20,6 +20,8 @@ template/node_modules
 # and removed again by postpack. Never committed: template/ at the root is the
 # original.
 /packages/create-react-agent-stack/template/
+/packages/create-react-agent-stack/README.md
+/packages/create-react-agent-stack/LICENSE
 
 # Written by cli:pack for inspection before a publish.
 *.tgz

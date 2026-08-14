@@ -17,9 +17,9 @@
     "dry": "bun run packages/create-react-agent-stack/index.ts --dry-run",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "cli:pack": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && npm pack --workspace create-react-agent-stack --pack-destination . ; rm -rf packages/create-react-agent-stack/template",
-    "cli:publish": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && npm publish --workspace create-react-agent-stack --access public ${NPM_OTP:+--otp=$NPM_OTP} ; rm -rf packages/create-react-agent-stack/template",
-    "_comment:cli:publish": "npm asks for a one-time password when 2FA is on, and the prompt cannot be answered by a script, so the code comes in as NPM_OTP: NPM_OTP=123456 bun run cli:publish. The template copy is removed on either path."
+    "cli:pack": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && cp README.md LICENSE packages/create-react-agent-stack/ && npm pack --workspace create-react-agent-stack --pack-destination . ; rm -rf packages/create-react-agent-stack/template packages/create-react-agent-stack/README.md packages/create-react-agent-stack/LICENSE",
+    "cli:publish": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && cp README.md LICENSE packages/create-react-agent-stack/ && npm publish --workspace create-react-agent-stack --access public ${NPM_OTP:+--otp=$NPM_OTP} ; rm -rf packages/create-react-agent-stack/template packages/create-react-agent-stack/README.md packages/create-react-agent-stack/LICENSE",
+    "_comment:cli:publish": "npm asks for a one-time password when 2FA is on and a script cannot answer the prompt, so the code comes in as NPM_OTP: NPM_OTP=123456 bun run cli:publish. README.md, LICENSE and template/ are copied in because npm only ships what sits in the package directory, and they are copied by this script rather than by prepack: npm skips lifecycle scripts when ignore-scripts is configured, and the resulting tarball is broken silently. Everything copied is removed on either path."
   },
   "devDependencies": {
     "@types/bun": "1.3.14",

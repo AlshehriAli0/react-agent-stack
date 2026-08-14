@@ -30,7 +30,7 @@ None of them fail a command, so nothing stops the code from landing.
 Plain React is not the safe part either. Across eight models on the same React tasks, every one introduced new issues,
 17 to 67 per 100 trials, and 77% of them were bugs rather than taste.
 
-[![New issues per 100 trials, eight models](.github/assets/react-issues-per-100-trials.jpeg)](https://x.com/aidenybai/status/2077422965332037679)
+[![New issues per 100 trials, eight models](https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/react-issues-per-100-trials.jpeg)](https://x.com/aidenybai/status/2077422965332037679)
 
 Chart by [@aidenybai](https://x.com/aidenybai/status/2077422965332037679). React Native is the same job with much less
 training data, and it punishes the same mistakes harder: a phone has a fraction of a laptop's CPU and a JS thread it
@@ -69,7 +69,7 @@ The same app, built twice by the same model from the same words. Once here, once
 | blind judge, six questions       | **2x the score**                     |
 | right doc opened before any code | **100%**                             |
 
-[Read the eval](eval/README.md): both finished apps, both request texts, the frozen key and every script are
+[Read the eval](https://github.com/AlshehriAli0/react-agent-stack/blob/main/eval/README.md): both finished apps, both request texts, the frozen key and every script are
 committed, so each number can be checked against the code that produced it.
 
 ## The stack
