@@ -89,8 +89,12 @@ jobs:
           git config user.name "${GITHUB_ACTOR}"
           git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
           git commit -am "release: create-react-agent-stack v${VERSION}"
-          git tag "v${VERSION}"
-          git push origin HEAD --follow-tags
+          # Annotated, and pushed by name. --follow-tags ignores a lightweight tag,
+          # which is how the first successful publish ended with no tag on the remote
+          # and no release: gh had nothing to attach one to.
+          git tag -a "v${VERSION}" -m "create-react-agent-stack v${VERSION}"
+          git push origin HEAD
+          git push origin "v${VERSION}"
 
       # No NODE_AUTH_TOKEN. The OIDC claim is the credential, and npm attaches
       # provenance to the published version because of it.
