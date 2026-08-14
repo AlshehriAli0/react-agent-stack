@@ -1,0 +1,303 @@
+=== open-detail
+--- action: agent-device press @e9 --settle
+--- action output
++ @e7 [text] "$19.99"
++ @e8 [text] "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application."
++ @e9 [text] "You might also like"
++ @e10 [scroll-area] "♡, Essence Mascara Lash Princess, $9.99"
++ @e11 [other] "♡, Essence Mascara Lash Princess, $9.99"
++ @e12 [other] "♡, Powder Canister, $14.99"
++ @e13 [other] "♡, Red Lipstick, $12.99"
++ @e14 [other] "♡, Red Nail Polish, $8.99"
+--- timeline
+Commit timeline (8 commits):
+  #0  0.5ms  15 components
+  #1  20.3ms  273 components
+  #2  0.4ms  15 components
+  #3  0.0ms  2 components
+  #4  1.8ms  33 components
+  #5  0.0ms  0 components
+  #6  0.0ms  0 components
+  #7  0.5ms  4 components
+--- slowest components
+Slowest (by avg render time):
+  ? [fn] Content  avg:19.9ms  max:19.9ms  renders:1  causes:parent-rendered
+  ? [fn] Anonymous  avg:19.7ms  max:19.7ms  renders:1  causes:props-changed  changed: props: children
+  ? [fn] NavigationContent  avg:19.7ms  max:19.7ms  renders:1  causes:props-changed  changed: props: render, children
+  ? [?] Context.Provider  avg:19.6ms  max:19.6ms  renders:1  causes:?
+  ? [?] Context.Provider  avg:19.6ms  max:19.6ms  renders:1  causes:?
+--- rerenders
+Most re-renders:
+  ? [?] ThemeContext.Provider  3 renders  causes:?
+  ? [fn] ThemeProvider  3 renders  causes:parent-rendered
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [fn] EnsureSingleNavigator  3 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [?] Context.Provider  3 renders  causes:?
+  ? [fn] BaseNavigationContainer  3 renders  causes:parent-rendered, hooks-changed  changed: hooks: #1
+  ? [?] LinkingContext.Provider  3 renders  causes:?
+  ? [?] UnhandledLinkingContext.Provider  3 renders  causes:?
+  ? [?] LocaleDirContext.Provider  3 renders  causes:?
+  ? [fRef] ForwardRef(NavigationContainerInner)  3 renders  causes:hooks-changed  changed: hooks: #2
+  ? [cls] LogBoxStateSubscription  3 renders  causes:first-mount, parent-rendered
+  ? [fn] LogBoxNotificationContainer  3 renders  causes:first-mount, props-changed  changed: props: logs
+  ? [fn] SceneView  2 renders  causes:first-mount, hooks-changed  changed: hooks: #10
+  ? [fn] NavigationProvider  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [fRef] ForwardRef(ScreenStackItem)  2 renders  causes:first-mount, props-changed  changed: props: sheetAllowedDetents, scrollEdgeEffects, onHeaderHeightChange, contentStyle, headerConfig, children
+  ? [fRef] Screen  2 renders  causes:first-mount, props-changed  changed: props: ref, sheetAllowedDetents, style, scrollEdgeEffects, onHeaderHeightChange, children
+  ? [fRef] ForwardRef(InnerScreen)  2 renders  causes:first-mount, props-changed  changed: props: sheetAllowedDetents, style, scrollEdgeEffects, onHeaderHeightChange, children, ref
+  ? [fn] DelayedFreeze  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [fn] Freeze  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [susp] Suspense  2 renders  causes:?
+  ? [fn] Suspender  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [fn] Animated(Anonymous)  2 renders  causes:first-mount, props-changed  changed: props: sheetAllowedDetents, onHeaderHeightChange, style, gestureResponseDistance, ref, onTransitionProgress, children
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [fn] DebugContainer  2 renders  causes:first-mount, props-changed  changed: props: contentStyle, children
+  ? [fn] AppContainer  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [?] RootTagContext.Provider  2 renders  causes:?
+  ? [fn] View  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [fn] View  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [fn] ScreenContentWrapper  2 renders  causes:first-mount, props-changed  changed: props: style, children
+  ? [fn] SafeAreaView  2 renders  causes:first-mount, props-changed  changed: props: edges, children
+  ? [?] Context.Provider  2 renders  causes:?
+  ? [?] HeaderHeightContext.Provider  2 renders  causes:?
+  ? [?] HeaderShownContext.Provider  2 renders  causes:?
+  ? [?] HeaderBackContext.Provider  2 renders  causes:?
+  ? [cls] AnimatedComponent(View)  2 renders  causes:first-mount, state-changed  changed: state: settledProps
+  ? [fn] View  2 renders  causes:first-mount, props-changed  changed: props: style, opacity
+  ? [cls] AnimatedComponent(View)  2 renders  causes:first-mount, state-changed  changed: state: settledProps
+  ? [fn] View  2 renders  causes:first-mount, props-changed  changed: props: style, borderRadius, height, top, width, left, overflow, position
+  ? [fn] DebuggingOverlay  2 renders  causes:first-mount, parent-rendered
+  ? [fn] View  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [fn] ReactDevToolsOverlayDeferred  2 renders  causes:first-mount, parent-rendered
+  ? [fn] ReactDevToolsOverlay  2 renders  causes:first-mount, parent-rendered
+  ? [fRef] ScreenStackHeaderConfig  2 renders  causes:first-mount, props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] EnsureSingleNavigator  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] SceneView  1 renders  causes:props-changed  changed: props: options, clearOptions
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] HeaderBackContext.Provider  1 renders  causes:?
+  ? [?] HeaderShownContext.Provider  1 renders  causes:?
+  ? [?] HeaderHeightContext.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] SafeAreaView  1 renders  causes:props-changed  changed: props: edges, children
+  ? [fn] ScreenContentWrapper  1 renders  causes:props-changed  changed: props: style, children
+  ? [fn] DebugContainer  1 renders  causes:props-changed  changed: props: contentStyle, children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fRef] ScreenStackHeaderConfig  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] Animated(Anonymous)  1 renders  causes:props-changed  changed: props: sheetAllowedDetents, onHeaderHeightChange, aria-hidden, onWillAppear, onWillDisappear, onAppear, onDisappear, onDismissed, onSheetDetentChanged, onHeaderBackButtonClicked, onNativeDismissCancelled, onGestureCancel, style, gestureResponseDistance, ref, onTransitionProgress, children
+  ? [fn] Suspender  1 renders  causes:props-changed  changed: props: children
+  ? [susp] Suspense  1 renders  causes:?
+  ? [fn] Freeze  1 renders  causes:props-changed  changed: props: children
+  ? [fn] DelayedFreeze  1 renders  causes:props-changed  changed: props: children
+  ? [fRef] ForwardRef(InnerScreen)  1 renders  causes:props-changed  changed: props: sheetAllowedDetents, style, scrollEdgeEffects, onHeaderHeightChange, aria-hidden, onWillAppear, onWillDisappear, onAppear, onDisappear, onDismissed, onGestureCancel, onSheetDetentChanged, onHeaderBackButtonClicked, onNativeDismissCancelled, children, ref
+  ? [fRef] Screen  1 renders  causes:props-changed  changed: props: ref, sheetAllowedDetents, style, scrollEdgeEffects, onHeaderHeightChange, aria-hidden, onWillAppear, onWillDisappear, onAppear, onDisappear, onDismissed, onGestureCancel, onSheetDetentChanged, onHeaderBackButtonClicked, onNativeDismissCancelled, children
+  ? [fRef] ForwardRef(ScreenStackItem)  1 renders  causes:props-changed  changed: props: aria-hidden, sheetAllowedDetents, onWillAppear, onWillDisappear, onAppear, onDisappear, onDismissed, onGestureCancel, onSheetDetentChanged, onHeaderBackButtonClicked, scrollEdgeEffects, onNativeDismissCancelled, onHeaderHeightChange, contentStyle, headerConfig, children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationProvider  1 renders  causes:props-changed  changed: props: children
+  ? [fn] SceneView  1 renders  causes:props-changed  changed: props: focused, descriptor, nextDescriptor, onWillDisappear, onWillAppear, onAppear, onDisappear, onDismissed, onHeaderBackButtonClicked, onNativeDismissCancelled, onGestureCancel, onSheetDetentChanged
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationProvider  1 renders  causes:first-mount
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] SceneView  1 renders  causes:first-mount
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] EnsureSingleNavigator  1 renders  causes:first-mount
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [memo] Memo(StaticContainer)  1 renders  causes:first-mount
+  ? [fn] StaticContainer  1 renders  causes:first-mount
+  ? [fn] Route(product/[id])  1 renders  causes:first-mount
+  ? [fn] Route  1 renders  causes:first-mount
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] RouteNode.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] ZoomTransitionTargetContextProvider  1 renders  causes:first-mount
+  ? [fn] ZoomTransitionEnabler  1 renders  causes:first-mount
+  ? [susp] Suspense  1 renders  causes:?
+  ? [fn] WrappedScreenComponent  1 renders  causes:first-mount
+  ? [fn] Forget(ProductDetailScreen(./product/[id].tsx))  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] ScrollView  1 renders  causes:first-mount
+  ? [cls] ScrollView  1 renders  causes:first-mount
+  ? [?] ScrollViewContext.Provider  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(RelatedProducts)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [cls] FlatList  1 renders  causes:first-mount
+  ? [cls] VirtualizedList  1 renders  causes:first-mount
+  ? [?] ScrollViewContext.Consumer  1 renders  causes:?
+  ? [fn] VirtualizedListContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] ScrollView  1 renders  causes:first-mount
+  ? [cls] ScrollView  1 renders  causes:first-mount
+  ? [?] ScrollViewContext.Provider  1 renders  causes:?
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(RelatedProductCardInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(RelatedProductCardInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(RelatedProductCardInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(RelatedProductCardInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] Anonymous  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] ScreenStack  1 renders  causes:props-changed  changed: props: nativeContainerStyle, children
+  ? [fn] View  1 renders  causes:props-changed  changed: props: onLayout, style, children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] FrameSizeProvider  1 renders  causes:props-changed  changed: props: render
+  ? [fn] SafeAreaProviderCompat  1 renders  causes:props-changed  changed: props: children
+  ? [fn] NativeStackView  1 renders  causes:props-changed  changed: props: state, descriptors, describe
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] PreventRemoveProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationStateListenerProvider  1 renders  causes:props-changed  changed: props: state, children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationContent  1 renders  causes:props-changed  changed: props: render, children
+  ? [fn] Anonymous  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NativeStackNavigator  1 renders  causes:parent-rendered
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] EnsureSingleNavigator  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] SceneView  1 renders  causes:props-changed  changed: props: screen, routeState, options, clearOptions
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] PreventRemoveProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationStateListenerProvider  1 renders  causes:props-changed  changed: props: state, children
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [?] Context.Provider  1 renders  causes:?
+  ? [fn] NavigationContent  1 renders  causes:props-changed  changed: props: render, children
+  ? [fn] Anonymous  1 renders  causes:props-changed  changed: props: children
+  ? [fn] Content  1 renders  causes:parent-rendered

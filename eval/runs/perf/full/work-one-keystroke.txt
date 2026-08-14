@@ -1,0 +1,19 @@
+=== one-keystroke
+--- action: agent-device fill @e5 'l' --settle
+--- genie renders
+8 commits · 82 components · 124 renders · 117 updates · 0 no observed input change · 81 omitted · not comparable (render-props-not-enumerated) · coverage incomplete (88 prop containers not enumerated; inspect an explicit component prop or path)
+  BrowseScreen(./index.tsx) #171 2× (0m 2u) · memo cache · input: changed · peak self 0.5ms · ↻ query ["products","infinite",{"query":"l"}] changed data,dataUpdatedAt,isFetched,isFetchedAfterMount,isFetching paths <root> (incomplete) · observer query-observer:1 · subscriber subscriber:mount:45:2 · hook source unknown (shadow-render-disabled) (exact) (useScreens.js:212 · source-map mapped · package expo-router · provenance definition-and-allocation-not-distinguished · owner library · wrappers BrowseScreen(./index.tsx))
+--- genie profile
+8 commits · input attribution partial (88 prop containers not enumerated; inspect an explicit prop or path)
+slowest (peak): LegendListInner2 1.5ms×2, BrowseScreen(./index.tsx) 0.5ms×2, ContainerLayoutCoordinatorComponent 0.3ms×2, SearchBar 0.2ms×1, Container2 0.2ms×2
+re-rendered: BrowseScreen(./index.tsx) 2×, View 2×, View 2×, LegendList2 2×, LegendList2 2×
+--- agent-device timeline
+Commit timeline (8 commits):
+  #0  1.0ms  12 components
+  #1  1.2ms  16 components
+  #2  0.0ms  0 components
+  #3  2.4ms  16 components
+  #4  0.3ms  70 components
+  #5  0.1ms  1 components
+  #6  0.2ms  36 components
+  #7  0.3ms  1 components

@@ -1,0 +1,14 @@
+{
+  "name": "create-react-agent-stack",
+  "version": "0.0.0",
+  "description": "Scaffold an Expo app that an agent can build in without breaking it",
+  "type": "module",
+  "bin": {
+    "create-react-agent-stack": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "template"
+  ],
+  "license": "MIT"
+}

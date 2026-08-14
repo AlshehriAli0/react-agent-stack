@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext"],
+    "strict": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+
+    // Bun runs the TypeScript directly, so imports keep their real `.ts`
+    // extension rather than a `.js` one that never exists on disk.
+    "allowImportingTsExtensions": true,
+    "types": ["bun"]
+  },
+  // The scaffold only. `template/` is not part of this project: it is content
+  // copied into generated apps, and it has its own tsconfig which is the one that
+  // has to be right. It resolves imports through a node_modules symlink into
+  // .playground/demo, so it typechecks in an editor without being compiled here.
+  // The scaffold and the eval scripts. `eval/*.ts` is single-level on purpose:
+  // eval/apps/ holds three agent-written apps whose dependencies are not
+  // installed here, and typechecking them would fail on imports that are not
+  // this project's problem.
+  "include": ["packages/*/*.ts", "eval/*.ts"],
+  "exclude": ["node_modules", "template", ".playground", "eval/apps", "eval/runs"]
+}

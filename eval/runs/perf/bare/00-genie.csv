@@ -1,0 +1,13 @@
+interaction,commits,components,renders,updates,mounts,coverage
+one-keystroke,10,2560,2734,326,2408,"exact"
+clear-search,3,745,891,298,593,"lower-bound: 1408 component unmounts dropped; 188 component input scans truncated; 1124 prop containers not enumerated; inspect an explicit component prop or path"
+switch-to-grid,2,377,377,377,0,"exact"
+open-detail,0,0,0,0,0,"exact"
+keep-one-item,0,0,0,0,0,"exact"
+back-to-feed,0,0,0,0,0,"exact"
+open-detail,9,193,233,79,154,exact
+keep-one-item,0,0,0,0,0,exact
+back-to-feed,0,0,0,0,0,exact
+keep-one-item,5,129,203,164,39,exact
+back-to-feed,0,0,0,0,0,exact
+back-to-feed,0,0,0,0,0,exact

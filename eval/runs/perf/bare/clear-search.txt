@@ -1,0 +1,525 @@
+=== clear-search
+--- action: agent-device press 'label="delete"' --settle
+--- action output
+- @e120 [cell] "Attitude Super Leaves Hand Soap, $8.99, ♡"
+- @e121 [cell] "Olay Ultra Moisture Shea Butter Body Wash, $12.99, ♡"
+- @e122 [cell] "Vaseline Men Body and Face Lotion, $9.99, ♡"
+- @e123 [cell] "Oppo F19 Pro Plus, $399.99, ♡"
+- @e124 [cell] "Realme C35, $149.99, ♡"
+- @e125 [cell] "Realme X, $299.99, ♡"
++ @e53 [cell] "Calvin Klein Heel Shoes, $79.99, ♡"
+… changed lines truncated
+--- timeline
+Commit timeline (3 commits):
+  #0  39.6ms  1120 components
+  #1  9.2ms  148 components
+  #2  0.0ms  0 components
+--- slowest components
+Slowest (by avg render time):
+  ? [fn] Forget(BrowseScreen(./index.tsx))  avg:24.4ms  max:39.6ms  renders:2  causes:hooks-changed, parent-rendered  changed: hooks: #5
+  ? [fn] Forget(ThemedView)  avg:24.2ms  max:39.3ms  renders:2  causes:props-changed  changed: props: children
+  ? [fn] View  avg:24.1ms  max:39.3ms  renders:2  causes:props-changed  changed: props: children
+  ? [fRef] ForwardRef(Anonymous)  avg:24.1ms  max:39.2ms  renders:2  causes:props-changed  changed: props: children
+  ? [fn] FlatListRender  avg:17.8ms  max:31.0ms  renders:2  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+--- rerenders
+Most re-renders:
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children, style
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] CellRendererComponent  2 renders  causes:props-changed  changed: props: children, index
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListCellContextProvider  2 renders  causes:props-changed  changed: props: children
+  ? [cls] CellRenderer  2 renders  causes:props-changed  changed: props: ref, renderItem, index, prevCellKey
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children, style
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] CellRendererComponent  2 renders  causes:props-changed  changed: props: children, index
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListCellContextProvider  2 renders  causes:props-changed  changed: props: children
+  ? [cls] CellRenderer  2 renders  causes:props-changed  changed: props: ref, renderItem, index, prevCellKey
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children, style
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] CellRendererComponent  2 renders  causes:props-changed  changed: props: children, index
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListCellContextProvider  2 renders  causes:props-changed  changed: props: children
+  ? [cls] CellRenderer  2 renders  causes:props-changed  changed: props: ref, renderItem, index, prevCellKey
+  ? [?] ScrollViewContext.Provider  2 renders  causes:?
+  ? [cls] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [fn] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListContextProvider  2 renders  causes:props-changed  changed: props: value, children
+  ? [?] ScrollViewContext.Consumer  2 renders  causes:?
+  ? [cls] VirtualizedList  2 renders  causes:props-changed, state-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached  state: cellsAroundViewport, renderMask, firstVisibleItemKey
+  ? [cls] FlatList  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [cls] AnimatedComponent(FlatList)  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [fn] FlatList  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [fn] FlatListRender  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [?] ScrollViewContext.Provider  2 renders  causes:?
+  ? [cls] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [fn] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListContextProvider  2 renders  causes:props-changed  changed: props: value, children
+  ? [?] ScrollViewContext.Consumer  2 renders  causes:?
+  ? [cls] VirtualizedList  2 renders  causes:props-changed, state-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached  state: cellsAroundViewport, renderMask, firstVisibleItemKey
+  ? [cls] FlatList  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [cls] AnimatedComponent(FlatList)  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [fn] FlatList  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [fn] FlatListRender  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [fRef] ForwardRef(Anonymous)  2 renders  causes:props-changed  changed: props: children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(ThemedView)  2 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(BrowseScreen(./index.tsx))  2 renders  causes:hooks-changed, parent-rendered  changed: hooks: #5
+  ? [?] TextAncestorContext.Provider  1 renders  causes:?
+  ? [fn] InternalTextInput  1 renders  causes:props-changed, hooks-changed  changed: props: value  hooks: #1, #2, #3
+  ? [fn] TextInput  1 renders  causes:props-changed  changed: props: value
+  ? [fn] Text  1 renders  causes:parent-rendered
+  ? [fn] Forget(ThemedText)  1 renders  causes:parent-rendered
+  ? [fn] PressabilityDebugView  1 renders  causes:parent-rendered
+  ? [fn] View  1 renders  causes:props-changed  changed: props: accessibilityState, accessibilityValue, children
+  ? [memo] Pressable  1 renders  causes:props-changed  changed: props: onPress, children
+  ? [fn] View  1 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(ThemedView)  1 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(SearchBar)  1 renders  causes:props-changed  changed: props: value
+  ? [fn] View  1 renders  causes:props-changed  changed: props: children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children

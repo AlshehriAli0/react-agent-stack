@@ -1,0 +1,24 @@
+=== open-detail
+--- action: agent-device press @e54 --settle
+--- genie renders
+13 commits · 271 components · 416 renders · 187 updates · 0 no observed input change · 270 omitted · not comparable (render-input-scan-truncated,render-props-not-enumerated) · coverage incomplete (7 component input scans truncated; 164 prop containers not enumerated; inspect an explicit component prop or path)
+  NavigationContainerInner #13 3× (0m 3u) · input: no observed input change · not proven safe · peak self 0.2ms · ↻ external store hook[2] changed $value paths <root> · subscriber subscriber:mount:696:0 · hook source unknown (shadow-render-disabled) (inferred) (ExpoRoot.js:135 · source-map mapped · package expo-router · provenance definition-and-allocation-not-distinguished · owner library · wrappers NavigationContainerInner)
+--- genie profile
+13 commits · input attribution partial (164 prop containers not enumerated; inspect an explicit prop or path)
+slowest (peak): AnimatedComponent(View) 7.2ms×2, ProductDetailScreen(./product/[id].tsx) 6.1ms×2, ScrollView 2.5ms×3, AnimatedComponent(View) 2.4ms×2, Screen 2.3ms×1
+re-rendered: NavigationContainerInner 3×, BaseNavigationContainer 3×, EnsureSingleNavigator 3×, ThemeProvider 3×, SceneView 3×
+--- agent-device timeline
+Commit timeline (13 commits):
+  #0  0.5ms  15 components
+  #1  31.3ms  172 components
+  #2  3.5ms  101 components
+  #3  1.1ms  23 components
+  #4  0.0ms  0 components
+  #5  3.9ms  19 components
+  #6  12.9ms  166 components
+  #7  0.8ms  11 components
+  #8  3.5ms  34 components
+  #9  0.1ms  2 components
+  #10  0.5ms  5 components
+  #11  1.1ms  25 components
+  #12  0.7ms  20 components

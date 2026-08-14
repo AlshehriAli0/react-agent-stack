@@ -1,0 +1,12 @@
+interaction,commits,componentsRendered,renderTimeMs,slowestCommitMs,slowestCommitComponents,remounts,slowestComponent,slowestComponentAvgMs
+one-keystroke,10,3174,196.0,51.6,888,64,Forget(BrowseScreen(./index.tsx)),33.2
+scroll-40-rows,0,0,0.0,0.0,0,0,none,0
+clear-search,3,1268,48.8,39.6,1120,0,Forget(BrowseScreen(./index.tsx)),24.4
+scroll-40-rows,0,0,0.0,0.0,0,0,none,0
+switch-to-grid,2,111,4.9,4.9,111,0,Forget(BrowseScreen(./index.tsx)),4.9
+scroll-40-rows,0,0,0.0,0.0,0,0,none,0
+open-detail,0,0,0.0,0.0,0,0,none,0
+keep-one-item,0,0,0.0,0.0,0,0,none,0
+back-to-feed,7,1157,76.3,41.6,641,372,Forget(BrowseScreen(./index.tsx)),22.6
+open-detail,8,342,23.5,20.3,273,155,Content,19.9
+keep-one-item,5,220,12.8,7.6,134,39,Forget(SortableList),5.0

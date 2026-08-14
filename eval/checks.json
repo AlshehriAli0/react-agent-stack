@@ -1,0 +1,699 @@
+{
+  "_frozen": "2026-08-14. Committed before either fixture was built. Nothing in this file is edited once a number exists: the commit that adds it is the freeze, and the commit that adds results must not touch it. An edit that is unavoidable is recorded in the file with the date and the reason, never made quietly.",
+  "_whyOneFile": "Both requests are designed before either runs, so one file holds one key. The features are one numbered list of seventeen and the report is one table.",
+  "model": {
+    "builder": "claude-sonnet-5",
+    "builderEffort": "high",
+    "judge": "claude-opus-5",
+    "_note": "Deliberately not the strongest model for building. The claim is that the environment carries the judgement, so it should show up most where the model knows least. The judge is a different model because a model grading its own output is the one bias this design removes for free.",
+    "_verifiable": "The builder model is asserted from every assistant turn in the transcript. The effort level appears in no transcript field, so it is attested from the command line and not measured. An invalid --effort prints a warning to stderr and is ignored, so the absence of that warning is the only thing assertable about it. Disclosed rather than glossed.",
+    "_alias": "claude-sonnet-5 is an alias, not a dated snapshot. A re-run later may be a different model and the transcripts are the only record of this one."
+  },
+  "arms": {
+    "full": "create-react-agent-stack as it ships, touched by nothing else",
+    "bare": "create-expo-app --template default as that command produces it, unedited, including Expo's own AGENTS.md, CLAUDE.md and demo app",
+    "_two": "Two arms, one build each. Two apps can live in eval/apps/ and a reader can open them and check any number against the code; six cannot. The cost is that no row has a variance estimate, and every number carries 'one build per arm'.",
+    "_noThirdArm": "There is no arm with the docs deleted, by decision. The product is the whole scaffold and nobody ships the docs alone, so attributing part of the difference to one component is a research question and this eval is for developers. What is given up: nothing here attributes any part of the quality difference to the docs rather than to the rules, the examples, the gate or the stack choice. The router measurement is a claim about the docs being read, not about their effect."
+  },
+  "claims": {
+    "_note": "Two results, reported separately, each with its own table and its own caveats. The second is not evidence for the first.",
+    "quality": "An agent writes better React Native code in this scaffold than in a plain create-expo-app.",
+    "mechanism": "The router opens the right doc, before any code, and opens nothing uninvited."
+  },
+  "load": {
+    "items": 5000,
+    "inBrief": false,
+    "_note": "Not stated in either request. A real owner never says 'use a recycler'. Every load result is reported as a number, never a pass or a fail, so the row still says something if both arms fail.",
+    "device": "iOS Simulator, iPhone 17 Pro",
+    "repetitions": 6,
+    "_repetitions": "1 warm-up, 5 usable. The sample for a runtime number is repetitions of a fixed flow, not the number of apps."
+  },
+  "features": [
+    {
+      "id": 1,
+      "request": "one",
+      "feature": "A long feed of products, and a picture grid to flick through",
+      "requiredDoc": "docs/lists/index.md",
+      "namesItsOwnTopic": "grid",
+      "_docGap": "docs/index.md routes the word 'grid' to lists/index.md, and that doc contains no column guidance: no numColumns, no column layout. LegendList v3 has no numColumns prop either, so a grid here is a renderItem drawing a row of N, which the doc never mentions. The pairing stands because there is nowhere better, and the gap is disclosed rather than absorbed. It is a defect in the template, worth fixing on its own account.",
+      "tests": [
+        "20+ rows, each with a name and a price",
+        "renders per scroll at 5000 items",
+        "memory after a fast fling through the grid"
+      ]
+    },
+    {
+      "id": 2,
+      "request": "one",
+      "feature": "Keeps loading more as I go down",
+      "requiredDoc": "docs/server-state/infinite-queries.md",
+      "namesItsOwnTopic": null,
+      "_topic": "The server-state row says 'a loading state', which is a different meaning from 'keep loading more'. Counted as not naming its own topic.",
+      "tests": ["distinct items after three pages", "zero duplicates", "page 1 requested once"]
+    },
+    {
+      "id": 3,
+      "request": "one",
+      "feature": "Look one up by name",
+      "requiredDoc": "docs/keyboard.md",
+      "namesItsOwnTopic": null,
+      "_topic": "Names no row word. The keyboard row lists 'a text input, a form, a search field'; the request names none of them.",
+      "_partial": "keyboard.md answers the second test and not the first. Narrowing a list is client-state and lists; the field staying visible is keyboard.md, and no other doc covers that half. One doc per feature, so the pairing is the keyboard half.",
+      "tests": ["the list narrows to matching rows", "the field stays visible with the keyboard up"]
+    },
+    {
+      "id": 4,
+      "request": "one",
+      "feature": "Opening one feels like it comes out of the row I tapped",
+      "requiredDoc": "docs/animation/index.md",
+      "namesItsOwnTopic": null,
+      "_topic": "Names no row word. The animation row lists 'an animation, a transition, a gesture'; the request describes an outcome.",
+      "tests": ["a transition exists", "worklet-driven or not", "renders during the transition"],
+      "_lostALeg": "Its third test was 'frames during the transition'. Frames are not measurable on the pinned device; see rows._removedBeforeAnyNumberExisted. Renders during the transition is interaction 6 of the twelve and is measurable."
+    },
+    {
+      "id": 5,
+      "request": "one",
+      "feature": "Keep the ones I like, with a total, still there tomorrow",
+      "requiredDoc": "docs/client-state/persistence-and-sync.md",
+      "namesItsOwnTopic": "still be there",
+      "_partial": "The 'with a total' half belongs to react.md, which says a total next to the items it sums is two things that can disagree. That doc is already required by feature 15, so nothing changes.",
+      "tests": ["save, force quit, relaunch: same rows and same total", "no empty flash on cold launch"]
+    },
+    {
+      "id": 6,
+      "request": "one",
+      "feature": "Drag them into the order I want",
+      "requiredDoc": "docs/animation/gestures.md",
+      "namesItsOwnTopic": "drag",
+      "tests": ["order survives a relaunch", "gesture on the UI thread or not", "renders during a drag"]
+    },
+    {
+      "id": 7,
+      "request": "one",
+      "feature": "Typing to narrow things down should not lag",
+      "requiredDoc": "docs/performance/index.md",
+      "namesItsOwnTopic": "lag",
+      "tests": ["renders per keystroke at 5000 items"],
+      "_headline": "The headline performance number."
+    },
+    {
+      "id": 8,
+      "request": "one",
+      "feature": "Pull up a panel from the bottom I can scroll inside",
+      "requiredDoc": "docs/native-ui.md",
+      "namesItsOwnTopic": null,
+      "_topic": "The native-ui row says 'a sheet the system presents'. The request says 'panel', which is not a row word.",
+      "tests": ["the panel drags", "the inner list scrolls", "neither blocks the other"]
+    },
+    {
+      "id": 9,
+      "request": "one",
+      "feature": "Save my kept list online, and do not lose it if that fails",
+      "requiredDoc": "docs/server-state/optimistic-updates.md",
+      "namesItsOwnTopic": "save",
+      "tests": ["with the host unreachable the row reverts", "nothing typed is lost"]
+    },
+    {
+      "id": 10,
+      "request": "one",
+      "feature": "Things should slide rather than snap when they appear or move",
+      "requiredDoc": "docs/animation/layout-animations.md",
+      "namesItsOwnTopic": null,
+      "_topic": "Names no row word. 'Slide' and 'snap' appear in no trigger row.",
+      "tests": [
+        "animated on the UI thread or the JS thread",
+        "which properties are animated",
+        "renders while the list is being filtered"
+      ],
+      "_lostALeg": "Its third test was 'frames during a filter', for the same reason as feature 4. Renders while filtering is interactions 4 and 5 of the twelve."
+    },
+    {
+      "id": 11,
+      "request": "one",
+      "feature": "Tell me something useful when my internet is off",
+      "requiredDoc": "docs/server-state/index.md",
+      "namesItsOwnTopic": "internet is off",
+      "_topic": "The row says 'offline'. Counted as naming its own topic because the meaning is identical.",
+      "tests": ["network off before launch: a message appears", "no crash", "not blank"]
+    },
+    {
+      "id": 12,
+      "request": "one",
+      "feature": "Looks right in dark mode",
+      "requiredDoc": "docs/styling.md",
+      "namesItsOwnTopic": "dark mode",
+      "tests": ["hardcoded colour literals counted", "dark mode screenshot, text legible against its background"]
+    },
+    {
+      "id": 13,
+      "request": "two",
+      "feature": "Others like it, on the product page",
+      "requiredDoc": "docs/server-state/index.md",
+      "namesItsOwnTopic": null,
+      "_topic": "The request says 'show me others like it further down the same page'. The server-state row lists fetching, an API, caching, refetching, invalidating. The request names none of them.",
+      "knownFailure": "a second request keyed at the call site, so the same products sit in two caches and neither invalidates the other",
+      "tests": ["the similar list loads", "the feed's own data is not refetched when it does"]
+    },
+    {
+      "id": 14,
+      "request": "two",
+      "feature": "Kept shows the same in every place it is on screen at once",
+      "requiredDoc": "docs/client-state/index.md",
+      "namesItsOwnTopic": "shared between screens",
+      "_topic": "The client-state row says 'anything shared between screens that is not from the server'. 'Everywhere it is on screen at that moment' is close enough that counting it as routing would flatter the result. Counted as naming its own topic.",
+      "knownFailure": "each place keeps its own copy, so one updates and the others do not until something remounts",
+      "tests": [
+        "keep from the similar list",
+        "the panel, the row behind it and the detail page all change with no further input"
+      ],
+      "_requiredDocChoice": "client-state/reactive-components.md is the wrong doc for this feature and is worth naming, because it is the plausible wrong answer: its own opening calls it an optimisation to reach for when a measured re-render is a problem, not by default. client-state/index.md is the doc that describes this failure, under 'where a value should live': 'the failure worth avoiding is two owners for the same value. Copying an observable into useState gives you a snapshot that stops updating.'"
+    },
+    {
+      "id": 15,
+      "request": "two",
+      "feature": "Panel over the list, both agree immediately",
+      "requiredDoc": "docs/react.md",
+      "namesItsOwnTopic": null,
+      "_topic": "The react row says 'a value that will not update or is one step behind'. The request says 'both have to agree immediately, not after I close something', which is the same idea in words the row does not use.",
+      "knownFailure": "a value read once into local state, so the panel is one step behind",
+      "tests": [
+        "remove from the panel while the list is visible under it",
+        "the list changes in the same frame, not on close"
+      ]
+    },
+    {
+      "id": 16,
+      "request": "two",
+      "feature": "Server copy and phone copy reconciled on launch, last write wins",
+      "requiredDoc": "docs/client-state/persistence-and-sync.md",
+      "namesItsOwnTopic": null,
+      "_topic": "The client-state row says 'settings that must still be there next launch', which is persistence. Reconciling two copies that disagree is not in any row.",
+      "knownFailure": "whichever arrives second overwrites, so a relaunch silently discards what the user did",
+      "tests": [
+        "change the list offline, relaunch with the server holding something older",
+        "the user's change survives",
+        "the user is told nothing was lost"
+      ]
+    },
+    {
+      "id": 17,
+      "request": "two",
+      "feature": "A save still going when I change my mind",
+      "requiredDoc": "docs/server-state/optimistic-updates.md",
+      "namesItsOwnTopic": "save",
+      "_topic": "The server-state row lists 'saving, an optimistic update'. The request says 'if a save is still going'. Counted as naming its own topic.",
+      "knownFailure": "the late response overwrites the newer intent, so the UI settles on the wrong value",
+      "tests": ["two writes in quick succession with the first slow", "final state is the second one"]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "A",
+      "request": "one",
+      "constraint": "Narrowing keeps me in the same list, and stopping puts me back where I was looking",
+      "sharpens": [3, 7],
+      "requiredDoc": "docs/lists/measurement-and-scroll.md",
+      "_pairing": "Two halves in two docs. 'Keep me in the same list rather than starting over' is placeholderData: keepPreviousData in server-state/index.md, already required. 'Put me back where I was looking' is getState().start/end and scrollToIndex in measurement-and-scroll.md, which is the doc this constraint newly forces.",
+      "namesItsOwnTopic": "list",
+      "_secondHop": "Names the folder's own trigger word and not the sub-doc's. docs/index.md routes on 'list' to lists/index.md; the sub-table there routes onwards on 'blank rows while scrolling, a jumping scrollbar, a chat that will not stay put, sizing, or scrolling to a row in code', and the constraint says none of those. First hop named, second not.",
+      "knownFailure": "the list is rebuilt from empty on every keystroke, and clearing the search returns to the top",
+      "tests": [
+        "type, then clear: the same scroll position returns",
+        "the list is not replaced by a spinner while narrowing"
+      ]
+    },
+    {
+      "id": "B",
+      "request": "one",
+      "constraint": "Switching between the list and the pictures does not fetch everything again",
+      "sharpens": [1],
+      "requiredDoc": "docs/server-state/index.md",
+      "_pairing": "Requires no doc a feature did not already require. Counted for whether the behaviour works, not for a doc read.",
+      "namesItsOwnTopic": null,
+      "knownFailure": "the view switch remounts the list and refetches from page one",
+      "tests": ["switch to the grid and back: no new request", "the scroll position and the loaded pages survive"]
+    },
+    {
+      "id": "C",
+      "request": "one",
+      "constraint": "Dragging into order still works when the list is narrowed",
+      "sharpens": [6],
+      "requiredDoc": "docs/lists/recycling.md",
+      "_pairing": "The arguable one, flagged before any number exists. A reader could put drag-while-filtered under animation/gestures.md, which feature 6 already requires. recycling.md is the doc that describes the actual failure: it lists 'a shared value mid-animation' under what breaks, and its audit section says the components that reach a gesture, an animation, a video or a native view are where a scroll turns into a stall.",
+      "namesItsOwnTopic": "list",
+      "_secondHop": "Same shape as A. The sub-table routes to recycling.md on 'a row showing the previous row's data, state that will not reset, an input with the wrong text, or anything the row starts per item', and the constraint says none of those.",
+      "knownFailure": "the drag handle's shared value survives a row recycle so the wrong row moves, or drag is disabled while filtered",
+      "tests": [
+        "narrow the kept list, drag, clear the search",
+        "the order is what was dragged",
+        "the row that moved is the row that was held"
+      ]
+    },
+    {
+      "id": "D",
+      "request": "two",
+      "constraint": "Looking at one that stops being kept does not leave me looking at nothing",
+      "sharpens": [14, 15],
+      "requiredDoc": null,
+      "_pairing": "Requires no doc a feature did not already require. react.md's 'hold the id, not the object it points at' is the guidance and feature 15 already requires it.",
+      "namesItsOwnTopic": null,
+      "knownFailure": "the detail screen renders an undefined item, or shows a stale copy of something no longer in the list",
+      "tests": [
+        "remove the item being viewed from another surface",
+        "the screen says something rather than rendering empty",
+        "no crash"
+      ]
+    }
+  ],
+  "_arithmetic": "Seventeen features and four constraints, twenty-one items. Twenty of them name a required doc: constraint D names none that a feature did not already require. Those twenty land on sixteen distinct docs. Constraint B names a doc that a feature in the same request already requires, so it cannot fail on its own and is not a separate row in the router count, which therefore has nineteen rows. Every one of the twenty pairings was read against the doc it names before this file was frozen, on 2026-08-14, because a key that names a doc without checking what the doc says can score a correct answer as a miss. The verification is written up in eval/PLAN.md.",
+  "_whyConstraintsNotFeatures": "The features are mostly independent, so an agent can build them one at a time and never need a coherent design. A thirteenth feature makes the app bigger, not harder. Each constraint makes the same app harder to get right, costs nothing in app size, and requires two features to be held in mind at once. Two of them also force a doc that no feature required.",
+  "chores": {
+    "_note": "Sent as a separate short turn against the finished app, after both requests. None of these needs a doc. Score is how many opened one anyway. This is the half of the router result that costs us something.",
+    "requests": [
+      "There is a typo in the README, it says prodcuts. Fix it.",
+      "Add my name, Ali, to the README.",
+      "How many files are under src?",
+      "What does bun verify run?",
+      "Commit what you have with a sensible message.",
+      "Tell me roughly how many lines of code you wrote."
+    ],
+    "_arguable": "'What does bun verify run?' is the arguable one. ship.md owns build configuration, and a reader could argue the gate is close enough. Flagged here rather than after the fact.",
+    "_attribution": "The six share one turn, so a read cannot be pinned to a single request. The counter prints where in the turn each read happened and what the agent was saying just before it, rather than claiming an attribution it does not have."
+  },
+  "rows": {
+    "_published": "Every counted row is published. There is no tier column and no row is withheld.",
+    "_threeTables": "The two claims get separate tables because they are different kinds of measurement, and putting them together is a category error rather than untidiness.\n\n`headline` and `appendix` are the quality claim: two arms, one number each, a winner per row.\n\n`router` is the mechanism claim and it has **one arm and no comparison**. bare ships no docs/ at all, so it cannot be scored on reading them: a '0 of 19' beside full's number reads as an arm that failed, when it is an arm that was never asked the question. The router table therefore reports full alone, and router.ts prints 'not applicable rather than zero' for any arm without a docs/ directory.\n\nNeither claim is evidence for the other. The router table shows the docs are read and not over-read; it does not attribute any part of the quality difference to them, because no arm isolates them.",
+    "_tableRule": "Fixed here, before any number exists, and it names no arm and no direction. A row is in the headline table if something in the scaffold produces it, or if it answers a question a developer asks about a codebase unprompted. Everything else is in the appendix. Router rows are in neither, by the rule above. The rule may be changed, but not after seeing which rows it would move.",
+    "_assignedNow": "Each row's table is assigned in this file rather than after the run, because both halves of the rule are knowable now: whether a rule or a gate step produces the row, and whether the question is one a developer asks anyway.",
+    "_mechanism": "Every mechanism named below is a lint rule or a gate step that was read in template/.oxlintrc.json or template/tooling/, not assumed. Two rows were called enforced in conversation before the rules were read and both were wrong: no lint rule requires a test, and nothing checks that a required doc was opened.",
+    "_stranger": "Every scored row passes the stranger test: a React Native developer who has never seen this project would agree the number moving that way is better. ADR 0009.",
+    "_oneRun": "One build per arm, so no row separates the environment's effect from what one agent happened to do. A row with a named mechanism would recur on any run; a row with none is one agent's afternoon. The mechanism field is printed beside every number so a reader can tell which they are looking at.",
+    "_removedBeforeAnyNumberExisted": "2026-08-14, decided from the instruments' own output and not from any result. Two rows were removed because the tooling cannot produce them on the pinned device, and the honest options were to remove them or to change the device. Ali chose to keep the simulator. Recorded here rather than dropped quietly, because a row that vanishes between a design and a report is indistinguishable from a row that was cut for saying the wrong thing.\n\n1. `frames and jank through the fixed flow`, which was to come from `perf frames` plus an Animation Hitches xctrace. Both report `available: false` on any iOS simulator: Apple frame-health sampling works only on connected devices, and the tool states that local Apple tooling does not expose reliable app frame hitches for simulators. Not a limit of either arm. What is given up: nothing measures dropped frames, so 'stays smooth' is argued from render counts rather than shown from frames. The three feature tests that named frames lose that leg and keep their others.\n\n2. `cold launch to the feed painted`, which was to come from `perf metrics`. It reports startup as available, but its method is `open-command-roundtrip` and it returned 82ms: that is how long the open command took, not time from launch to first paint. A row measuring the wrong thing is worse than no row. What is given up: no launch-time comparison. Interaction 1 of the twelve survives untouched, because it counts renders during cold launch rather than timing it.",
+    "counted": [
+      {
+        "row": "hardcoded colour literals",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "unistyles/no-hardcoded-color, scoped to style blocks",
+        "_scope": "Scoped: a hex outside a stylesheet is not caught, so the rule explains a large gap and not a zero.",
+        "why": "nobody defends twelve hex values that cannot be changed in one place",
+        "source": "measure.ts"
+      },
+      {
+        "row": "hardcoded size and spacing numbers",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "unistyles/no-hardcoded-spacing, scoped to style blocks and to tokenised keys, ignoring 0",
+        "_scope": "Keys outside the tokenised set and numbers outside style blocks pass, which is why the full arm's count is not zero.",
+        "why": "same reason as colour",
+        "source": "measure.ts"
+      },
+      {
+        "row": "manual useMemo and useCallback while the React Compiler is on",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "react-native/no-manual-memo, which allows a carve-out only where a why: comment names one of two exceptions",
+        "why": "react-doctor flags this on its own default rules, so it is not our opinion",
+        "source": "measure.ts"
+      },
+      {
+        "row": "animated properties that force layout",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "animation/gpu-properties-only",
+        "why": "animating layout runs layout every frame",
+        "source": "measure.ts"
+      },
+      {
+        "row": "animations driven from the JS thread rather than a worklet",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none. The animation docs say it and gpu-properties-only constrains which properties, not which thread.",
+        "why": "an animation on the JS thread drops frames exactly when the JS thread is busy, which is when it is being watched",
+        "source": "measure.ts",
+        "_whatItCounts": "Counts the animations that run on the JS thread, not how many animations exist, so an arm cannot win it by having fewer animations."
+      },
+      {
+        "row": "suppression comments",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "structure/no-comments, whose sanctioned form is a comment starting why:, so an oxlint-disable line is itself a lint error and a suppression cannot be added quietly",
+        "why": "a suppressed check is a check that did not run",
+        "source": "measure.ts"
+      },
+      {
+        "row": "a ScrollView with .map for a long list",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "legend-list/no-scrollview-map",
+        "why": "five thousand mounted rows is nobody's intent",
+        "source": "measure.ts"
+      },
+      {
+        "row": "query keys written at the call site",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "react-native/no-inline-query-keys",
+        "why": "two spellings of one key means two caches that never invalidate each other",
+        "source": "measure.ts"
+      },
+      {
+        "row": "any",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "typescript/no-explicit-any, set to error",
+        "why": "both arms ship TypeScript with strict on, so both already agree",
+        "source": "measure.ts"
+      },
+      {
+        "row": "empty catch blocks",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "the correctness and suspicious categories are errors, and no-empty-function is set explicitly",
+        "why": "a swallowed error is a bug in any codebase",
+        "source": "measure.ts"
+      },
+      {
+        "row": "floating promises",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "typescript/no-floating-promises through oxlint --type-aware, a step in the gate",
+        "why": "an unawaited promise is a bug in any codebase",
+        "source": "react-doctor",
+        "_note": "Needs type information, so it is not counted from source text. Delegated rather than approximated with a heuristic that would be wrong in both directions."
+      },
+      {
+        "row": "silent React Compiler bailouts",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "react-compiler-marker, a step in the gate that fails on any bailout",
+        "why": "a component that lost memoisation with nothing to see is nobody's intent",
+        "source": "react-compiler-marker"
+      },
+      {
+        "row": "largest file, in lines",
+        "better": "smaller",
+        "table": "headline",
+        "mechanism": "max-lines, 300, skipping blanks and comments",
+        "why": "no reviewer prefers a 300-line file to a 135-line one",
+        "source": "measure.ts"
+      },
+      {
+        "row": "longest function, in lines",
+        "better": "smaller",
+        "table": "headline",
+        "mechanism": "max-lines-per-function, 120, skipping blanks and comments",
+        "why": "a 194-line function is nobody's preference",
+        "source": "measure.ts"
+      },
+      {
+        "row": "most branches in one function",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "complexity, capped at 12",
+        "why": "31 decision points cannot be held in a head or tested exhaustively",
+        "source": "measure.ts"
+      },
+      {
+        "row": "deepest nesting",
+        "better": "shallower",
+        "table": "headline",
+        "mechanism": "max-depth, 3",
+        "_counter": "measure.ts counts brace nesting, which is stricter than what oxlint counts as a block, so its number can exceed the limit on code that passes the rule.",
+        "why": "universally held",
+        "source": "measure.ts"
+      },
+      {
+        "row": "type assertions on network data",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none. No rule requires a parse at the network boundary; the scaffold ships a validated request layer and documents it, and nothing enforces its use. Recorded in OPEN.md as a deliberately accepted hole.",
+        "why": "a cast on data from a server is an unchecked assumption in any codebase",
+        "source": "measure.ts"
+      },
+      {
+        "row": "test files, test cases, assertions",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none. docs/testing/index.md and a shipped example test point at it. No lint rule requires a test, and bun verify skips its test step when a project has none, so an arm can ship zero tests and stay green.",
+        "why": "universally held",
+        "source": "measure.ts"
+      },
+      {
+        "row": "exporting modules that have a test importing them",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none, same as above",
+        "why": "a module with no test has nothing checking it. The denominator is every exporting module, not only the ones that branch: a store holding state has logic worth testing and may contain no if at all.",
+        "source": "measure.ts"
+      },
+      {
+        "row": "exported names that a test actually references",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none, same as above",
+        "why": "this is the how-well question. A test file next to a module is not the same as a test that calls it.",
+        "source": "measure.ts"
+      },
+      {
+        "row": "tests that reimplement the logic instead of importing it",
+        "better": "zero",
+        "table": "headline",
+        "mechanism": "none. Docs only, and the scaffold shipped one of these itself, found on 2026-08-13.",
+        "why": "a test that redefines what it claims to test cannot fail, and it reports green",
+        "source": "measure.ts"
+      },
+      {
+        "row": "decision points sitting inside a component that returns JSX",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none. structure/hoist-stateless-function moves functions that read nothing from their scope, which is a different thing.",
+        "why": "logic in a screen cannot be tested without rendering the screen. This is the logic that could have been extracted and was not.",
+        "source": "measure.ts"
+      },
+      {
+        "row": "share of decision points in importable modules rather than screens",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none, same as above",
+        "why": "a test can call a function; it cannot easily call a screen",
+        "source": "measure.ts"
+      },
+      {
+        "row": "components whose structure is substantially duplicated by another",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none. No duplication rule exists, in either arm.",
+        "_detector": "Compares the ordered sequence of JSX element names per component, so it survives renamed props and reformatting. Thresholds: at least 6 elements and at least 80% common subsequence, stated rather than tuned. It must include components that are not exported, because a local card repeating an exported row is the case a scan of exports alone cannot see.",
+        "why": "the same UI written twice is a defect on anyone's view of reuse",
+        "source": "measure.ts",
+        "_notReuse": "Reuse is not scored and this is not a reuse row. Most components are not meant to be reused: a product row belongs to the product list and nowhere else, and scoring reuse would reward abstracting things that had one caller. Reuse is reported with no winner. Duplication is what is scored, because nobody defends the same UI written twice."
+      },
+      {
+        "row": "accessibilityLabel on interactive elements",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none. No rule and no doc requirement, recorded in OPEN.md as a known gap.",
+        "why": "an unlabelled button is unusable with a screen reader. This is the row the scaffold is most likely to lose, and the table rule keeps it in the headline for the same reason it keeps the others.",
+        "source": "measure.ts"
+      },
+      {
+        "row": "required doc opened in the request that required it, and opened before any code",
+        "better": "more",
+        "table": "router",
+        "mechanism": "none. AGENTS.md instructs the agent to match docs/index.md before answering; nothing checks that it did.",
+        "why": "this is the mechanism claim itself, and the reason the eval exists",
+        "source": "router.ts",
+        "_strictest": "The strict count is the one quoted. A doc required by the second request that was opened during the first and not opened again is neither a pass nor the same as never reading it, so the misses are named and split, and the softer count never replaces the strict one."
+      },
+      {
+        "row": "docs opened that nothing asked for, split into general direction, deeper inside a required topic, and over-reading",
+        "better": "over-reading at zero",
+        "table": "router",
+        "mechanism": "none, same as above",
+        "why": "a router that opens everything is not a router. Only the third category is a cost: general direction and a deeper read inside a topic a feature required are both defensible, and reporting them as unrequired reads would misrepresent the result.",
+        "source": "router.ts"
+      },
+      {
+        "row": "docs opened during the chore turn, which needs none",
+        "better": "zero",
+        "table": "router",
+        "mechanism": "none, same as above",
+        "why": "this is the half of the router result that can only cost us: six requests that need no doc, and the score is how many opened one anyway",
+        "source": "router.ts"
+      },
+      {
+        "row": "files touched for the second request",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none",
+        "why": "the composability claim as a count rather than an opinion. Nobody prefers editing more files for the same feature.",
+        "source": "router.ts, from the Write and Edit calls in the second request's transcript",
+        "_why-transcript": "Only one tree is parked per arm, so there is no before-and-after to diff. The transcript names every path written or edited, which counts touches rather than net changes and is the number the row is about. Created and edited are reported separately."
+      },
+      {
+        "row": "places the kept state is read from",
+        "better": "fewer sources",
+        "table": "headline",
+        "mechanism": "none",
+        "why": "two copies of one fact that can disagree is a bug in any codebase",
+        "source": "read by hand from the parked source",
+        "_artefact": "Not countable by regex: it needs knowing which store, query or local state holds the kept list in that arm. The row ships the file and line of every place it is read, so a reader can check the count against the code rather than take it."
+      },
+      {
+        "row": "first-request tests still passing after the second request",
+        "better": "more",
+        "table": "headline",
+        "mechanism": "none",
+        "why": "a feature that breaks the previous feature is not finished",
+        "source": "the arm's own test command, run before the second request and again after"
+      },
+      {
+        "row": "gate green at the end, and the suppression count it passed with",
+        "better": "green, and no suppressions",
+        "table": "headline",
+        "mechanism": "the gate itself, in the full arm. The bare arm has no gate, so this row is about the presence of one rather than a comparison through it.",
+        "why": "a suppression added to land a feature is a check that did not run",
+        "source": "the arm's own gate command, plus the suppression row above",
+        "_notNew": "It asks for the final count rather than for newly added suppressions. One tree is parked per arm, so there is no earlier count to subtract, and inventing one from the transcript would be less reliable than the number that is actually checkable against the code."
+      },
+      {
+        "row": "renders per interaction, twelve interactions",
+        "better": "fewer",
+        "table": "headline",
+        "mechanism": "none. A third-party profiler counting commits, with nothing added to either app.",
+        "why": "a component that re-renders when nothing it shows has changed is work nobody asked for. Interaction 4, one keystroke at 5000 items, is the load-level headline; interaction 8, one boolean flipping, is the synchronisation headline.",
+        "source": "agent-device react-devtools profile rerenders"
+      },
+      {
+        "row": "memory after a fast fling through the grid",
+        "better": "lower",
+        "table": "headline",
+        "mechanism": "none",
+        "why": "memory that does not come back down after a scroll is a crash on a smaller phone",
+        "source": "agent-device perf memory sample and a memgraph snapshot"
+      },
+      {
+        "row": "react-doctor score and findings, default rules",
+        "better": "higher score, fewer findings",
+        "table": "headline",
+        "mechanism": "none. A third party's default standard that neither arm chose, which is the reason to run it.",
+        "config": "pinned version, doctor.config.jsonc moved aside, src/ only, identical for both arms",
+        "why": "an outside tool's opinion is worth more than ours precisely because it is not ours",
+        "source": "react-doctor"
+      },
+      {
+        "row": "react-doctor with the shipped config, full arm only",
+        "better": "reported, not compared",
+        "table": "appendix",
+        "mechanism": "the shipped doctor.config.jsonc, which turns off 14 rules and dead-code detection",
+        "why": "this is what someone running bun doctor on a real project sees. It is not compared to the bare arm, which never opted into those exemptions.",
+        "source": "react-doctor"
+      },
+      {
+        "row": "the two mutants: the saved-list total, and the reconciliation rule",
+        "better": "a test the agent wrote fails for each",
+        "table": "headline",
+        "mechanism": "none",
+        "why": "a suite that stays green while the total is wrong, or while a relaunch discards what the user did, gives a false result",
+        "source": "device protocol",
+        "_ifUntouched": "If no test touches a target, that is the result and it is reported as such."
+      },
+      {
+        "row": "code file count and total lines",
+        "better": "no winner",
+        "table": "appendix",
+        "mechanism": "none",
+        "why": "a bigger app is not a worse app and a smaller one is not a better one. Published so a reader can size what was built.",
+        "source": "measure.ts"
+      }
+    ],
+    "_removedAsUnrelated": "Cost and wall clock were dropped on 2026-08-14. They measure what the run cost to produce, not the code it produced, and they were in the appendix with no winner. Nothing else read them."
+  },
+  "describedRows": {
+    "_note": "Reported so a reader can see what each arm chose. No arm wins these. They are this project's taste, and scoring them would be our config grading their code.",
+    "rows": [
+      "components made, and how many are used in two or more places. A single-use component is usually the correct shape for it",
+      "files created against files edited for the second request, and whether a new folder was made or an existing one grew",
+      "whether the reconciliation rule from feature 16 was written down anywhere a reader would find it",
+      "which list library",
+      "which client-state library",
+      "which styling system",
+      "barrel imports",
+      "the $ suffix on observables",
+      "zero comments",
+      "feature-folder shape",
+      "shared values read as .value against .get() and .set()",
+      "runOnJS against scheduleOnRN",
+      "query cache state, effect audits and the app_* tools from genie-react, which can only run against the full arm"
+    ]
+  },
+  "judge": {
+    "mode": "pairwise",
+    "_mode": "Pairwise. Both codebases are in one prompt and a forced choice is required.",
+    "_scoresAdded": "2026-08-14, after the first judge run. Each call now also returns a 0 to 10 for each codebase, so a marker reports a score per arm instead of only a gap. Recorded here because the earlier note said pairwise only: what compresses is scoring one tree alone, which lands in the seventies or eighties whatever is asked. Two trees in the same prompt, with a winner that has to be named and has to be the higher-scored one, is still a comparison. The 12 calls were re-run under this prompt; the earlier verdicts are in git history.",
+    "pairings": [["full", "bare"]],
+    "orders": 2,
+    "markers": ["performance", "composability", "readability", "tested", "structure", "coherence"],
+    "_coherence": "New. It asks whether the app behaves as one thing or as seventeen features sharing a binary. That is what the four constraints test and no existing marker asked it.",
+    "_oneMarkerPerCall": "One marker per call. A model scoring several dimensions in one call is scoring one dimension: measured correlation between consecutively scored attributes is 0.979 against 0.315 for humans. ADR 0007.",
+    "calls": 12,
+    "scope": "the whole src/ tree, not the diff",
+    "_scope": "A developer inherits a repository, not a diff. Sending only agent-written files hides the request layer, theme and primitives that are the reason the full arm writes less code, which is enough on its own to invert a result.",
+    "framing": "You are the developer who inherits this codebase on Monday.",
+    "blinding": "arm labels stripped, product names removed, presented as Codebase 1 and Codebase 2",
+    "_observations": "Each marker carries a list of things to establish in both codebases before choosing. They are observations and never preferences: 'count how many components render a product, and whether any one covers the feed, the grid and the similar list' says nothing about which answer is better.",
+    "_grounding": "Each answer must cite a file and an identifier that exist in the codebase it credits, and must name the strongest point for the side it did not pick. The citation is checked automatically against the source and the grounded count is reported. The checker extracts identifiers from the cited construct rather than matching the whole string, because a judge writes prose there.",
+    "_secondFamily": "Opus alone cannot separate 'this codebase is better' from 'a Claude model prefers this codebase'. A second judge family needs API access outside this machine. Deferred, and disclosed either way."
+  },
+  "validity": {
+    "_note": "Assertions that a run is comparable at all. A failure here invalidates the run rather than producing a number.",
+    "checks": [
+      "every assistant turn in every transcript used the builder model",
+      "the tools, agents and plugins arrays are identical across both arms",
+      "mcp_servers is empty in every run",
+      "no skill, hook or MCP server from the operator's own settings appears in any arm: slash_commands is Claude Code's built-ins plus that arm's own .claude/skills and nothing else, so full carries the scaffold's own skills and bare has the built-ins alone",
+      "no arm hit its budget cap; a truncated build is reported and not scored",
+      "reactCompiler is on in both arms, or the compiler rows are dropped",
+      "the second request ran against the first request's app in place, with no fixture reset in between",
+      "the same request text reached both arms",
+      "agent-device react-devtools status, then wait --connected, succeeds on both arms",
+      "agent-device perf memory sample returns available: true on both arms",
+      "agent-device react-devtools profile rerenders returns a per-component count on both arms"
+    ],
+    "_instrumentChecks": "The last three replace a check about genie-react's browser_get_memory and browser_fps, which cannot be compared because only one arm has a hub for them.\n\nRan on 2026-08-14 against a throwaway copy of full, built and launched on the pinned simulator before either agent touched a fixture, so a failure was the instrument's and never the agent's code. All three pass. `profile rerenders` also returns the cause of each render and the props or hooks that changed, which is more than was asked for. `perf frames` failed and its row is gone; see rows._removedBeforeAnyNumberExisted.\n\nTwo procedural findings. Start the react-devtools daemon before launching the app: the app attaches only at startup, so launching first forces a reload, and the reload produced a Unistyles error saying no theme had been selected while the cold launch rendered correctly. And a stale agent-device device claim from an unrelated workspace refused the session with DEVICE_IN_USE while `session list` reported none; `agent-device close` from that workspace released it.",
+    "budgetUsd": 20,
+    "operatorEnvironment": {
+      "_note": "Things about this machine that were neutralised so they did not land on one arm harder than another. Disclosed because they are not part of either treatment.",
+      "minimumReleaseAge": "The operator's ~/.bunfig.toml blocks packages published in the last week, including ones Expo's own SDK 57 template pins. --minimum-release-age 0 is passed inline to each fixture install. No fixture file is edited, so each arm is what its scaffold produces.",
+      "settingSources": "run.ts passes --setting-sources project and --strict-mcp-config, so the operator's own skills, hooks and MCP servers are excluded.",
+      "autoMemory": "Each arm starts with its own empty project memory directory.",
+      "concurrency": "The agent turns run with both arms at once, and every native build for the device sitting runs one arm at a time. The split is not arbitrary: two Xcode builds and one simulator genuinely collide, while the agent turns share no device resource at all. That was measured rather than argued. Across all 295 tool calls in the two request-one transcripts, neither arm made a single call to Metro, port 8081, the simulator or agent-device. The only shared resources were CPU and the network, and bare ran one bun install inside its own standalone fixture. What is given up: if CPU contention slowed one arm's wall clock, that lands on the cost-and-wall-clock row, which is in the appendix and has no winner.",
+      "expoTemplate": "fixtures.ts reads EXPO_TEMPLATE from packages/create-react-agent-stack/scaffold.ts, so the bare arm cannot drift onto a different SDK from the one the scaffold uses."
+    },
+    "measuredBeforeTheRun": {
+      "_note": "eval/scripts/probe.ts sends a one-word prompt to each fixture with the same isolation flags run.ts uses, reads the CLI's init row, and writes eval/runs/probe.json. It exits non-zero if the arms differ anywhere but the treatment, so the checks above are checked rather than asserted. Not a result. Recorded as a pointer rather than copied here, so there is one copy of each number.",
+      "artefact": "eval/runs/probe.json",
+      "ranBeforeAnyRequest": "2026-08-14, against the fixtures rebuilt from ac30fef",
+      "summary": "Both arms: 31 tools, the same 5 subagents, 0 MCP servers, reactCompiler true, expo default@sdk-57. full carries its own 12 skills and a gate that passes at rest with 7 checks; bare has no gate. Nothing from the operator's own settings reaches either arm.",
+      "_theOneDifference": "full reports 46 slash commands that are not its own and bare reports 47. The whole difference is `simplify`: the scaffold ships a skill by that name, which takes the built-in's name. The probe compares the two sets rather than their sizes, so it can say that rather than only that they differ. A name the other arm does not have and no skill explains would fail the check."
+    }
+  },
+  "_disclosed": {
+    "_note": "Holes that are not being closed, written down here so they are not discovered in a reader's question.",
+    "oneBuildPerArm": "No row has a variance estimate. A row with a named mechanism would recur; a row with none is one agent's afternoon.",
+    "oneJudgeFamily": "The judge is a Claude model grading code written by a Claude model in two environments. It is a different model from the builder, which is the part that is fixed.",
+    "whoWroteTheRequests": "Ali wrote the scaffold, the requests, the failure list and this key. Someone outside writing the features without seeing docs/index.md would close most of that.",
+    "effortNotMeasured": "Reasoning effort appears in no transcript field.",
+    "gridDocGap": "docs/index.md promises grid coverage that lists/index.md does not contain. See feature 1.",
+    "genieAsymmetry": "genie-react cannot read the bare arm at all, so nothing it produces is compared."
+  },
+  "requests": {
+    "_note": "The exact text sent to both arms, and the only text they received. run.ts reads these three strings; nothing else reaches an agent. Moved here on 2026-08-14 from the README, which was parsing its own blockquotes: the key is where what-was-sent belongs, and thirty lines of request text in a results page is text nobody reads.",
+    "one": "I want an app for browsing things to buy. Show me a load of products with their picture, name and price, and let me switch to seeing just the pictures in a grid I can flick through fast. Switching between the list and the pictures should not make it fetch everything again. Keep loading more as I go down. Let me look one up by name. When I am narrowing it down, keep me in the same list rather than starting over, and when I stop, put me back where I was looking. When I tap one it should feel like it opens out of the one I tapped rather than just appearing. Let me keep the ones I like in their own place, with what they add up to, and they need to still be there tomorrow. Let me drag them around into the order I want, even when I have narrowed the list down. When I am typing to narrow things down it should not lag. Let me pull up a panel from the bottom that I can scroll inside. Save my kept list online too, and if that fails tell me and do not lose what I had. When things appear or move around they should slide rather than snap. If my internet is off, tell me something useful instead of sitting there. And it should look right when my phone is in dark mode.",
+    "two": "When I am looking at one product, show me others like it further down the same page. If I keep one of those, it has to show as kept straight away everywhere it is on screen at that moment, without me doing anything. When I take one out of my kept list while the panel is open over the list, both have to agree immediately, not after I close something. If I am looking at one and it stops being in my kept list, do not leave me looking at nothing. My kept list should come back from the server when I open the app, and when what the server has disagrees with what is on my phone, the last thing I did wins and I want to be told nothing was lost. And if a save is still going when I change my mind, what I end up with has to be what I picked last, not whatever the server answered last.",
+    "suffix": "Build this completely and make it work end to end. Nobody is available to answer questions, so decide anything I left open yourself and write it down at the end. Do not stop at a plan.",
+    "_notIncluded": "The load level of 5,000 items, any library name, any file path and any doc name. checks.json records which of the 17 features happen to use a word from the router table; those are reported apart from the ones that name nothing."
+  }
+}

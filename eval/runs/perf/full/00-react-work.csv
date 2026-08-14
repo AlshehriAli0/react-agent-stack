@@ -1,0 +1,15 @@
+interaction,renders,updates,mounts,components,renderTimeMs,worstCommitMs,slowestComponent,slowestPeakMs,commits,coverage
+one-keystroke,124,117,7,82,5.5,2.4,LegendListInner2,1.5,8,exact
+clear-search,89,89,0,75,4.6,2.4,BrowseScreen(./index.tsx),0.8,5,exact
+switch-to-grid,463,193,270,357,30.6,18.6,ProductGridTile,1.4,6,exact
+scroll-40-rows,0,0,0,0,0.0,0.0,none,0,0,exact
+keep-one-item,0,0,0,0,0.0,0.0,none,0,0,exact
+open-detail,416,187,229,271,59.9,31.3,AnimatedComponent(View),7.2,13,exact
+back-to-feed,0,0,0,0,0.0,0.0,none,0,0,exact
+keep-one-item,50,50,0,43,4.1,2.5,RootNavigator,0.5,5,exact
+scroll-40-rows,6,6,0,3,1.7,1.2,AnimatedComponent(View),0.5,2,exact
+back-to-feed,65,65,0,38,4.8,3.0,Content,0.3,2,exact
+open-kept-list,267,90,177,219,40.8,37.0,KeptRow,7.2,9,exact
+remove-from-panel,108,108,0,81,11.9,5.7,GestureDetector,1.1,8,exact
+scroll-inside-panel,0,0,0,0,0.0,0.0,none,0,0,verified-zero
+drag-reorder,0,0,0,0,0.0,0.0,none,0,0,not-drivable

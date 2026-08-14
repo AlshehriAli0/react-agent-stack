@@ -1,0 +1,26 @@
+{
+  "name": "react-agent-stack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A harness for building Expo apps with an agent",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test packages/",
+    "playground": "rm -rf .playground/demo && cd .playground && bun run ../packages/create-react-agent-stack/index.ts demo --allow-recent-packages",
+    "_comment:playground:sync": "app.json and assets/ are excluded for the same reason package.json is: the template does not contain them. create-expo-app writes both, and `expo install` registers config plugins into app.json, so they only exist in a generated project. Without these excludes, --delete removes them, and the next `expo prebuild` fails twice over: 'Cannot automatically write to dynamic config at: app.config.ts' because there is nowhere left to put ios.bundleIdentifier, then ENOENT on assets/images/splash-icon.png. Eval 2 lost two arm A prebuilds to exactly this.",
+    "playground:sync": "rsync -a --delete --exclude node_modules --exclude bun.lock --exclude package.json --exclude app.json --exclude assets --exclude ios --exclude android --exclude .expo template/ .playground/demo/",
+    "playground:verify": "bun run playground:sync && cd .playground/demo && bun run verify",
+    "types:check": "tsc --noEmit --incremental false",
+    "dry": "bun run packages/create-react-agent-stack/index.ts --dry-run",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "oxfmt": "0.61.0",
+    "typescript": "7.0.2"
+  }
+}

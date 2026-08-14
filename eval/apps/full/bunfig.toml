@@ -1,0 +1,10 @@
+[install]
+# Metro does not follow symlinked node_modules, so an isolated install produces a
+# project that resolves in an editor and fails in the bundler.
+linker = "hoisted"
+
+[test]
+# Replaces the native storage boundary before any test file loads, so a test can
+# import a module that persists state instead of rebuilding it locally. A test
+# that rebuilds its target passes whatever the target does.
+preload = ["./src/test/setup.ts"]

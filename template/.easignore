@@ -1,0 +1,42 @@
+# What is not uploaded to EAS.
+#
+# Separate from .gitignore on purpose: this decides what goes in the build
+# tarball, and a file can be committed but useless to a build.
+
+node_modules/
+.expo/
+dist/
+web-build/
+ios/
+android/
+
+*.tsbuildinfo
+expo-env.d.ts
+
+.env*.local
+credentials.json
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+*.aab
+
+.DS_Store
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.metro-health-check*
+*.orig.*
+
+# Agent configuration and docs. Nothing here reaches the build.
+#
+# Keep this list in step with .fingerprintignore. A file excluded from one and
+# not the other is a file that either rotates the runtime version for no reason
+# or ships to the builder for no reason.
+.claude/
+.codex/
+.agents/
+docs/
+*.md

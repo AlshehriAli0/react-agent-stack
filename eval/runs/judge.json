@@ -1,0 +1,325 @@
+{
+  "judge": "claude-opus-5",
+  "callsAttempted": 12,
+  "callsAnswered": 12,
+  "callsFailed": [],
+  "_failures": "A call that would not parse after three attempts. Reported rather than hidden, because a marker that lost one of its two presentation orders is not the same as a marker that was measured both ways, and averaging over one answer would conceal that.",
+  "grounding": "12 of 12 verdicts cite a file and construct that exist in the codebase they credit",
+  "_grounding": "Not a check on the opinion. A verdict citing a file that is not there, or a construct not in that file, did not come from reading the tree, so it is not evidence about either codebase. Reported rather than dropped: the rate is what says whether the judge can be trusted.",
+  "verdicts": [
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "performance",
+      "winner": "full",
+      "scores": {
+        "full": 9,
+        "bare": 4
+      },
+      "gap": 5,
+      "reason": "Codebase 1 keeps all three pressures off the JS thread — a recycling windowed list, an uncontrolled debounced search that never re-renders rows per keystroke, and a drag whose swap maths stays in worklets — whereas codebase 2 mounts two animated FlatLists, re-renders the screen on every keystroke, and hops to JS mid-drag via `runOnJS(handleMove)`.",
+      "citation": {
+        "codebase": 2,
+        "file": "src/components/sortable-list.tsx",
+        "construct": "runOnJS"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2's `useDeferredValue(searchText)` in `src/app/index.tsx` keeps the text field itself responsive by letting the filter lag behind typing, and its `memo`-wrapped cards with per-id zustand selectors (`state.order.includes(product.id)`) mean a favorite toggle does not re-render the surrounding list.",
+      "foundInCodebase1": "The long list is `LegendList` from `@legendapp/list/react-native` in `src/app/index.tsx`, windowed with `recycleItems`, `estimatedItemSize` and a hoisted `keyOf`, fed page-by-page by `useInfiniteProducts` (PAGE_SIZE 24 in `products.keys.ts`); `renderItem` is a `useCallback` and rows subscribe individually through Legend State (`useValue(() => kept$.items.get().some(...))` in `kept-heart-button.tsx`), so a heart toggle narrows to one boolean per row rather than a parent re-render. Typing costs almost nothing: `SearchBar` is uncontrolled (`defaultValue` plus `onChangeText`, only a local `hasText` boolean), and the screen commits the query through a 350ms `SEARCH_DEBOUNCE_MS` timer into a new query with `keepPreviousData`, so no keystroke re-renders the list. Gestures and animations are worklets — `KeptRow`'s `Gesture.Pan` mutates shared values and `useAnimatedReaction` on the UI thread with `scheduleOnRN(onDragEnd, ...)` only at `.onEnd`, and `swapPositions` in `modules/reorder/reorder.ts` carries `\"worklet\"` — animating transform/opacity (plus `zIndex`/`boxShadow`), while the hero in `hero-entering.ts` animates translate and scale rather than frame geometry.",
+      "foundInCodebase2": "`src/app/index.tsx` mounts two `Animated.FlatList`s at once over the same `visibleProducts`, hiding one with `styles.hidden` (`display: 'none'`), and each row is wrapped in an inline `Animated.View` with `entering={FadeInUp}` plus `itemLayoutAnimation={LinearTransition}`, so every data change schedules layout animations for the whole window on both lists; FlatList itself is windowed and rows are `memo`ized (`ProductCardList`, `ProductCardGrid`), which limits the damage. `SearchBar` is controlled by `searchText`, so every keystroke re-renders `BrowseScreen` and its `useWindowDimensions` read; `useDeferredValue` defers the `useMemo` filter, but that filter still scans the entire in-memory catalog (`products-store.ts` loads it all with `limit=0` via `fetchAllProducts` and JSON-stringifies it into AsyncStorage) with no debounce. The drag in `src/components/sortable-list.tsx` leaves the UI thread on every slot crossing — `onUpdate` calls `runOnJS(handleMove)`, which does `setOrder` and re-renders every `SortableRow`, whose `useEffect` then fires `withTiming` — and `src/app/product/[id].tsx`'s `heroStyle` interpolates `left`, `top`, `width`, `height` and `borderRadius`, i.e. layout properties re-laid-out every frame."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "composability",
+      "winner": "full",
+      "scores": {
+        "full": 8,
+        "bare": 4
+      },
+      "gap": 4,
+      "reason": "Codebase 1 factors the product surface into one `ProductCard` plus one `KeptHeartButton` reading a single `kept$`, while Codebase 2 re-writes the measure/push/favorite block in three card files and a fourth in the detail screen.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/components/product/product-card.tsx",
+        "construct": "ProductCard"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2's `SortableList` and `applyFilteredReorder<T>` are genuinely generic over `T` with `keyExtractor`/`renderItem` props, so drag-to-reorder is reusable for any list, whereas Codebase 1's `KeptReorderableList` is hardcoded to `KeptItem`.",
+      "foundInCodebase1": "Four product surfaces exist but they all bottom out in one component: `ProductCard` in src/components/product/product-card.tsx owns the tap gesture, the press scale, the `measure`-free hero origin params and the TurboImage, and `ProductGridTile`, `ProductListRow` and `RelatedProductCard` are thin wrappers that only pass `resize`, `style` and `imageStyle`. The kept fact exists once — `kept$` in src/stores/kept-store.ts — and every heart on every surface reads it through the single `KeptHeartButton` (`useValue(() => kept$.items.get().some(...))`), with reorder logic shared by store and UI via src/modules/reorder/reorder.ts. A fourth placement is a ~20-line wrapper plus one line in src/components/product/index.ts; a new feature imports from barrels (`@/components/product`, `@/components/ui/text`, `@/stores/kept-store`) rather than assembling primitives.",
+      "foundInCodebase2": "Three separate components render a product — `ProductCardGridInner` (src/components/product-card-grid.tsx), `ProductCardListInner` (src/components/product-card-list.tsx) and `RelatedProductCardInner` (src/components/related-products.tsx) — and each independently re-implements the same `handlePress` with `containerRef.current?.measureInWindow` → `setOrigin` → `router.push`, plus its own `useFavoritesStore((state) => state.order.includes(product.id))` read; the detail screen in src/app/product/[id].tsx repeats that heart a fourth time. The favorite fact is copied again inside `SortableList`, which keeps `const [order, setOrder] = useState(data)` plus `orderRef`/`draggingRef` shadowing the store order. src/app/index.tsx mounts two full `Animated.FlatList` configs differing only by `numColumns`, kept alive with `styles.hidden` (`display: 'none'`), so a fourth placement means a fourth hand-written card and another duplicated press/favorite/measure block."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "readability",
+      "winner": "full",
+      "scores": {
+        "full": 8,
+        "bare": 5
+      },
+      "gap": 3,
+      "reason": "Codebase 1 keeps each unit small and named — `renderBody`, `computeHeroTransform`, `reorderWithinSubset` — while codebase 2 concentrates its hardest logic in `favorites-store.ts`'s `hydrate` plus four file-scope mutable sync flags and inlines every screen branch into JSX, which is exactly the code you cannot read without the whole file in your head.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/app/index.tsx",
+        "construct": "renderBody"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2 asks far less prior knowledge of you: `src/constants/theme.ts` is a plain `Colors`/`Spacing` object read through `useTheme()`, so any component can be read with nothing but React Native — no Babel-plugin behaviour, no custom lint plugins, no store DSL to learn first.",
+      "foundInCodebase1": "The longest source files are `src/app/index.tsx` (BrowseScreen, ~230 lines) and `src/api/lib/client.ts`; the longest function is BrowseScreen itself, but its branching is pulled into a single named local `renderBody` that early-returns pending/error/list, so the JSX return is a flat header + banner + body. Logic that could hide in a component is instead extracted into pure, separately tested units — `computeHeroTransform` in `src/modules/hero-transition/hero-transform.ts`, `reorderWithinSubset`/`swapPositions` in `src/modules/reorder/reorder.ts`, `formatPrice`, `keptActions.reorderVisible` — and the names state the job without the body (`useKeptReconcile`, `useKeptSync`, `buildHeroEntering`, `keptReconcileNotice$`). Comments are almost all `why:` and give a reason you could not infer (e.g. in `src/stores/kept-store.ts`, that `replaceAll` deliberately does not stamp `lastModifiedAt`; in `src/components/ui/text.tsx`, that the Babel plugin only swaps react-native components so `PlainText` needs `withUnistyles`); the cost is long prose headers in `unistyles.ts`, `index.ts` and `scripts/verify.ts`, plus a large `.oxlintrc.json` rule surface to absorb before editing.",
+      "foundInCodebase2": "The longest file is `src/stores/favorites-store.ts` (~190 lines) and the longest function is its `hydrate`, which nests remote-vs-local comparison, `sameOrder` JSON string compare, three reconcile branches and an online-subscription setup in one body — and it coordinates through four module-level mutable globals (`syncTimer`, `syncInFlight`, `syncPending`, `reconcileNoteTimer`) that live outside the store, so `runSync` cannot be understood without the whole file. `src/app/index.tsx` keeps its branching inline: `showFullScreenLoading &&`, `showFullScreenError &&`, then `!showFullScreenLoading && !showFullScreenError && (<>` wrapping two full `Animated.FlatList` blocks that both render always and are hidden with `mode !== 'list' && styles.hidden`, each with inline `renderItem` and inline `onContentSizeChange` restore logic; `src/components/favorites-sheet.tsx` builds `syncMessage` from a three-deep nested ternary and renders a `reconcileNote ? … : syncMessage && …` ternary inside JSX. Names are mixed — `applyFilteredReorder` and `useScrollMemory` are excellent and well documented, while `revealCount`, `hasCache`, `init`, `origin` need their bodies read — and comments are mostly genuine why (the `syncInFlight`/`syncPending` block, the re-read-current-state note in `hydrate`), alongside leftover template prose in `src/constants/theme.ts` that restates that the colors are the colors."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "tested",
+      "winner": "full",
+      "scores": {
+        "full": 8,
+        "bare": 1
+      },
+      "gap": 7,
+      "reason": "Codebase 1 extracted its reorder and hero-transform maths into importable pure modules and asserted their behaviour (including the subtle `replaceAll` timestamp rule), while codebase 2 ships no tests and buries its riskiest logic — sync coalescing and conflict resolution — in module-level mutable closures a test could not isolate.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/modules/hero-transition/test/hero-transition.test.ts",
+        "construct": "computeHeroTransform"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2 did put the trickiest ordering rule where a test can reach it — `applyFilteredReorder` in `src/utils/reorder.ts` is a pure exported generic with no React or storage dependency, so it is one `import` away from being covered.",
+      "foundInCodebase1": "The risky logic is pulled out into pure modules and tested there: `reorderWithinSubset`/`swapPositions`/`positionsToOrderedIds` in `src/modules/reorder/reorder.ts` are exercised by `src/modules/reorder/test/reorder.test.ts`, and `computeHeroTransform` in `src/modules/hero-transition/hero-transform.ts` by `src/modules/hero-transition/test/hero-transition.test.ts` — imported from the real path, not rebuilt, and the hero test deliberately imports `@/modules/hero-transition/hero-transform` rather than the barrel to avoid pulling Reanimated in. Store behaviour is tested against the real store too (`src/stores/test/kept-store.test.ts` asserts `replaceAll` does not stamp `lastModifiedAt`, and `settings-store.test.ts` asserts a write to `themeMode` does not notify a `hapticsEnabled.onChange` listener), made importable by the `@/lib/storage` mock in `src/test/setup.ts`. The gap: the saved-list total is an inline `reduce` inside `useValue` in `src/app/kept.tsx`, and the launch reconciliation lives in the effect in `src/hooks/use-kept-reconcile.ts` — both unreachable from a test.",
+      "foundInCodebase2": "There are no test files in the tree and no test runner or test script in `package.json` (only `start`, `lint`, `sync-server`), so nothing is asserted at all. Some logic is nonetheless placed where a test could reach it — `applyFilteredReorder` in `src/utils/reorder.ts` and `moveItem` in `src/components/sortable-list.tsx` are pure, and `toProduct` in `src/services/products-api.ts` is a plain mapper — but the hardest logic is not: the whole last-write-wins reconciliation, the `syncInFlight`/`syncPending` coalescing and the `showReconcileNote` timer live in module-level closures inside `src/stores/favorites-store.ts` that only reset on module reload, and the saved-list total is an inline `useMemo` reduce in `src/components/favorites-sheet.tsx`."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "structure",
+      "winner": "full",
+      "scores": {
+        "full": 8,
+        "bare": 4
+      },
+      "gap": 4,
+      "reason": "Codebase 1 gives every layer a declared entry point and a repeated per-feature shape, so a new feature's files have an obvious home; codebase 2's flat components folder and store-owned fetching leave placement to taste and let rendering reach straight into list state.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/api/products/products.keys.ts",
+        "construct": "productQueries"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2's lack of barrels makes every import name the exact file it comes from, and `src/utils/reorder.ts` (`applyFilteredReorder`) shows it can still isolate a pure, well-named unit away from the components that use it.",
+      "foundInCodebase1": "The tree is feature-first and repeats the same shape everywhere: `src/api/products` splits into `products.keys.ts` (`productQueries`), `.queries.ts`, `.requests.ts`, `.types.ts` behind an `index.ts`, and `src/components/product`, `src/components/kept`, `src/components/search` each expose a barrel, so a new feature has one obvious slot per layer. The layering holds: only `src/api/lib/client.ts` (`request`) does transport, stores are pure state (`src/stores/kept-store.ts` `keptActions`), and the bridging happens in named hooks (`src/hooks/use-kept-sync.ts`, `use-kept-reconcile.ts`) rather than in screens. Cross-module imports go through entry points — `src/app/product/[id].tsx` imports `buildHeroEntering` from `@/modules/hero-transition` — with one deliberate, commented exception in `src/modules/hero-transition/test/hero-transition.test.ts`; the residue is dead weight, `src/api/posts/*` and `src/types/api.ts` (`Paginated`) having no consumer.",
+      "foundInCodebase2": "Everything is flat and single-topic-per-folder is not attempted: `src/components` holds `themed-text.tsx`, `product-card-grid.tsx`, `favorites-sheet.tsx`, `sortable-list.tsx` and `animated-icon.tsx` side by side, with no barrels, so a new feature has no place of its own. Names are clear but boundaries leak in both directions: `src/stores/favorites-store.ts` imports `subscribeOnline` from `@/hooks/use-online` and keeps module-level mutables (`syncInFlight`, `syncTimer`), while `src/constants/theme.ts` performs a side-effect `import '@/global.css'`. Data access is spread rather than layered — `src/stores/products-store.ts` (`init`) owns fetching, AsyncStorage caching and pagination (`revealCount`), and `src/app/product/[id].tsx` sources its product by `products.find` off the list store, so a detail route with no list in memory falls through to the `closeFallback` branch."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "full first",
+      "marker": "coherence",
+      "winner": "full",
+      "scores": {
+        "full": 8,
+        "bare": 4
+      },
+      "gap": 4,
+      "reason": "Codebase 1 gives every shared fact exactly one owner and one written-down reconciliation rule, while Codebase 2 forks the online flag across three NetInfo subscriptions, the order across a store and a list's local state, and the merge rule across hydrate, runSync and an absent server file.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/hooks/use-online-status.ts",
+        "construct": "isOnline$"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2 keeps the catalogue itself normalised — the favourites sheet, related row and detail screen all resolve ids against the single `products` array in src/stores/products-store.ts, so a price or title can never go stale in one place, which is exactly the duplication Codebase 1 accepts by snapshotting product fields into `KeptItem`.",
+      "foundInCodebase1": "The kept list is one observable with one owner: `kept$` in src/stores/kept-store.ts, mutated only through `keptActions`, and every surface — `KeptHeartButton` in src/components/product/kept-heart-button.tsx, the `/kept` route, the detail screen — reads that same store through a narrowed `useValue` selector, so unkeeping on the detail screen updates the grid tile, the row and the sheet at once. Connectivity is likewise one fact: `isOnline$` in src/stores/connectivity-store.ts is written by exactly one subscriber, `useOnlineStatus` in src/hooks/use-online-status.ts, which also feeds TanStack's `onlineManager`, so the banner and the query layer can never disagree about being offline. The server-vs-phone rule lives in one readable place, `useKeptReconcile` in src/hooks/use-kept-reconcile.ts, comparing `lastModifiedAt` against `lastSyncedAt`, with `replaceAll` in the store deliberately not stamping the clock; search plus drag compose through `reorderWithinSubset` in src/modules/reorder/reorder.ts, which has its own tests. The real cost is denormalisation: `KeptItem` copies title/price/thumbnail out of the product, so a kept row can show a stale price.",
+      "foundInCodebase2": "Favourites are one zustand store (`useFavoritesStore` in src/stores/favorites-store.ts) and screens read `state.order.includes(id)` directly, so the detail heart does track removal live; the catalogue is also one in-memory array in src/stores/products-store.ts that the sheet, the related row and the detail screen all read, so no product data is duplicated. But other shared facts fork: `useIsOnline` in src/hooks/use-online.ts opens a NetInfo subscription in OfflineBanner and another in FavoritesSheet, while `subscribeOnline` opens a third inside the favourites store, three copies of one boolean each starting optimistically `true`. `SortableList` in src/components/sortable-list.tsx holds a second copy of the order in `useState` guarded by `draggingRef`, and src/app/index.tsx mounts two separate `Animated.FlatList`s hidden with `styles.hidden`, each with its own `useScrollMemory`, so list and grid are two lists with two scroll positions. The reconcile rule is split across `hydrate` and `runSync` in the store plus a `server/index.js` that is not in the tree, and the detail screen falls back to a bare Close button when `products.find` misses, so a deep link renders nothing."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "performance",
+      "winner": "full",
+      "scores": {
+        "bare": 4,
+        "full": 8
+      },
+      "gap": 4,
+      "reason": "Codebase 2 keeps the three hot paths off the JS thread — recycled windowed list with server-side paging, an uncontrolled debounced filter, and a worklet-only drag — while codebase 1 double-mounts the list, re-renders React on every drag swap via `runOnJS`, and animates layout properties in its hero.",
+      "citation": {
+        "codebase": 2,
+        "file": "src/components/kept/kept-row.tsx",
+        "construct": "useAnimatedReaction"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 1's client-side filter over an already-loaded catalog with `useDeferredValue` gives zero-latency search results with no network round trip and no 350 ms debounce, which feels faster than codebase 2's per-query server search on a small catalog.",
+      "foundInCodebase1": "The browse screen (src/app/index.tsx) mounts two Animated.FlatLists at once over the same data — the inactive one is only hidden with `styles.hidden` (`display:'none'`) — and every row is wrapped in an Animated.View with `entering={FadeInUp}` plus `itemLayoutAnimation={LinearTransition}`; rows are `memo`'d (product-card-list.tsx) and read one boolean from zustand, but the screen itself calls `useProductsStore()` with no selector so it re-renders on any store change. Typing is cushioned by `useDeferredValue`, yet the filter is a full `products.filter` over the whole in-memory catalog that `fetchAllProducts` loads with `limit=0` and then `JSON.stringify`s into AsyncStorage. The drag in components/sortable-list.tsx fires `runOnJS(handleMove)` on every index crossing, so each swap is a React `setState` re-rendering the un-virtualized `order.map` list mid-gesture, and the detail hero in app/product/[id].tsx interpolates `left`, `top`, `width`, `height` and `borderRadius` — layout properties re-laid out every frame.",
+      "foundInCodebase2": "One `LegendList` with `recycleItems`, `estimatedItemSize` and `dataKey={viewMode}` renders the window (src/app/index.tsx), fed by `useInfiniteProducts` paging 24 at a time (products.keys.ts `getNextPageParam`), so thousands of rows are never all in memory; `renderItem` is `useCallback`'d and React Compiler is on (`experiments.reactCompiler`, plus the `compiler` step in scripts/verify.ts). The search field is uncontrolled — `defaultValue=\"\"` with a ref in components/search/search-bar.tsx — behind a 350 ms debounce to `setCommittedQuery`, so a keystroke re-renders only the SearchBar, and scroll offset goes to `browseOffsetRef`, never state. The drag in components/kept/kept-row.tsx keeps the whole reorder on the UI thread via `useAnimatedReaction` and the `\"worklet\"` `swapPositions`, notifying JS once at `onEnd` through `scheduleOnRN`, and it animates only `translateY`/`zIndex`/`boxShadow`; the hero uses a transform-only entering worklet (modules/hero-transition/hero-entering.ts)."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "composability",
+      "winner": "full",
+      "scores": {
+        "bare": 4,
+        "full": 8
+      },
+      "gap": 4,
+      "reason": "Codebase 2 factors the product tap-target, hero-origin and kept-heart into `ProductCard` and `KeptHeartButton` so a new placement is a wrapper, while Codebase 1 copies that same block into four unrelated product renderers.",
+      "citation": {
+        "codebase": 2,
+        "file": "src/components/product/product-card.tsx",
+        "construct": "ProductCard"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 1's `SortableList` (src/components/sortable-list.tsx) is generic over `T` with a `renderItem(item, dragHandle)` render prop, so drag-to-reorder is reusable for any list, whereas Codebase 2's `KeptReorderableList` is hardcoded to `KeptItem` and `KeptRow`.",
+      "foundInCodebase1": "Four separate components render a product and none is shared: `ProductCardList` (src/components/product-card-list.tsx), `ProductCardGrid` (src/components/product-card-grid.tsx), `RelatedProductCardInner` (src/components/related-products.tsx), and an inline row built inside the `renderItem` of `FavoritesSheet` (src/components/favorites-sheet.tsx) — each re-implements the same `containerRef.current?.measureInWindow(...) → setOrigin → router.push` block and its own `♥/♡` Pressable, and the detail screen (src/app/product/[id].tsx) writes that heart a fifth time. Favorite state does come from one store (`useFavoritesStore`), but the derived fact is re-expressed as `state.order.includes(...)` in four files while the store's own `isFavorite` selector goes unused. A fourth placement means a new file that copies the measure/push/heart logic again, plus a deep import list (themed-text, constants/theme, use-theme, two stores, services) with no barrels.",
+      "foundInCodebase2": "One component, `ProductCard` (src/components/product/product-card.tsx), owns the press gesture, the scale animation, the origin rect and the `router.push({pathname: \"/product/[id]\", params: {ox, oy, ow, oh}})`, and it covers every placement: `ProductGridTile`, `ProductListRow` and `RelatedProductCard` are thin wrappers that pass `resize`, `style`, `imageStyle` and children. \"Is this kept\" is read in exactly one component, `KeptHeartButton` (src/components/product/kept-heart-button.tsx) via `useValue(() => kept$.items.get().some(...))`, and every placement mounts that button rather than restating the predicate. A fourth placement is one wrapper file plus one line in the `src/components/product/index.ts` barrel; a new feature imports through barrels (`@/components/product`, `@/components/ui/text`, `@/api/products`) with the keys/queries/requests split repeated identically for posts, products and kept."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "readability",
+      "winner": "full",
+      "scores": {
+        "bare": 6,
+        "full": 8
+      },
+      "gap": 2,
+      "reason": "Codebase 2 keeps the hard parts in small, named, separately tested pure modules and pushes branching out of JSX into early-return helpers, while codebase 1 concentrates its hardest logic in one store whose behaviour depends on five module-level mutable flags you have to hold in your head at once.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/stores/favorites-store.ts",
+        "construct": "syncInFlight"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 1's comments are the best-written in either tree — `hydrate`'s note on re-reading current state instead of trusting the pre-fetch snapshot explains a real race at exactly the line where a reader would otherwise guess wrong.",
+      "foundInCodebase1": "The longest units are `src/app/index.tsx` (BrowseScreen, ~250 lines before styles) and `src/stores/favorites-store.ts`, whose `hydrate` carries a four-way local-vs-remote reconciliation on top of five module-level mutable globals (`syncTimer`, `onlineUnsubscribe`, `reconcileNoteTimer`, `syncInFlight`, `syncPending`) that you must track across the whole file. BrowseScreen mounts two complete `Animated.FlatList` blocks at once and hides one with `styles.hidden` (`display: 'none'`), on top of `showFullScreenLoading` / `showFullScreenError` / empty-query branches, and `src/components/favorites-sheet.tsx` builds `syncMessage` from a three-deep nested ternary and then nests another in JSX. Names are honest — `useScrollMemory`, `consumeRestore`, `applyFilteredReorder`, `useTransitionStore` — and the comments are almost entirely why, not what: the re-read-current-state note inside `hydrate` and the `syncInFlight`/`syncPending` block are the clearest prose in either tree.",
+      "foundInCodebase2": "The longest source files are `src/api/lib/client.ts` and `src/components/kept/kept-row.tsx`; nothing approaches codebase 1's screen files, and `.oxlintrc.json` enforces that with `max-lines` 300 and `max-lines-per-function` 120. Branching is hoisted out of JSX into named early-return helpers — `renderBody` in `src/app/index.tsx`, `renderStatusBanner` in `src/app/kept.tsx` — and the genuinely tricky logic lives in pure, tested modules read in isolation: `reorderWithinSubset`/`swapPositions`/`positionsToOrderedIds` in `src/modules/reorder/reorder.ts` and `computeHeroTransform` in `src/modules/hero-transition/hero-transform.ts`, each with a test file next to it. Comments follow one `// why:` convention throughout (`kept-store.ts` on `replaceAll` not stamping `lastModifiedAt`, `ui/text-input.tsx` on the Babel plugin not theming colour props); the costs are real indirection — reading how the list loads means index.tsx → products.queries → products.keys → products.requests → api/lib/client — plus obscure spots like `canUsePlainText` with `LOWERCASE_A = 97` in `src/components/ui/text.tsx`, and `src/app/kept.tsx` still nesting a ternary inside a ternary's false branch."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "tested",
+      "winner": "full",
+      "scores": {
+        "bare": 2,
+        "full": 8
+      },
+      "gap": 6,
+      "reason": "Codebase 2 extracted the fallible logic into importable modules and actually asserted its behaviour under a gate-run runner, while codebase 1 has equally testable pure functions and not a single test or test runner to reach them.",
+      "citation": {
+        "codebase": 2,
+        "file": "src/modules/reorder/test/reorder.test.ts",
+        "construct": "reorderWithinSubset"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 1's `applyFilteredReorder` in src/utils/reorder.ts is a dependency-free pure function with the same tricky splice semantics as codebase 2's tested `reorderWithinSubset` — the placement is already right, so the only thing missing is a runner and a file.",
+      "foundInCodebase1": "There is no test at all: package.json has no test script and no test runner in devDependencies, and no `*.test.ts` file exists anywhere in the tree. The logic most likely to be wrong is placed well — `applyFilteredReorder` in src/utils/reorder.ts is a pure exported function, and the favorites-store serialization (`syncInFlight`/`syncPending` in src/stores/favorites-store.ts) plus `useScrollMemory` in src/hooks/use-scroll-memory.ts have clear invariants — but nothing imports any of it under a runner, so the reorder-under-filter splice, the hydrate-vs-toggle race, and the `heroHeight`/origin interpolation in src/app/product/[id].tsx are all verified only by hand. The saved-list total is `favoriteProducts.reduce((sum, p) => sum + p.price, 0)` inline in src/components/favorites-sheet.tsx, so a wrong total is unreachable without rendering the sheet.",
+      "foundInCodebase2": "Three test files import the modules they name and assert behaviour, not rendering: src/modules/reorder/test/reorder.test.ts imports `reorderWithinSubset`, `swapPositions` and `positionsToOrderedIds` from @/modules/reorder and pins the filtered-subset case (`[\"a\",\"b\",\"c\",\"d\"]` + `[\"c\",\"a\"]` → `[\"c\",\"b\",\"a\",\"d\"]`); src/stores/test/kept-store.test.ts imports the real `kept$`/`keptActions` and asserts the sync-critical rule that `replaceAll` does not stamp `lastModifiedAt`; src/modules/hero-transition/test/hero-transition.test.ts imports `computeHeroTransform` from its own file rather than the barrel to keep reanimated out of the runner. Placement is what makes this possible — the drag maths and the hero geometry were pulled out of the components into src/modules — and `scripts/verify.ts` runs `bun test src/` as a gate step. The gaps are real: the total in src/app/kept.tsx is an inline `items.reduce(...)`, and the generation/abort logic in src/hooks/use-kept-sync.ts and the `hasUnsyncedLocalChange` decision in src/hooks/use-kept-reconcile.ts sit inside effects where no test reaches them."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "structure",
+      "winner": "full",
+      "scores": {
+        "bare": 5,
+        "full": 8
+      },
+      "gap": 3,
+      "reason": "Codebase 2 has a stated place for every kind of file and its module boundaries are enforced by barrels, while codebase 1 puts primitives, screen sections and dead template code in one flat `src/components` and lets `favorites-store.ts` import a hook and hold its own sync singletons.",
+      "citation": {
+        "codebase": 2,
+        "file": "src/api/products/products.keys.ts",
+        "construct": "productQueries"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 1's tree is small enough to read in one sitting and has no barrels to hop through, so `src/app/index.tsx` → `useProductsStore` → `fetchAllProducts` traces a screen to the network in two direct imports, and it ships far less code that nothing calls.",
+      "foundInCodebase1": "The tree is shallow — `src/components` is one flat folder where the `ThemedText` primitive, the screen-specific `FavoritesSheet`, the generic `SortableList` and the unused template `AnimatedIcon`/`animated-icon.web.tsx` all sit as siblings, so a new feature has no obvious home other than \"another file in components\". The data/state/render split mostly holds (`src/services/products-api.ts` exposes `fetchAllProducts`, `src/stores/products-store.ts` consumes it), but `src/stores/favorites-store.ts` breaks it: it imports `subscribeOnline` from `@/hooks/use-online`, so the state layer depends on the hooks layer, and it carries sync orchestration in module-level mutables (`syncInFlight`, `syncPending`, `syncTimer`, `onlineUnsubscribe`) that live outside the store's own state. Two pointers lead nowhere: `package.json`'s `\"sync-server\": \"node server/index.js\"` (referenced again in the `pushRemoteFavorites` comment) and `src/constants/theme.ts`'s `import '@/global.css'`.",
+      "foundInCodebase2": "Every layer has a named place and a barrel: `src/api/<feature>/` splits `products.requests.ts` / `products.keys.ts` / `products.queries.ts` / `products.types.ts` behind an `index.ts`, `src/modules/reorder` and `src/modules/hero-transition` hold pure logic with their own `test/` folders, and `src/components/ui` (`Text`, `Pressable`, `TextInput`) is separated from feature folders (`product`, `kept`, `search`, `status`) — a new feature's files place themselves. Encapsulation actually holds: `ProductCard` in `src/components/product/product-card.tsx` is deliberately absent from that folder's `index.ts` and reached only by siblings via `./product-card`, and the one deep import, `@/modules/hero-transition/hero-transform` in `hero-transition.test.ts`, carries a `why:` explaining it avoids pulling Reanimated into the runner. The sync boundary is three clean parts — `src/api/kept/kept.requests.ts` does the request, `src/stores/kept-store.ts` holds `keptActions`, `src/hooks/use-kept-sync.ts` orchestrates debounce/abort — but `src/api/posts/**`, `src/components/settings/theme-switcher.tsx`, `src/stores/settings-store.ts` and `src/types/api.ts`'s `Paginated` are scaffolding no screen in the tree uses."
+    },
+    {
+      "pairing": "full vs bare",
+      "order": "bare first",
+      "marker": "coherence",
+      "winner": "bare",
+      "scores": {
+        "bare": 7,
+        "full": 6
+      },
+      "gap": 1,
+      "reason": "Codebase 1 keeps favorites as bare ids over a single shared product array so no two surfaces can disagree about a title, price or total, while codebase 2 copies product fields into `KeptItem` and lets a search clear throw away the feed the scroll restore is aiming at.",
+      "citation": {
+        "codebase": 1,
+        "file": "src/stores/favorites-store.ts",
+        "construct": "FavoritesState"
+      },
+      "grounded": true,
+      "groundingProblem": "",
+      "strongestPointForTheOther": "Codebase 2's detail screen owns its own data through `useProduct` in `src/app/product/[id].tsx`, so a cold deep link renders a real product, where codebase 1's detail looks the id up in the browse store's `products` array and falls back to a bare Close button when that array is empty.",
+      "foundInCodebase1": "Favorites are one fact with one owner: `useFavoritesStore` in `src/stores/favorites-store.ts` holds only `order: number[]`, and every surface — the row heart in `src/components/product-card-list.tsx`, the grid badge, the detail heart in `src/app/product/[id].tsx`, the `FavoritesSheet` sitting over the same list in `src/app/index.tsx` — reads that array by selector, so removal anywhere flips everything at once, including the open detail screen; the sheet and the list under it also share the very same `products` array passed as a prop from `useProductsStore`, so there is no second copy of a title or price anywhere. List/grid switching mounts both `Animated.FlatList`s and hides one with `styles.hidden`, so the fetched array, `revealCount` and each list's `useScrollMemory` offset all survive the toggle. Search, pagination and drag compose rather than cancel: `applyFilteredReorder` in `src/utils/reorder.ts` splices a drag made inside a filtered subset back into the full order, and the reconcile rule lives in one findable place, the commented `hydrate`/`runSync` pair in `favorites-store.ts` — the one duplicate is `SortableList`'s local `useState(order)` guarded by `draggingRef`, which owns the order for the duration of a drag.",
+      "foundInCodebase2": "The kept list is one observable, `kept$` in `src/stores/kept-store.ts`, read reactively everywhere through `useValue` — `KeptHeartButton` narrows to one boolean per id, so unkeeping from the `/kept` sheet does flip the heart on the open detail screen — but it stores denormalized `KeptItem` snapshots of title, price and thumbnail, so the kept panel's `formatPrice(total)` and the browse list rendered from the TanStack `productQueries.infinite` cache are two copies of the same product fact with nothing keeping them in step, and `fetchKeptList` in `src/api/kept/kept.requests.ts` introduces a third. Switching list/grid passes `dataKey={viewMode}` to `LegendList`, which resets its position, and search is server-side: `useInfiniteProducts` sets `gcTime: 0`, so clearing the query discards every loaded page and the `browseOffsetRef` restore inside the `requestAnimationFrame` in `src/app/index.tsx` aims at an offset the refetched 24-item first page no longer has. Search and drag do compose correctly via `reorderWithinSubset`, and the reconcile rule is explicit and tested (`lastModifiedAt` vs `lastSyncedAt` in `use-kept-reconcile.ts`), though spread across that hook, `use-kept-sync.ts` and the store."
+    }
+  ],
+  "summary": [
+    {
+      "marker": "performance",
+      "full": 8.5,
+      "bare": 4,
+      "fullWins": 2,
+      "calls": 2
+    },
+    {
+      "marker": "composability",
+      "full": 8,
+      "bare": 4,
+      "fullWins": 2,
+      "calls": 2
+    },
+    {
+      "marker": "readability",
+      "full": 8,
+      "bare": 5.5,
+      "fullWins": 2,
+      "calls": 2
+    },
+    {
+      "marker": "tested",
+      "full": 8,
+      "bare": 1.5,
+      "fullWins": 2,
+      "calls": 2
+    },
+    {
+      "marker": "structure",
+      "full": 8,
+      "bare": 4.5,
+      "fullWins": 2,
+      "calls": 2
+    },
+    {
+      "marker": "coherence",
+      "full": 7,
+      "bare": 5.5,
+      "fullWins": 1,
+      "calls": 2
+    },
+    {
+      "marker": "overall",
+      "full": 8,
+      "bare": 4,
+      "calls": 12
+    }
+  ]
+}

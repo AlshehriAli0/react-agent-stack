@@ -1,0 +1,13 @@
+=== back-to-feed
+--- action: agent-device back
+--- genie renders
+2 commits · 38 components · 65 renders · 65 updates · 0 no observed input change · 37 omitted · not comparable (render-props-not-enumerated) · coverage incomplete (61 prop containers not enumerated; inspect an explicit component prop or path)
+  NativeStackNavigator #103 2× (0m 2u) · input: changed · peak self 0.3ms · ↻ state[2] [object fields not inspected]→[object fields not inspected] (exact) (withLayoutContext.js:128 · source-map mapped · package expo-router · provenance definition-and-allocation-not-distinguished · owner library)
+--- genie profile
+2 commits · input attribution partial (61 prop containers not enumerated; inspect an explicit prop or path)
+slowest (peak): Content 0.3ms×1, NativeStackNavigator 0.3ms×2, SceneView 0.2ms×2, BaseNavigationContainer 0.2ms×1, Animated(Anonymous) 0.2ms×2
+re-rendered: NativeStackNavigator 2×, createNativeStackNavigator.js:120 2×, NavigationContent 2×, NavigationStateListenerProvider 2×, PreventRemoveProvider 2×
+--- agent-device timeline
+Commit timeline (2 commits):
+  #0  3.0ms  84 components
+  #1  1.8ms  53 components

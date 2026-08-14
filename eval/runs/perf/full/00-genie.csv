@@ -1,0 +1,10 @@
+interaction,commits,components,renders,updates,mounts,coverage
+one-keystroke,8,82,124,117,7,"exact"
+clear-search,5,75,89,89,0,"exact"
+switch-to-grid,6,357,463,193,270,"exact"
+scroll-40-rows,0,0,0,0,0,"exact"
+open-detail,13,271,391,162,229,"exact"
+keep-one-item,0,0,0,0,0,"exact"
+back-to-feed,2,38,65,65,0,"exact"
+keep-one-item,16,306,429,200,229,exact
+scroll-40-rows,2,3,6,6,0,exact

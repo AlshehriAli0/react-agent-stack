@@ -1,0 +1,6 @@
+React Compiler Report
+========================================
+Files scanned:      70
+Files with results: 30
+Compiled (success): 34
+Failed:             0

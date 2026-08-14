@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-native",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "incremental": true,
+
+    // Imports of types must say `type`. Without this a type-only import survives
+    // into the bundle as a real require, which under isolatedModules is how you
+    // get a cycle that only appears in a release build.
+    "verbatimModuleSyntax": true,
+
+    // `types` replaces rather than extends, so Expo's base narrows it and the
+    // gate scripts stop typechecking with "Cannot find name Bun" unless bun is
+    // named here.
+    "types": ["bun"],
+    "typeRoots": ["./node_modules/@types", "./src/types"],
+
+    // Never add `baseUrl`. tsgolint does not support it, and type-aware linting
+    // does not fail when it is set: it silently stops finding anything. Aliases
+    // work without it.
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
+    },
+
+    // Beyond `strict`. Each one turns a class of runtime crash into a compile
+    // error, and an indexed read really can be undefined.
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "scripts/**/*.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "index.ts",
+    "unistyles.ts",
+    "app.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "android", "ios", ".expo"]
+}

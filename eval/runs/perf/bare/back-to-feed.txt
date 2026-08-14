@@ -1,0 +1,529 @@
+=== back-to-feed
+--- action: agent-device press 'label="✕"' --settle
+--- action output
++ @e24 [cell] "Beef Steak, $12.99, ♡"
++ @e25 [cell] "Cat Food, $8.99, ♡"
++ @e26 [cell] "Chicken Meat, $9.99, ♡"
++ @e27 [cell] "Cooking Oil, $4.99, ♡"
++ @e28 [cell] "Cucumber, $1.49, ♡"
++ @e29 [cell] "Dog Food, $10.99, ♡"
++ @e30 [cell] "Eggs, $2.99, ♡"
++ @e31 [cell] "Fish Steak, $14.99, ♡"
+--- timeline
+Commit timeline (7 commits):
+  #0  3.7ms  105 components
+  #1  1.7ms  4 components
+  #2  41.6ms  641 components
+  #3  8.7ms  120 components
+  #4  0.0ms  0 components
+  #5  20.6ms  287 components
+  #6  0.0ms  0 components
+--- slowest components
+Slowest (by avg render time):
+  ? [fn] Forget(BrowseScreen(./index.tsx))  avg:22.6ms  max:41.6ms  renders:2  causes:hooks-changed, parent-rendered  changed: hooks: #5
+  ? [fn] Forget(ThemedView)  avg:22.5ms  max:41.4ms  renders:2  causes:props-changed  changed: props: children
+  ? [fn] View  avg:22.4ms  max:41.4ms  renders:2  causes:props-changed  changed: props: children
+  ? [fRef] ForwardRef(Anonymous)  avg:22.4ms  max:41.4ms  renders:2  causes:props-changed  changed: props: children
+  ? [fn] FlatList  avg:12.4ms  max:23.5ms  renders:2  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+--- rerenders
+Most re-renders:
+  ? [?] ScrollViewContext.Provider  4 renders  causes:?
+  ? [cls] ScrollView  4 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [fn] ScrollView  4 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [?] VirtualizedListContext.Provider  4 renders  causes:?
+  ? [fn] VirtualizedListContextProvider  4 renders  causes:props-changed  changed: props: value, children
+  ? [?] ScrollViewContext.Consumer  4 renders  causes:?
+  ? [cls] VirtualizedList  4 renders  causes:props-changed, state-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached  state: cellsAroundViewport, renderMask, firstVisibleItemKey
+  ? [fn] FlatListRender  3 renders  causes:props-changed, parent-rendered  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [fn] FlatListRender  3 renders  causes:props-changed, parent-rendered  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [?] TextAncestorContext.Provider  2 renders  causes:?
+  ? [fn] InternalTextInput  2 renders  causes:props-changed, hooks-changed  changed: props: value  hooks: #2
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children, style
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: entering, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [cls] AnimatedComponent(View)  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: style, children
+  ? [fn] CellRendererComponent  2 renders  causes:props-changed  changed: props: children, index
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListCellContextProvider  2 renders  causes:props-changed  changed: props: children
+  ? [cls] CellRenderer  2 renders  causes:props-changed  changed: props: ref, renderItem, index, prevCellKey
+  ? [cls] FlatList  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [cls] AnimatedComponent(FlatList)  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [fn] FlatList  2 renders  causes:props-changed  changed: props: style, onContentSizeChange, data, onEndReached
+  ? [?] ScrollViewContext.Provider  2 renders  causes:?
+  ? [cls] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [fn] ScrollView  2 renders  causes:props-changed  changed: props: style, renderItem, stickyHeaderIndices, children, data, onEndReached
+  ? [?] VirtualizedListContext.Provider  2 renders  causes:?
+  ? [fn] VirtualizedListContextProvider  2 renders  causes:props-changed  changed: props: value, children
+  ? [?] ScrollViewContext.Consumer  2 renders  causes:?
+  ? [cls] VirtualizedList  2 renders  causes:props-changed, state-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached  state: cellsAroundViewport, renderMask, firstVisibleItemKey
+  ? [cls] FlatList  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [cls] AnimatedComponent(FlatList)  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [fn] FlatList  2 renders  causes:props-changed  changed: props: style, renderItem, onContentSizeChange, data, onEndReached
+  ? [fRef] ForwardRef(Anonymous)  2 renders  causes:props-changed  changed: props: children
+  ? [fn] View  2 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(ThemedView)  2 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(BrowseScreen(./index.tsx))  2 renders  causes:hooks-changed, parent-rendered  changed: hooks: #5
+  ? [fn] TextInput  1 renders  causes:props-changed  changed: props: value
+  ? [fn] View  1 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(ThemedView)  1 renders  causes:props-changed  changed: props: children
+  ? [fn] Forget(SearchBar)  1 renders  causes:props-changed  changed: props: value
+  ? [fn] View  1 renders  causes:props-changed  changed: props: children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed  changed: props: ref, renderItem
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] Fragment  1 renders  causes:?
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] Fragment  1 renders  causes:?
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] Fragment  1 renders  causes:?
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: item, children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed, state-changed  changed: props: item, ref, renderItem  state: separatorProps
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children, style
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: entering, children
+  ? [?] Fragment  1 renders  causes:?
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] AnimatedComponent(View)  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] View  1 renders  causes:props-changed  changed: props: style, children
+  ? [?] CellRendererComponent  1 renders  causes:props-changed  changed: props: item, children
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [?] VirtualizedListCellContextProvider  1 renders  causes:props-changed  changed: props: children
+  ? [?] CellRenderer  1 renders  causes:props-changed, state-changed  changed: props: item, ref, renderItem  state: separatorProps
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardListInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] Forget(ThemedText)  1 renders  causes:first-mount
+  ? [fn] Text  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] View  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [memo] Forget(Memo(ProductCardGridInner))  1 renders  causes:first-mount
+  ? [memo] Pressable  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] Image  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [cls] ExpoImage  1 renders  causes:first-mount
+  ? [fn] PressabilityDebugView  1 renders  causes:first-mount
+  ? [cls] CellRenderer  1 renders  causes:first-mount
+  ? [fn] VirtualizedListCellContextProvider  1 renders  causes:first-mount
+  ? [?] VirtualizedListContext.Provider  1 renders  causes:?
+  ? [fn] CellRendererComponent  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [cls] AnimatedComponent(View)  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [fn] View  1 renders  causes:first-mount
+  ? [?] Fragment  1 renders  causes:?
+  ? [fn] View  1 renders  causes:first-mount

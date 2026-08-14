@@ -1,0 +1,60 @@
+# What does NOT count as a native change.
+#
+# `runtimeVersion` is the fingerprint of this project, and an update can only
+# reach a build whose fingerprint matches. So anything hashed here that is not
+# really part of the native build costs twice: a rebuild that was not needed, and
+# an OTA update that no existing build can receive.
+#
+# @expo/fingerprint hashes everything not excluded, so this file is the whole
+# defence.
+
+.gitignore
+.easignore
+eas.json
+
+# Editing the ignore list should not invalidate the cache it controls.
+.fingerprintignore
+
+# Markdown, anywhere. This one matters more here than in most projects: the whole
+# point of this template is that an agent reads and edits `docs/`, and without
+# this rule every doc edit rotates the runtime version and triggers a full iOS and
+# Android rebuild. Markdown never feeds a native build.
+**/*.md
+
+# Agent configuration. Read by the agent, not by the bundler.
+.claude/**
+.codex/**
+.agents/**
+
+# CNG-generated native directories. EAS regenerates them with prebuild, so once
+# `expo run:ios` has been run locally these exist and hash differently from
+# EAS's view of the same commit. Real native changes still show up through
+# app.config.ts, the plugin list, package.json and bun.lock.
+/ios
+/android
+
+# Derived build output, excluded so that the fingerprint is deterministic.
+#
+# EAS computes the fingerprint twice: once in the fingerprint job (Linux, before
+# `pod install`) and once in the iOS build (macOS, after it). `pod install` and
+# postinstall regenerate derived output inside autolinked modules, so the two
+# stages hash different bytes for the same commit and the build fails with a
+# runtime version mismatch. Nothing in EAS makes both stages agree, so the fix is
+# to exclude the derived output the way @expo/fingerprint's own default ignore
+# list does, never the real source.
+#
+# These are patterns, not package names, so one rule covers every present and
+# future module of its class. This stack ships several nitro modules
+# (nitro-modules, nitro-fetch, unistyles), which makes the nitrogen rule the one
+# most likely to bite here.
+#
+#   iOS New Architecture codegen   **/ios/generated/**
+#   Nitro codegen                  **/nitrogen/generated/**
+#   pod-rewritten Xcode project    **/*.xcodeproj/**
+#   prebuilt or downloaded libs    **/*.xcframework/**
+#
+# See https://github.com/expo/expo/issues/34005
+**/ios/generated/**
+**/nitrogen/generated/**
+**/*.xcodeproj/**
+**/*.xcframework/**

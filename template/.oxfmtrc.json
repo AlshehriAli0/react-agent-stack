@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "arrowParens": "avoid",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".agents/skills/**",
+    ".claude/skills/**",
+    "patches/**",
+    "assets/**",
+    ".expo/**",
+    "ios/**",
+    "android/**"
+  ]
+}

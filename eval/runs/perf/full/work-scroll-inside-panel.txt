@@ -1,0 +1,8 @@
+=== scroll-inside-panel
+--- action: agent-device scroll down 300
+--- genie renders
+0 commits · 0 components · 0 renders · 0 updates · 0 no observed input change
+--- genie profile
+0 commits
+--- agent-device timeline
+No profiling data

@@ -1,0 +1,14 @@
+interaction,renders,updates,mounts,components,renderTimeMs,worstCommitMs,slowestComponent,slowestPeakMs,commits,coverage
+one-keystroke,2734,326,2408,2560,190.9,50.1,VirtualizedList,1.5,10,exact
+clear-search,891,298,593,745,85.8,45.8,VirtualizedList,1.5,3,lower-bound
+switch-to-grid,377,377,0,377,16.0,16.0,FlatList,0.7,2,exact
+keep-one-item,0,0,0,0,0.0,0.0,none,0,0,exact
+open-detail,0,0,0,0,0.0,0.0,none,0,0,exact
+open-detail,233,79,154,193,25.3,21.5,ProductDetailScreen(./product/[id].tsx),2.9,9,exact
+keep-one-item,203,164,39,129,11.9,5.4,BottomSheetScrollView,0.7,5,exact
+back-to-feed,0,0,0,1157,76.3,41.6,Forget(BrowseScreen(./index.tsx)),22.6,7,agent-device-only
+scroll-40-rows,0,0,0,0,0.0,0.0,none,0,0,not-drivable
+open-kept-list,0,0,0,0,0.0,0.0,none,0,0,not-drivable
+remove-from-panel,0,0,0,0,0.0,0.0,none,0,0,not-drivable
+scroll-inside-panel,0,0,0,0,0.0,0.0,none,0,0,not-drivable
+drag-reorder,0,0,0,0,0.0,0.0,none,0,0,not-drivable

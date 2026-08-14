@@ -1,0 +1,13 @@
+=== scroll-40-rows
+--- action: agent-device scroll down 4000
+--- genie renders
+2 commits · 3 components · 6 renders · 6 updates · 0 no observed input change · 2 omitted · not comparable (render-props-not-enumerated) · coverage incomplete (4 prop containers not enumerated; inspect an explicit component prop or path)
+  AnimatedComponent(View) #1532 2× (0m 2u) · input: changed · peak self 0.5ms · ↻ class state [object fields not inspected]→[object fields not inspected] (exact) (createAnimatedComponent.tsx:108 · source-map mapped · package react-native-reanimated · provenance definition-and-allocation-not-distinguished · owner library)
+--- genie profile
+2 commits · input attribution partial (4 prop containers not enumerated; inspect an explicit prop or path)
+slowest (peak): AnimatedComponent(View) 0.5ms×2, View 0.1ms×2, View 0.1ms×2
+re-rendered: AnimatedComponent(View) 2×, View 2×, View 2×
+--- agent-device timeline
+Commit timeline (2 commits):
+  #0  1.2ms  5 components
+  #1  0.5ms  5 components

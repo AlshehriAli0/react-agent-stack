@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A superseded run tells you nothing, and the scaffold job is the slow one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.3.14
+
+jobs:
+  checks:
+    name: types, tests, format, docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+
+      - name: types
+        run: bun run types:check
+
+      - name: tests
+        run: bun test packages/
+
+      - name: format
+        run: bun run format:check
+
+      # The one template check that needs no dependencies: check-docs only reads
+      # files. Everything else in the template resolves through a node_modules
+      # symlink into .playground, so it belongs to the scaffold job.
+      - name: docs
+        run: bun run scripts/check-docs.ts
+        working-directory: template
+
+      # Exercises the real scaffold with the process port replaced, so it proves
+      # the ordering and the completion check without a network.
+      - name: dry run
+        run: bun run dry
+
+  scaffold:
+    name: scaffold a project and run its gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+
+      # A runner has no git identity, and without one create-expo-app inits a
+      # repository it cannot commit in. The scaffold survives that and says so, but
+      # CI would then only ever exercise the cannot-commit path and never the amend
+      # that the next step checks.
+      - name: give git an identity
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@github.invalid"
+
+      # The only check that sees the template with its dependencies installed:
+      # the generated project's own gate runs lint, format, types, tests, the
+      # Expo config and the compiler over what actually shipped.
+      - name: create a project
+        run: |
+          mkdir -p "$RUNNER_TEMP/scaffold"
+          cd "$RUNNER_TEMP/scaffold"
+          bun run "$GITHUB_WORKSPACE/packages/create-react-agent-stack/index.ts" demo
+
+      # The bug this guards: create-expo-app commits its own template before the
+      # scaffold deletes a file, so a new project used to open with 36 deletions and
+      # 50 untracked files. One commit, nothing pending.
+      - name: the new project starts on a clean tree
+        run: |
+          cd "$RUNNER_TEMP/scaffold/demo"
+          test "$(git rev-list --count HEAD)" = "1" || { git log --oneline; exit 1; }
+          test -z "$(git status --porcelain)" || { git status --short; exit 1; }

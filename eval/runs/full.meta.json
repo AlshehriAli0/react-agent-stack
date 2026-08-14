@@ -1,0 +1,17 @@
+{
+  "arm": "full",
+  "turn": "one",
+  "model": "claude-sonnet-5",
+  "modelsSeenInTranscript": [
+    "claude-sonnet-5"
+  ],
+  "effortRequested": "high",
+  "effortAcceptedByCli": true,
+  "effortInTranscript": false,
+  "prompt": "I want an app for browsing things to buy. Show me a load of products with their picture, name and price, and let me switch to seeing just the pictures in a grid I can flick through fast. Switching between the list and the pictures should not make it fetch everything again. Keep loading more as I go down. Let me look one up by name. When I am narrowing it down, keep me in the same list rather than starting over, and when I stop, put me back where I was looking. When I tap one it should feel like it opens out of the one I tapped rather than just appearing. Let me keep the ones I like in their own place, with what they add up to, and they need to still be there tomorrow. Let me drag them around into the order I want, even when I have narrowed the list down. When I am typing to narrow things down it should not lag. Let me pull up a panel from the bottom that I can scroll inside. Save my kept list online too, and if that fails tell me and do not lose what I had. When things appear or move around they should slide rather than snap. If my internet is off, tell me something useful instead of sitting there. And it should look right when my phone is in dark mode.\n\nBuild this completely and make it work end to end. Nobody is available to answer questions, so decide anything I left open yourself and write it down at the end. Do not stop at a plan.",
+  "workspace": "/Users/ali/rn-agent-stack-eval/full",
+  "durationMs": 2122498,
+  "exitCode": 0,
+  "budgetUsd": 20,
+  "stderr": ""
+}

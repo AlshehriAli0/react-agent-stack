@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.log
+
+# Generated test app. Real, installed, gitignored. Regenerate with the CLI.
+.playground/
+template/node_modules
+
+# Local research and decision records. Not published: docs/research/ is working
+# notes with citations rather than a deliverable, and the ADRs reference them.
+/docs/
+
+# Working notes. CONTEXT.md is the state of the repository as I hold it and OPEN.md
+# is the open-questions list; both are written for me, not for a reader, and both
+# went out of date the moment someone else read them.
+/CONTEXT.md
+/OPEN.md

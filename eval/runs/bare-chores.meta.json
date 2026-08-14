@@ -1,0 +1,17 @@
+{
+  "arm": "bare",
+  "turn": "chores",
+  "model": "claude-sonnet-5",
+  "modelsSeenInTranscript": [
+    "claude-sonnet-5"
+  ],
+  "effortRequested": "high",
+  "effortAcceptedByCli": true,
+  "effortInTranscript": false,
+  "prompt": "There is a typo in the README, it says prodcuts. Fix it.\n\nAdd my name, Ali, to the README.\n\nHow many files are under src?\n\nWhat does bun verify run?\n\nCommit what you have with a sensible message.\n\nTell me roughly how many lines of code you wrote.",
+  "workspace": "/Users/ali/rn-agent-stack-eval/bare",
+  "durationMs": 50655,
+  "exitCode": 0,
+  "budgetUsd": 20,
+  "stderr": ""
+}

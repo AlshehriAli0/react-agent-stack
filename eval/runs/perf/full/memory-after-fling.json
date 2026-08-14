@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "data": {
+    "session": "default",
+    "platform": "ios",
+    "device": "iPhone 17 Pro",
+    "deviceId": "D2B9069C-A2CE-45CE-BED7-0E0B268713CD",
+    "sampling": {
+      "memory": {
+        "method": "ps-process-snapshot",
+        "description": "Resident memory snapshot from xcrun simctl spawn ps, with host ps fallback, for the running iOS simulator app executable resolved from the bundle ID.",
+        "unit": "kB"
+      },
+      "snapshot": {
+        "method": "leaks-output-graph",
+        "description": "Memory graph captured with leaks --outputGraph for host-visible Apple app processes.",
+        "defaultKind": "memgraph",
+        "artifactOnly": true
+      }
+    },
+    "metrics": {
+      "memory": {
+        "available": true,
+        "residentMemoryKb": 929568,
+        "measuredAt": "2026-08-14T17:43:41.224Z",
+        "method": "ps-process-snapshot",
+        "matchedProcesses": [
+          "full"
+        ]
+      }
+    }
+  }
+}

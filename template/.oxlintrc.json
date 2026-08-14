@@ -1,0 +1,263 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "react", "import", "unicorn", "oxc", "promise", "jsx-a11y"],
+  "jsPlugins": [
+    "./tooling/oxlint-plugin-unistyles.mjs",
+    "./tooling/oxlint-plugin-state.mjs",
+    "./tooling/oxlint-plugin-structure.mjs",
+    "./tooling/oxlint-plugin-react-native.mjs",
+    "./tooling/oxlint-plugin-legend-list.mjs",
+    "./tooling/oxlint-plugin-animation.mjs"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "env": {
+    "builtin": true,
+    "es2024": true,
+    "node": true
+  },
+  "globals": {
+    "__DEV__": "readonly"
+  },
+  "rules": {
+    "eqeqeq": ["error", "smart"],
+    "func-style": ["error", "expression"],
+    "prefer-arrow-callback": "error",
+    "prefer-const": "error",
+    "no-debugger": "error",
+    "no-console": "off",
+    "no-nested-ternary": "error",
+    "no-param-reassign": "error",
+    "no-else-return": "error",
+    "no-await-in-loop": "error",
+    "no-negated-condition": "error",
+    "no-shadow": "error",
+    "no-empty-function": "error",
+    "max-depth": ["error", 3],
+    "max-params": ["error", 4],
+    "complexity": ["error", { "max": 12 }],
+    "max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": ["error", { "max": 120, "skipBlankLines": true, "skipComments": true }],
+    "no-unused-vars": ["error", { "fix": { "imports": "safe-fix" } }],
+
+    "typescript/no-unused-vars": ["error", { "fix": { "imports": "safe-fix" } }],
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
+    "typescript/no-confusing-void-expression": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/require-await": "error",
+
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-constructed-context-values": "error",
+    "react/jsx-no-useless-fragment": "error",
+    "react/no-array-index-key": "error",
+    "react/no-children-prop": "error",
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/self-closing-comp": "error",
+    "react/jsx-boolean-value": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/no-unknown-property": "off",
+    "react/no-multi-comp": "off",
+
+    "import/no-duplicates": "error",
+    "import/no-cycle": "error",
+
+    "unicorn/no-array-for-each": "off",
+    "unicorn/no-array-sort": "off",
+
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@legendapp/state/react",
+            "importNames": ["use$", "useSelector"],
+            "message": "Use `useValue`. In Legend State v3 `use$` and `useSelector` are deprecated aliases for it, kept only for migration."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["StyleSheet"],
+            "message": "Import StyleSheet from 'react-native-unistyles'. The Babel plugin matches the import source, so the react-native one renders but silently stops reacting to the theme."
+          },
+          {
+            "name": "react-native-safe-area-context",
+            "importNames": ["useSafeAreaInsets", "useSafeAreaFrame", "SafeAreaView"],
+            "message": "Read insets from Unistyles instead: `rt.insets` inside StyleSheet.create updates in C++ with no re-render, and `UnistylesRuntime.insets` reads the current value in a component body without subscribing. useSafeAreaInsets re-renders the component on every inset change, including the keyboard."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["useWindowDimensions", "Dimensions"],
+            "message": "Use `rt.screen` inside StyleSheet.create, or `UnistylesRuntime.screen` for a one-off read. useWindowDimensions re-renders on every rotation and keyboard change; Dimensions.get is a snapshot that goes stale."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["SafeAreaView"],
+            "message": "Use contentInsetAdjustmentBehavior=\"automatic\" on the scroll view, or useSafeAreaInsets for a fixed element. SafeAreaView produces a hard edge content stops at, which is the look edge-to-edge exists to remove."
+          },
+          {
+            "name": "react-native-reanimated",
+            "importNames": ["runOnJS", "runOnUI"],
+            "message": "Use scheduleOnRN / scheduleOnUI from 'react-native-worklets'."
+          },
+          {
+            "name": "react",
+            "importNames": ["forwardRef"],
+            "message": "In React 19 `ref` is an ordinary prop: `function Input({ ref, ...props })`. forwardRef still works and is one more wrapper between the component and its type."
+          },
+          {
+            "name": "react",
+            "importNames": ["useContext"],
+            "message": "Use `use(Context)`. It reads the same context, and unlike a hook it can be called conditionally."
+          },
+          {
+            "name": "expo-font",
+            "importNames": ["useFonts", "loadAsync"],
+            "message": "Register fonts through the expo-font config plugin in app.config.ts so they are embedded in the binary and available at the first frame. Loading at runtime means a held splash screen, a loading branch, and a flash of the fallback font. Adding a font needs a rebuild."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["expo-linear-gradient", "react-native-linear-gradient"],
+            "message": "Use experimental_backgroundImage with a CSS gradient string. No extra view, no shader cost, no dependency."
+          },
+          {
+            "group": ["@legendapp/list"],
+            "message": "Import from '@legendapp/list/react-native', never the root package."
+          },
+          {
+            "group": ["@react-navigation/stack", "@react-navigation/bottom-tabs"],
+            "message": "Use expo-router's Stack, which is already the native stack, and NativeTabs from 'expo-router/unstable-native-tabs'. The JS navigators redraw the transition in JavaScript and lose large titles, the search bar, scroll-to-top and the platform back gesture."
+          }
+        ]
+      }
+    ],
+
+    "unistyles/no-as-const": "error",
+    "unistyles/no-margin": "error",
+    "unistyles/no-legacy-shadow": "error",
+    "unistyles/no-hardcoded-color": "error",
+    "unistyles/border-radius-needs-curve": "error",
+    "unistyles/no-conditional-style-array": "error",
+    "unistyles/no-style-spread": "error",
+    "unistyles/no-unused-styles": "error",
+    "unistyles/no-hardcoded-spacing": "error",
+
+    "state/no-assignment": "error",
+    "state/naming": "error",
+    "state/no-nested-observable": "error",
+    "state/no-react-mirror": "error",
+    "state/no-untracked-get-in-jsx": "error",
+    "state/no-peek-in-selector": "error",
+    "state/no-object-selector": "error",
+    "state/no-observable-in-component": "error",
+
+    "legend-list/required-props": "error",
+    "legend-list/no-index-key-extractor": "error",
+    "legend-list/no-remount-key": "error",
+    "legend-list/no-inline-extra-data": "error",
+    "legend-list/no-mixed-children": "error",
+    "legend-list/no-flex-in-content-container": "error",
+    "legend-list/typed-items-need-item-type": "error",
+    "legend-list/no-inline-render-item-props": "error",
+    "legend-list/no-scrollview-map": "error",
+
+    "react-native/no-leaked-jsx-and": "error",
+    "react-native/no-bare-jsx-text": "error",
+    "react-native/turbo-image-needs-resize": "error",
+    "react-native/turbo-image-needs-cache-policy": "error",
+    "react-native/no-remote-uri-in-local-image": "error",
+    "react-native/keyboard-avoiding-view-from-react-native": "error",
+    "react-native/no-keyboard-will-events": "error",
+    "react-native/no-scroll-position-state": "error",
+    "react-native/no-inline-query-keys": "error",
+    "react-native/no-fetch-in-query-fn": "error",
+    "react-native/next-page-param-undefined": "error",
+    "react-native/no-derived-state-effect": "error",
+    "react-native/no-manual-memo": "error",
+    "react-native/hoist-stateless-function": "error",
+    "react-native/hoist-intl": "error",
+
+    "animation/no-shared-value-dot-value": "error",
+    "animation/gpu-properties-only": "error",
+    "animation/animated-style-needs-animated-component": "error",
+    "animation/interpolate-needs-clamp": "error"
+  },
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/*.d.ts", "**/.expo/**", "**/android/**", "**/ios/**"],
+  "overrides": [
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "func-style": "off"
+      }
+    },
+    {
+      "files": ["index.ts"],
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      "files": ["src/api/lib/client.ts"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["src/**/*.ts", "src/**/*.tsx"],
+      "excludeFiles": ["src/components/ui/**"],
+      "rules": {
+        "structure/use-design-system": "error",
+        "structure/no-comments": "error",
+        "structure/no-dynamic-import": "error",
+        "typescript/no-require-imports": "error"
+      }
+    },
+    {
+      "files": ["src/components/ui/**"],
+      "excludeFiles": ["src/components/ui/text.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Render text through the Text primitive in '@/components/ui/text'. It uses PlainText where the props allow, which renders to UILabel and TextView directly and mounts around 13-21% faster on iOS and 30% on Android with a third less memory per view, and falls back to react-native's Text otherwise. Reaching for react-native's Text here gives up the fast path everywhere this primitive is used."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tooling/**/*.mjs"],
+      "rules": {
+        "react-native/no-keyboard-will-events": "off",
+        "no-nested-ternary": "off",
+        "typescript/no-unnecessary-condition": "off",
+        "typescript/prefer-nullish-coalescing": "off",
+        "complexity": "off",
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": ["src/components/**/*.ts"],
+      "excludeFiles": ["**/index.ts"],
+      "rules": {
+        "structure/components-tsx-only": "error"
+      }
+    }
+  ]
+}
