@@ -51,6 +51,19 @@ jobs:
       - name: dry run
         run: bun run dry
 
+      # The published package is not this directory. The template is copied in, and a
+      # files list that misses a module ships a CLI that dies on its first import.
+      # Both failures are invisible in the repo and only exist in the tarball, so this
+      # packs one and runs the CLI out of it.
+      - name: the packed CLI works
+        run: |
+          bun run cli:pack
+          mkdir -p "$RUNNER_TEMP/tarball"
+          tar -xzf create-react-agent-stack-*.tgz -C "$RUNNER_TEMP/tarball"
+          test -f "$RUNNER_TEMP/tarball/package/template/docs/index.md"
+          test -f "$RUNNER_TEMP/tarball/package/scaffold.ts"
+          bun run "$RUNNER_TEMP/tarball/package/index.ts" --dry-run
+
   scaffold:
     name: scaffold a project and run its gate
     runs-on: ubuntu-latest

@@ -73,7 +73,7 @@ Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reani
 
 Each is the faster option on a phone, and most shipped after the training data: an agent reaches for `useState`,
 `fetch` and `StyleSheet.create` instead, and gets the API wrong when it does pick the right library. So the choice is
-made here, and every doc carries the current API with a link to the official source.
+made here, and every doc carries the current API and the best way to use it.
 
 ## In your project
 

@@ -1,14 +1,36 @@
 {
   "name": "create-react-agent-stack",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Scaffold an Expo app that an agent can build in without breaking it",
+  "keywords": [
+    "expo",
+    "react-native",
+    "scaffold",
+    "agent",
+    "claude-code",
+    "oxlint",
+    "template"
+  ],
+  "homepage": "https://github.com/AlshehriAli0/react-agent-stack#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlshehriAli0/react-agent-stack.git",
+    "directory": "packages/create-react-agent-stack"
+  },
+  "bugs": {
+    "url": "https://github.com/AlshehriAli0/react-agent-stack/issues"
+  },
+  "license": "MIT",
   "type": "module",
   "bin": {
     "create-react-agent-stack": "./index.ts"
   },
   "files": [
-    "index.ts",
+    "*.ts",
     "template"
   ],
-  "license": "MIT"
+  "_files": "index.ts imports diagnose, dry-run, flags, overlay, scaffold and ui, and a list naming only index.ts published a CLI that died on its first import. template/ is copied in by the cli:pack script at the root rather than by prepack, because prepack does not run when npm is configured with ignore-scripts and the failure is a silent one: a tarball with no template.",
+  "publishConfig": {
+    "access": "public"
+  }
 }
