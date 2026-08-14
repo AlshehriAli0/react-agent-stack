@@ -47,10 +47,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      # Trusted publishing needs npm 11.5.1 or newer, and the runner ships older.
-      - run: npm install -g npm@latest
+      # Trusted publishing needs npm 11.5.1 or newer and the runner ships 10.
+      # Pinned to the major rather than latest: npm 12 requires node 22.22.2 or
+      # newer and broke this step the first time it ran, so a release should not
+      # depend on whatever npm published this week.
+      - run: npm install -g npm@11
 
       - run: bun install --frozen-lockfile
 
