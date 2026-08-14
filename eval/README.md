@@ -50,7 +50,8 @@ Only the scaffold has docs, so there is no comparison here.
 | docs opened during six chores that need none | 0 | 100% | renames and version bumps, where no row applies |
 
 Of the 19 docs opened: 15 asked for by a feature, 3 general direction, 1 a deeper read inside a topic already picked.
-Three misses: two docs read during the first request and not re-opened, and `react.md`, never opened.
+Three misses: two docs read during the first request and not re-opened, and `react.md`, never opened. Its row has
+since been rewritten in request wording, and the case it lost on is now named in the doc.
 
 Each doc holds one opinionated set of patterns: which library, which API, the structure that stays fast. Agents do not
 reach for most of these on their own. Question 2 is what that produces.

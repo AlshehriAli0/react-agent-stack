@@ -112,6 +112,9 @@ const selected = items.find(item => item.id === selectedId);
 A stored object keeps pointing at the copy that existed when it was selected, so the next refetch leaves
 the detail pane showing data the list no longer has. The id survives the list changing underneath it.
 
+Two surfaces showing one fact is the same problem. A panel over a list has to read the value the list
+reads, not a copy taken when it opened, or the two disagree until it closes.
+
 When the next value depends on the current one, use the updater form — `setCount(c => c + 1)`. Reading the
 variable inside a callback reads whatever it was when that callback was created.
 

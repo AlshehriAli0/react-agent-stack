@@ -201,7 +201,10 @@ you would have accepted from the server.
 
 `error` is an `ApiError` with `status` and the parsed `body`, and `format-error.ts` turns anything thrown
 into a readable string. Show the message for something the user can act on — a 401, a validation failure —
-and a generic retry for everything else. For a failure that belongs to the whole screen, `throwOnError`
+and a generic retry for everything else. `ErrorState` in `src/components/ui/error-state.tsx` is the shipped
+shape: a title in words the reader can act on, the formatted message under it, and a retry when you pass
+`onRetry`. A screen that renders `formatError(error)` and nothing else hands over the endpoint's wording
+with no way out of it. For a failure that belongs to the whole screen, `throwOnError`
 sends it to that route's exported expo-router `ErrorBoundary`; pair that with `useQueryErrorResetBoundary`
 so the retry refetches instead of re-rendering the same failure.
 
