@@ -1,0 +1,108 @@
+name: Release
+
+# Publishes create-react-agent-stack to npm through trusted publishing: no token
+# lives here, npm verifies the OIDC claim this workflow presents. That requires
+# `id-token: write` below, npm 11.5.1 or newer, and this repository plus this
+# filename registered as the package's trusted publisher on npmjs.com. Change the
+# filename and the publish stops working until npm is told the new one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version bump"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A release from a side branch publishes code nobody reviewed on main, and a
+      # tag that already exists means this version was released once already.
+      - name: guard
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "release only from main, got $GITHUB_REF"; exit 1; }
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Trusted publishing needs npm 11.5.1 or newer, and the runner ships older.
+      - run: npm install -g npm@latest
+
+      - run: bun install --frozen-lockfile
+
+      # A release that ships a broken tarball is worse than no release, and both
+      # ways of breaking it are invisible in the repo: a files list that misses a
+      # module, and a template that never got copied in. So the same checks CI runs
+      # run again here, against what is about to be published.
+      - name: check
+        run: |
+          bun run types:check
+          bun test packages/
+          bun run cli:pack
+          mkdir -p "$RUNNER_TEMP/tarball"
+          tar -xzf create-react-agent-stack-*.tgz -C "$RUNNER_TEMP/tarball"
+          test -f "$RUNNER_TEMP/tarball/package/template/docs/index.md"
+          bun run "$RUNNER_TEMP/tarball/package/index.ts" --dry-run
+          rm -f create-react-agent-stack-*.tgz
+
+      - name: bump
+        id: bump
+        run: |
+          npm version --workspace create-react-agent-stack --no-git-tag-version "${{ inputs.version }}"
+          version=$(node -p "require('./packages/create-react-agent-stack/package.json').version")
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged, so it has been released once"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: commit and tag
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "${GITHUB_ACTOR}"
+          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
+          git commit -am "release: create-react-agent-stack v${VERSION}"
+          git tag "v${VERSION}"
+          git push origin HEAD --follow-tags
+
+      # No NODE_AUTH_TOKEN. The OIDC claim is the credential, and npm attaches
+      # provenance to the published version because of it.
+      - name: publish
+        run: bun run cli:publish
+
+      # The tarball is attached, so the release page carries the exact bytes npm
+      # served rather than only a pointer to the registry.
+      - name: github release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          bun run cli:pack
+          gh release create "v${VERSION}" --generate-notes --title "v${VERSION}" \
+            "create-react-agent-stack-${VERSION}.tgz#create-react-agent-stack-${VERSION}.tgz"
+          rm -f create-react-agent-stack-*.tgz
