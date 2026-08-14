@@ -1,6 +1,6 @@
 {
   "name": "create-react-agent-stack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scaffold an Expo app that an agent can build in without breaking it",
   "keywords": [
     "expo",
