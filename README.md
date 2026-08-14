@@ -1,5 +1,11 @@
 # React Agent Stack
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/create-react-agent-stack"><img src="https://img.shields.io/npm/v/create-react-agent-stack" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/create-react-agent-stack"><img src="https://img.shields.io/npm/dm/create-react-agent-stack" alt="npm downloads" /></a>
+  <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/create-react-agent-stack" alt="license" /></a>
+</p>
+
 <img width="422" height="353" alt="image" src="https://github.com/user-attachments/assets/a9ab26c3-9ca4-41a1-80df-286f93917ce0" />
 
 An Expo scaffold that makes an agent write good React Native code without being asked to.
