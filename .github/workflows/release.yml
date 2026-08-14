@@ -75,8 +75,7 @@ jobs:
       - name: bump
         id: bump
         run: |
-          npm version --workspace create-react-agent-stack --no-git-tag-version "${{ inputs.version }}"
-          version=$(node -p "require('./packages/create-react-agent-stack/package.json').version")
+          version=$(bun run scripts/bump-cli.ts "${{ inputs.version }}")
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
             echo "v$version is already tagged, so it has been released once"
             exit 1
