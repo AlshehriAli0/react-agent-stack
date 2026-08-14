@@ -3,7 +3,6 @@ import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
 import { ThemeSwitcher } from "@/components/settings";
-import { ErrorState } from "@/components/ui/error-state";
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { TextInput } from "@/components/ui/text-input";
@@ -13,8 +12,6 @@ const KEYBOARD_GAP = 48;
 const VARIANTS = ["display", "title", "body", "label", "caption"] as const;
 const TONES = ["default", "muted", "accent", "danger"] as const;
 const BUTTONS = ["primary", "surface", "ghost"] as const;
-
-const SAMPLE_ERROR = new Error("Request timed out after 10000ms");
 
 interface SectionProps {
   title: string;
@@ -32,7 +29,6 @@ const Section = ({ title, children }: SectionProps) => (
 
 export default function HomeScreen() {
   const [note, setNote] = useState("");
-  const [retries, setRetries] = useState(0);
 
   return (
     // why: the background sits on this View and not on the scroll view's content,
@@ -79,19 +75,6 @@ export default function HomeScreen() {
             onChangeText={setNote}
             placeholder="Type here — the keyboard is handled"
           />
-        </Section>
-
-        <Section title="Failure">
-          <ErrorState
-            title="Couldn't load your notes."
-            error={SAMPLE_ERROR}
-            onRetry={() => {
-              setRetries(retries + 1);
-            }}
-          />
-          <Text variant="caption" tone="muted">
-            {`Retried ${retries} times. Every screen that can fail owes the reader this much: what happened, and a way out.`}
-          </Text>
         </Section>
 
         <Section title="Appearance">
