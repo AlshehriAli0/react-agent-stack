@@ -26,7 +26,7 @@ that:
 
 None of this fails a command, so the code still lands.
 
-Plain React is not the safe part either. Across eight models on the same React tasks, every model introduced new
+Plain React is not safer. Across eight models on the same React tasks, every model introduced new
 issues, 17 to 67 per 100 trials, 77% of them bugs rather than taste.
 
 [![New issues per 100 trials, eight models](https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/react-issues-per-100-trials.jpeg)](https://x.com/aidenybai/status/2077422965332037679)
@@ -41,15 +41,15 @@ Everything a command can check is a rule. Everything else is a doc.
 |                   |                                                                                                                                        |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Deterministic** | 49 lint rules across 6 oxlint plugins, `react-doctor`, a React Compiler bailout check, types, tests. A failing rule cannot be skipped. |
-| **Probabilistic** | 13 docs behind one router table: which library, which API, where state lives, how data flows. Patterns no command can check.           |
+| **Probabilistic** | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds.                                            |
 
 `bun verify` runs seven checks: lint, format, types, tests, Expo config, docs, React Compiler. It also runs at the end
-of every agent turn, so the agent gets the failure while it still holds the context that caused it. After five red
-turns it stops and explains the problem in plain words.
+of every agent turn, so the agent gets the failure while it still holds the context that caused it. After five failed
+attempts it stops blocking and explains the problem in plain words.
 
 ## Results
 
-The same app, built twice by the same model from the same words. Once here, once in a plain `create-expo-app`.
+The same app, built twice by the same model from the same prompt. Once here, once in a plain `create-expo-app`.
 
 |                                  | here, against plain Expo             |
 | -------------------------------- | ------------------------------------ |
@@ -58,6 +58,9 @@ The same app, built twice by the same model from the same words. Once here, once
 | `react-doctor` score             | **71% higher**                       |
 | blind judge, six questions       | **2x the score**                     |
 | right doc opened before any code | **100%**                             |
+
+This is not a comparison of library lists. The two apps differ in the patterns as well, and the last row is where
+those come from: the agent opened the right doc before writing code, every time.
 
 [Read the eval](https://github.com/AlshehriAli0/react-agent-stack/blob/main/eval/README.md). Both finished apps, both
 request texts, the frozen key and every script are committed, so each number can be checked against the code that
@@ -68,9 +71,11 @@ produced it.
 Bun · Expo · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
 Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · oxlint · oxfmt
 
-Each is the faster option on a phone, and most shipped after the training data. Left alone, an agent reaches for
-`useState`, `fetch` and `StyleSheet.create`, and writes the wrong pattern when it does reach for the right library. So
-the choice is made here, and each doc carries the recommended patterns for correct, performant and robust code.
+Each is the faster option on a phone. An agent has barely seen some of them, and familiarity is not the deciding
+factor: it has seen more React than any other library, and the chart above shows what it writes in React. So each of
+the 13 docs takes one topic (React, lists, styling, and so on) and teaches the principle behind it with the
+reasoning, which the agent can then apply to code the docs never mention. It reads the matching topic before it
+writes.
 
 ## Your project
 
