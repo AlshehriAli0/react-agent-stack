@@ -59,10 +59,44 @@ const saveState = (id: string, state: State) => {
 // A turn that changed no file cannot have broken anything, and answering a
 // question is a turn like that. Skipping those is the difference between the
 // gate costing 8s every turn and costing 8s only when it can find something.
+//
+// The status lines alone are not enough. They carry the path and the status
+// code, never the contents, so a file edited on two turns running prints the
+// same line both times and the turn that broke it would skip verify. Hashing
+// costs ~1ms for a turn's worth of files, against a verify measured in seconds.
+//
+// `-z` because git quotes any path holding a space or a non-ASCII character,
+// and `-uall` because an untracked directory otherwise collapses to one entry
+// that does not change when a file inside it does.
+//
 // Not a git repo, or git unavailable: always run.
+const fileHash = (path: string) => {
+  try {
+    return Bun.hash(readFileSync(path)).toString(36);
+  } catch {
+    return "0"; // deleted: the status line already changed
+  }
+};
+
+// A change set this size is a missing .gitignore, not a turn's work. Reading it
+// would cost 250ms and grow with the mistake, so skip the shortcut and run the
+// checks — which is what the gate did before the fingerprint existed.
+const TOO_MANY_TO_HASH = 1000;
+
 const treeFingerprint = () => {
-  const proc = Bun.spawnSync(["git", "status", "--porcelain"], { stdout: "pipe", stderr: "pipe" });
-  return proc.exitCode === 0 ? proc.stdout.toString() : null;
+  const proc = Bun.spawnSync(["git", "status", "--porcelain", "-z", "-uall"], { stdout: "pipe", stderr: "pipe" });
+  if (proc.exitCode !== 0) return null;
+
+  const entries = proc.stdout.toString().split("\0").filter(Boolean);
+  if (entries.length > TOO_MANY_TO_HASH) return null;
+
+  // A rename prints its old path as a bare entry after the status line. That
+  // entry has no status code, and the new path already carries the contents.
+  const detail = entries.map(entry => (entry[2] === " " ? `${entry}:${fileHash(entry.slice(3))}` : entry));
+
+  // Hashed down to one value because nothing reads this but the comparison on
+  // the next turn. The state file stays 13 characters whatever the change set.
+  return Bun.hash(detail.join("\n")).toString(36);
 };
 
 const allow = () => process.exit(0);
