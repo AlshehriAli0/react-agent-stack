@@ -69,8 +69,9 @@ Bun · Expo · expo-router · React Compiler · TanStack Query · Legend State �
 Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · oxlint · oxfmt
 
 Each is the faster option on a phone, and most shipped after the training data. Left alone, an agent reaches for
-`useState`, `fetch` and `StyleSheet.create`, and gets the API wrong when it does pick the right library. So the choice
-is made here, and every doc carries the current API.
+`useState`, `fetch` and `StyleSheet.create`, and writes the wrong pattern when it does reach for the right library. So
+the choice is made here, and each doc carries the patterns that library's maintainers endorse, picked for performance
+on a device, with the official documentation linked for the API itself.
 
 ## Your project
 
