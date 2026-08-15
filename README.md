@@ -38,8 +38,8 @@ much less headroom: a phone has a fraction of a laptop's compute power.
 
 Everything a command can check is a rule. Everything else is a doc.
 
-|                   |                                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+|                   |                                                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Deterministic** | 49 lint rules across 6 oxlint plugins, `react-doctor`, a React Compiler bailout check, types, tests. A failing rule cannot be skipped. |
 | **Probabilistic** | 13 docs behind one router table: which library, which API, where state lives, how data flows. Patterns no command can check.           |
 
