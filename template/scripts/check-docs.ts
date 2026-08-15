@@ -9,7 +9,7 @@
 // pointer to nothing ends up quoted in a later file.
 
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 const DOCS = "docs";
 const INDEX = join(DOCS, "index.md");
@@ -38,8 +38,7 @@ for (const file of files) {
     const href = match[2] ?? "";
     if (href.startsWith("http") || href.startsWith("#")) continue;
 
-    const target = resolve(dirname(path), href.split("#")[0] ?? "");
-    if (!existsSync(relative(process.cwd(), target))) {
+    if (!existsSync(resolve(dirname(path), href.split("#")[0] ?? ""))) {
       problems.push(`${file}: link to ${href} does not resolve`);
       continue;
     }
@@ -51,9 +50,7 @@ for (const file of files) {
     if (!looksLikePath) continue;
 
     const cleaned = label.replaceAll("`", "");
-    const fromHere = relative(process.cwd(), resolve(dirname(path), cleaned));
-    const fromRoot = join(DOCS, cleaned);
-    if (!existsSync(fromHere) && !existsSync(fromRoot)) {
+    if (!existsSync(resolve(dirname(path), cleaned)) && !existsSync(join(DOCS, cleaned))) {
       problems.push(`${file}: label \`${cleaned}\` names a file that does not exist (href ${href} is fine)`);
     }
   }

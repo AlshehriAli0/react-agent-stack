@@ -25,18 +25,11 @@ type State = { attempts: number; budget: number; released: boolean; lastPassFing
 
 const FRESH: State = { attempts: 0, budget: BLOCK_BUDGET, released: false, lastPassFingerprint: null };
 
-const readInput = async (): Promise<Record<string, unknown>> => {
-  try {
-    return JSON.parse(await Bun.stdin.text());
-  } catch {
-    return {};
-  }
-};
-
-// The input is whatever the harness sent, so the id is `unknown` and stringifying
-// it blind turns an object into the literal "[object Object]" — one shared state
-// file for every session rather than one each.
-const sessionId = (input: Record<string, unknown>) => {
+// The payload is whatever the harness sent on stdin, so the id is `unknown` and
+// stringifying it blind turns an object into the literal "[object Object]" — one
+// shared state file for every session rather than one each.
+const sessionId = async () => {
+  const input: Record<string, unknown> = await Bun.stdin.json().catch(() => ({}));
   const raw = input.session_id ?? input.sessionId;
   return (typeof raw === "string" ? raw : "default").replace(/[^\w-]/g, "");
 };
@@ -106,8 +99,7 @@ const block = (reason: string) => {
   process.exit(0);
 };
 
-const input = await readInput();
-const id = sessionId(input);
+const id = await sessionId();
 const state = loadState(id);
 const fingerprint = treeFingerprint();
 
