@@ -8,7 +8,7 @@
 
 <img width="422" height="353" alt="image" src="https://github.com/user-attachments/assets/a9ab26c3-9ca4-41a1-80df-286f93917ce0" />
 
-An Expo template that gets coding agents to write good React Native code by default.
+The React template that makes coding agents write production-grade React Native.
 
 ```bash
 npx create-react-agent-stack@latest
