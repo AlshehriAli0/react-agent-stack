@@ -16,9 +16,8 @@ npx create-react-agent-stack@latest
 
 ## Why skills are not enough
 
-A skill only helps on the turns it is loaded, and loading is the agent's call. It matches the turn against a one-line
-description and guesses, so a correct, well-written skill still misses most of the turns it was written for. Beyond
-that:
+A skill only helps on the turns it is loaded, and the agent decides that by matching the turn against a one-line
+description. So a correct, well-written skill still misses most of the turns it was written for. Beyond that:
 
 - Once loaded, it stays in context after a compaction, on work it has nothing to do with.
 - Two skills on one topic disagree, and the agent picks.
@@ -36,15 +35,16 @@ much less headroom: a phone has a fraction of a laptop's compute power.
 
 ## How it works
 
-Everything a command can check is a rule. Everything else is a doc.
+An agent writes good code when it knows the right pattern and finds out immediately when it does not. So everything a
+command can check is a rule, and everything else is a doc.
 
-|                   |                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deterministic** | 49 lint rules across 6 oxlint plugins, `react-doctor`, a React Compiler bailout check, types, tests. A failing rule cannot be skipped. |
-| **Probabilistic** | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds.                                            |
+|              |                                                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enforced** | 49 lint rules across 6 oxlint plugins, `react-doctor`, a React Compiler bailout check, types, tests. A failing rule cannot be skipped.    |
+| **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
-`bun verify` runs seven checks: lint, format, types, tests, Expo config, docs, React Compiler. It also runs at the end
-of every agent turn, so the agent gets the failure while it still holds the context that caused it. After five failed
+`bun verify` runs the enforced half (lint, format, types, tests, Expo config, docs, React Compiler) at the end of
+every agent turn, so the agent gets the failure while it still holds the context that caused it. After five failed
 attempts it stops blocking and explains the problem in plain words.
 
 ## Results
@@ -59,8 +59,8 @@ The same app, built twice by the same model from the same prompt. Once here, onc
 | blind judge, six questions       | **2x the score**                     |
 | right doc opened before any code | **100%**                             |
 
-This is not a comparison of library lists. The two apps differ in the patterns as well, and the last row is where
-those come from: the agent opened the right doc before writing code, every time.
+This is not a library comparison. The apps differ in patterns too, and the last row is where those come from: the
+agent opened the right doc before writing code, every time.
 
 [Read the eval](https://github.com/AlshehriAli0/react-agent-stack/blob/main/eval/README.md). Both finished apps, both
 request texts, the frozen key and every script are committed, so each number can be checked against the code that
@@ -71,11 +71,9 @@ produced it.
 Bun · Expo · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
 Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · oxlint · oxfmt
 
-Each is the faster option on a phone. An agent has barely seen some of them, and familiarity is not the deciding
-factor: it has seen more React than any other library, and the chart above shows what it writes in React. So each of
-the 13 docs takes one topic (React, lists, styling, and so on) and teaches the principle behind it with the
-reasoning, which the agent can then apply to code the docs never mention. It reads the matching topic before it
-writes.
+Each is the faster option on a phone. An agent has barely seen some of them, though familiarity is not the deciding
+factor: the chart above measures React, which it has seen more of than anything else. The docs cover both cases, and
+the agent reads the matching topic before it writes.
 
 ## Your project
 
