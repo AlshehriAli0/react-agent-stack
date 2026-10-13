@@ -1,23 +1,28 @@
 # Migration status
 
-The working tree renames the CLI to `@ashstack/create-react-agent` and uses the published
-`@ashstack/lint` and `@ashstack/fmt` packages. Native/library/tooling versions are reviewed
-and pinned in the scaffold and overlay; Expo supplies SDK-compatible React/RN versions.
+The CLI is published as `@ashstack/create-react-agent@0.1.3`, with npm's `latest` tag
+pointing to that version. Install it with `bun create @ashstack/react-agent`.
+
+The template uses published `@ashstack/lint` and `@ashstack/fmt` packages. Reviewed
+library/tooling versions are pinned; Expo supplies SDK-compatible React/RN versions.
 Legend State uses the newest published v3 release, `3.0.0-beta.48`.
 
-The old first-publication instructions and lint diagnostic counts were stale. Validate the
-current tree with CLI checks, a packed CLI dry run, and a fresh scaffold's `bun verify`.
-Historical eval apps and results remain frozen; new fixtures use the current scaffold.
+The repository remains `AlshehriAli0/react-agent-stack`; package metadata and documentation
+point to it. Historical eval apps and results remain frozen.
 
-## External delivery
+## Release validation
 
-These actions are separate from the local update:
+- 54 CLI tests, type checks, formatting and documentation checks passed.
+- Packed CLI dry run and a fresh scaffold's eight verification checks passed.
+- GitHub CI passed both jobs, including the fresh scaffold and clean Git history checks.
+- React Doctor scored 100/100. Native builds and device behavior were not tested.
 
-- Package metadata uses the existing GitHub repository, `AlshehriAli0/react-agent-stack`.
-- Before publishing the renamed CLI, confirm its npm package exists and register the correct
-  repository and `release.yml` as its trusted publisher. Existing registrations do not
-  automatically follow a package rename.
-- After a release, verify `bun create @ashstack/react-agent` against the published package.
-- Deprecate `create-react-agent-stack` when the replacement is available.
+## Publishing
 
-Release publication and trusted-publisher setup are tracked during delivery.
+The first scoped publication used an authenticated npm session. npm's trusted publisher
+is now registered for `AlshehriAli0/react-agent-stack` and `release.yml`. Future releases
+use the Release workflow's version input to bump, validate, publish and create a release.
+
+The GitHub release `v0.1.3` includes the published tarball. Its integrity matches the
+locally tested artifact. The old `create-react-agent-stack` package remains available;
+deprecating it is a separate migration decision.
