@@ -40,7 +40,7 @@ command can check is a rule, and everything else is a doc.
 
 |              |                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                              |
+| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                               |
 | **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
 `bun verify` checks lint, formatting, types, tests when present, Expo config, doc links, Legend Doctor and React Compiler.
