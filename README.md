@@ -14,12 +14,6 @@ The React template that makes coding agents write production-grade React Native.
 bun create @ashstack/react-agent
 ```
 
-If your package manager blocks recently published packages, wait for its configured release age or use a one-command override:
-
-```bash
-npx --min-release-age=0 --yes @ashstack/create-react-agent@latest
-```
-
 ## Why skills are not enough
 
 A skill only helps on the turns it is loaded, and the agent decides that by matching the turn against a one-line
@@ -46,7 +40,7 @@ command can check is a rule, and everything else is a doc.
 
 |              |                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor proven-change findings, compiler bailouts, types and tests.                              |
+| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                              |
 | **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
 `bun verify` checks lint, formatting, types, tests when present, Expo config, doc links, Legend Doctor and React Compiler.
@@ -56,7 +50,7 @@ of what remains broken.
 
 ## Results
 
-These results belong to the frozen eval apps, before the shared-tooling migration; they have not been rerun for the current template.
+These numbers measure the committed eval apps. They have not been rerun against the current template.
 
 The same app, built twice by the same model from the same prompt. Once here, once in a plain `create-expo-app`.
 
@@ -84,10 +78,6 @@ The stack uses native modules and narrow state subscriptions. An agent has barel
 factor: the chart above measures React, which it has seen more of than anything else. The docs cover both cases, and
 the agent reads the matching topic before it writes.
 
-Stack libraries and tooling are pinned to reviewed releases. Expo owns SDK-compatible React/RN versions; ashStack lint/fmt use compatible caret ranges. Legend State uses the newest published v3 release (`3.0.0-beta.48`), rather than npm’s older v2 `latest` tag.
-
-Reanimated, Worklets, Keyboard Controller and TypeScript deliberately use reviewed releases newer than Expo's recommended versions, following Tree Wallet's setup. Those four are listed in `expo.install.exclude`; the generated project's checks validate their JavaScript/configuration integration. Native builds still need device testing.
-
 ## Your project
 
 ```
@@ -102,19 +92,15 @@ AGENTS.md           read by Claude Code, Codex and Cursor
 
 ```bash
 bun ios                # run it
-bun verify             # the gate, including proven Legend Doctor changes
+bun verify             # run the project checks
 bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
-bun legend:doctor      # state/effect findings; candidates need source review
+bun legend:doctor      # inspect state and effect diagnostics
 bun compiler:check     # every component the React Compiler bailed on
 bun genie:hub          # start the Genie dev-tools hub
 bun genie:status       # inspect connected apps
 bun genie:tools        # list available inspection tools
 ```
-
-Legend Doctor blocks only `change` findings in the gate; `candidate` findings need source review.
-Plain Text's unified `Text` handles nesting and non-text children automatically. The themed primitive keeps
-explicit fallback guards for unsupported props and text-decoration styles.
 
 ## This repo
 
