@@ -14,7 +14,6 @@ The React template that makes coding agents write production-grade React Native.
 bun create @ashstack/react-agent
 ```
 
-The npm package is `@ashstack/create-react-agent`, replacing `create-react-agent-stack`.
 If your package manager blocks recently published packages, wait for its configured release age or use a one-command override:
 
 ```bash
