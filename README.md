@@ -14,6 +14,13 @@ The React template that makes coding agents write production-grade React Native.
 bun create @ashstack/react-agent
 ```
 
+The npm package is `@ashstack/create-react-agent`, replacing `create-react-agent-stack`.
+If your package manager blocks recently published packages, wait for its configured release age or use a one-command override:
+
+```bash
+npx --min-release-age=0 --yes @ashstack/create-react-agent@latest
+```
+
 ## Why skills are not enough
 
 A skill only helps on the turns it is loaded, and the agent decides that by matching the turn against a one-line
@@ -43,9 +50,10 @@ command can check is a rule, and everything else is a doc.
 | **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor proven-change findings, compiler bailouts, types and tests.                              |
 | **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
-`bun verify` runs the enforced half (lint, format, types, tests, Expo config, docs, Legend Doctor, React Compiler) at the end of
-every agent turn, so the agent gets the failure while it still holds the context that caused it. After five failed
-attempts it stops blocking and explains the problem in plain words.
+`bun verify` checks lint, formatting, types, tests when present, Expo config, doc links, Legend Doctor and React Compiler.
+Claude Code's Stop hook runs it automatically at the end of a turn. Codex and Cursor are instructed through `AGENTS.md`
+to run it before finishing work. The Stop hook blocks failed checks for five attempts, then requires an explanation
+of what remains broken.
 
 ## Results
 
@@ -70,8 +78,8 @@ produced it.
 
 ## The stack
 
-Bun · Expo · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
-Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · @ashstack/lint · @ashstack/fmt · Legend Doctor
+Bun · Expo SDK 57 · React Native 0.86 · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
+Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Worklets · Gesture Handler · @ashstack/lint · @ashstack/fmt · React Doctor · Legend Doctor · Genie
 
 The stack uses native modules and narrow state subscriptions. An agent has barely seen some of these libraries, though familiarity is not the deciding
 factor: the chart above measures React, which it has seen more of than anything else. The docs cover both cases, and
@@ -100,7 +108,14 @@ bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
 bun legend:doctor      # state/effect findings; candidates need source review
 bun compiler:check     # every component the React Compiler bailed on
+bun genie:hub          # start the Genie dev-tools hub
+bun genie:status       # inspect connected apps
+bun genie:tools        # list available inspection tools
 ```
+
+Legend Doctor blocks only `change` findings in the gate; `candidate` findings need source review.
+Plain Text's unified `Text` handles nesting and non-text children automatically. The themed primitive keeps
+explicit fallback guards for unsupported props and text-decoration styles.
 
 ## This repo
 
