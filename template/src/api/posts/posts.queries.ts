@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+
 import type { QueryConfig } from "@/lib/react-query";
+
 import { postQueries } from "./posts.keys";
 
 interface UsePostsOptions {

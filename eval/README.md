@@ -1,6 +1,6 @@
 # Does this scaffold make an agent write better code?
 
-One model built the same app twice from the same request: once in `create-react-agent-stack` (`full`), once in a plain
+One model built the same app twice from the same request: once in `@ashstack/create-react-agent` (`full`), once in a plain
 `create-expo-app` (`bare`). Two questions, and the second only means something if the first holds.
 
 1. **Do the docs get used?** The scaffold ships a router table. Did the agent open the right doc, before writing code?
@@ -142,7 +142,7 @@ load level of 5,000 items, any library, any file path, any doc name.
 **Running it.**
 
 ```bash
-bun run eval/scripts/fixtures.ts                     # the two starting states, in ~/react-agent-stack-eval/
+bun run eval/scripts/fixtures.ts                     # the two starting states, in ~/ashstack-react-agent-eval/
 bun run eval/scripts/probe.ts                        # proves the arms differ only in the scaffold
 bun run eval/scripts/run.ts --arm=full --turn=one    # then --arm=bare, --turn=two, --turn=chores
 bun run eval/scripts/run.ts --park                   # source into eval/apps/
@@ -154,5 +154,5 @@ eval/scripts/measure-renders.sh full com.alialshehri.full 4390
 bun run eval/scripts/perf.ts                         # the per-interaction tables
 ```
 
-Builds run in `~/react-agent-stack-eval/`, never under `eval/`, because `checks.json` names the required doc for every
+Builds run in `~/ashstack-react-agent-eval/`, never under `eval/`, because `checks.json` names the required doc for every
 feature. It is frozen before a run, and any later edit is recorded inside it with the date and the reason.

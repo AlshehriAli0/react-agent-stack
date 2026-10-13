@@ -136,7 +136,7 @@ useAnimatedReaction(
   () => scrollY.get() > HEADER_HEIGHT,
   (isPast, wasPast) => {
     if (wasPast !== null && isPast !== wasPast) scheduleOnRN(setCollapsed, isPast);
-  },
+  }
 );
 ```
 

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import { fetchPost, fetchPosts } from "./posts.requests";
 
 export const postQueries = {

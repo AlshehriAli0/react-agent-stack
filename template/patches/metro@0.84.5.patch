@@ -1,6 +1,3 @@
-diff --git a/src/cli.js b/src/cli.js
-old mode 100644
-new mode 100755
 diff --git a/src/node-haste/DependencyGraph.js b/src/node-haste/DependencyGraph.js
 index 8222d8c69059bfb3fe444acba9f96ab2cc7bec0b..e36770d2932e08c467c28f1796092a88e10fbc9f 100644
 --- a/src/node-haste/DependencyGraph.js

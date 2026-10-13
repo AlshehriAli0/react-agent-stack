@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { enableFreeze } from "react-native-screens";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+
 import { DevTools } from "@/components/dev-tools";
 import { useThemeSync } from "@/hooks/use-theme-sync";
 import { persister } from "@/lib/persister";

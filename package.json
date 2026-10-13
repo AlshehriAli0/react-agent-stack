@@ -1,5 +1,5 @@
 {
-  "name": "react-agent-stack",
+  "name": "ashstack-react-agent",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,21 +9,22 @@
   ],
   "scripts": {
     "test": "bun test packages/",
-    "playground": "rm -rf .playground/demo && cd .playground && bun run ../packages/create-react-agent-stack/index.ts demo --allow-recent-packages",
+    "playground": "rm -rf .playground/demo && cd .playground && bun run ../packages/create-react-agent/index.ts demo --allow-recent-packages",
     "_comment:playground:sync": "app.json and assets/ are excluded for the same reason package.json is: the template does not contain them. create-expo-app writes both, and `expo install` registers config plugins into app.json, so they only exist in a generated project. Without these excludes, --delete removes them, and the next `expo prebuild` fails twice over: 'Cannot automatically write to dynamic config at: app.config.ts' because there is nowhere left to put ios.bundleIdentifier, then ENOENT on assets/images/splash-icon.png. Eval 2 lost two arm A prebuilds to exactly this.",
     "playground:sync": "rsync -a --delete --exclude node_modules --exclude bun.lock --exclude package.json --exclude app.json --exclude assets --exclude ios --exclude android --exclude .expo template/ .playground/demo/",
     "playground:verify": "bun run playground:sync && cd .playground/demo && bun run verify",
     "types:check": "tsc --noEmit --incremental false",
-    "dry": "bun run packages/create-react-agent-stack/index.ts --dry-run",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check .",
-    "cli:pack": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && cp README.md LICENSE packages/create-react-agent-stack/ && npm pack --workspace create-react-agent-stack --pack-destination . ; rm -rf packages/create-react-agent-stack/template packages/create-react-agent-stack/README.md packages/create-react-agent-stack/LICENSE",
-    "cli:publish": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent-stack/template/ && cp README.md LICENSE packages/create-react-agent-stack/ && npm publish --workspace create-react-agent-stack --access public ${NPM_OTP:+--otp=$NPM_OTP} ; rm -rf packages/create-react-agent-stack/template packages/create-react-agent-stack/README.md packages/create-react-agent-stack/LICENSE",
+    "dry": "bun run packages/create-react-agent/index.ts --dry-run",
+    "format": "oxfmt --write --disable-nested-config .",
+    "format:check": "oxfmt --check --disable-nested-config .",
+    "cli:pack": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent/template/ && cp README.md LICENSE packages/create-react-agent/ && npm pack --workspace @ashstack/create-react-agent --pack-destination . ; cli_status=$?; rm -rf packages/create-react-agent/template packages/create-react-agent/README.md packages/create-react-agent/LICENSE; exit $cli_status",
+    "cli:publish": "rsync -a --delete --exclude node_modules --exclude bun.lock template/ packages/create-react-agent/template/ && cp README.md LICENSE packages/create-react-agent/ && npm publish --workspace @ashstack/create-react-agent --access public ${NPM_OTP:+--otp=$NPM_OTP} ; cli_status=$?; rm -rf packages/create-react-agent/template packages/create-react-agent/README.md packages/create-react-agent/LICENSE; exit $cli_status",
     "_comment:cli:publish": "npm asks for a one-time password when 2FA is on and a script cannot answer the prompt, so the code comes in as NPM_OTP: NPM_OTP=123456 bun run cli:publish. README.md, LICENSE and template/ are copied in because npm only ships what sits in the package directory, and they are copied by this script rather than by prepack: npm skips lifecycle scripts when ignore-scripts is configured, and the resulting tarball is broken silently. Everything copied is removed on either path."
   },
   "devDependencies": {
-    "@types/bun": "1.3.14",
-    "oxfmt": "0.61.0",
+    "@ashstack/fmt": "^0.4.0",
+    "@types/bun": "1.4.3",
+    "oxfmt": "0.72.0",
     "typescript": "7.0.2"
   }
 }

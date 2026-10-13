@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { FLAGS, nameProblem, parse, usage } from "../flags.ts";
 
 const ok = (argv: string[]) => {
@@ -63,7 +64,7 @@ describe("flags", () => {
   });
 
   test("a flag that resembles nothing falls back to the usage line", () => {
-    expect(failure(["demo", "--verbose"])).toContain("Usage: create-react-agent-stack");
+    expect(failure(["demo", "--verbose"])).toContain("Usage: create-react-agent");
   });
 });
 

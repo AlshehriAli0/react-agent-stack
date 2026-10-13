@@ -1,4 +1,4 @@
-// Builds the two fixtures in ~/react-agent-stack-eval/, outside this repository.
+// Builds the two fixtures in ~/ashstack-react-agent-eval/, outside this repository.
 //
 //   bun run eval/scripts/fixtures.ts
 //
@@ -6,20 +6,14 @@
 // it. A script rather than prose in the README, so that bare cannot drift onto a
 // different SDK from full and the starting state of a run is reproducible.
 
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import { CREATE_EXPO_APP, EXPO_TEMPLATE } from "../../packages/create-react-agent/scaffold.ts";
+
 const ROOT = resolve(import.meta.dir, "..", "..");
-const HOME = process.env.HOME ?? "";
-const WORK = join(HOME, "react-agent-stack-eval");
-
-// Read from the scaffold rather than repeated here, so bare cannot silently end
-// up on a different SDK from full.
-const EXPO_TEMPLATE = /EXPO_TEMPLATE = "([^"]+)"/.exec(
-  readFileSync(join(ROOT, "packages/create-react-agent-stack/scaffold.ts"), "utf8"),
-)?.[1];
-
-if (EXPO_TEMPLATE === undefined) throw new Error("could not read EXPO_TEMPLATE from scaffold.ts");
+const USER_HOME = process.env.HOME ?? "";
+const WORK = join(USER_HOME, "ashstack-react-agent-eval");
 
 // The operator's ~/.bunfig.toml sets minimumReleaseAge, which blocks packages
 // Expo's own SDK 57 template pins. Passed inline to each install rather than
@@ -39,8 +33,8 @@ const buildFull = async () => {
   rmSync(dir, { recursive: true, force: true });
   console.log("full — scaffolding");
   await run(
-    ["bun", "run", join(ROOT, "packages/create-react-agent-stack/index.ts"), "full", "--allow-recent-packages"],
-    WORK,
+    ["bun", "run", join(ROOT, "packages/create-react-agent/index.ts"), "full", "--allow-recent-packages"],
+    WORK
   );
   console.log("full — done");
 };
@@ -51,7 +45,7 @@ const buildBare = async () => {
   console.log("bare — scaffolding");
   // No --no-agents-md. Expo's own AGENTS.md, CLAUDE.md and demo app are part of
   // what a plain create-expo-app gives you, and that is the arm.
-  await run(["bunx", "create-expo-app@latest", "bare", "--template", EXPO_TEMPLATE, "--no-install", "--yes"], WORK);
+  await run(["bunx", CREATE_EXPO_APP, "bare", "--template", EXPO_TEMPLATE, "--no-install", "--yes"], WORK);
   await run(["bun", "install", ...AGE], dir);
   console.log("bare — done");
 };
@@ -61,7 +55,8 @@ const assertFixtures = () => {
   const has = (arm: string, path: string) => existsSync(join(WORK, arm, path));
 
   if (!has("full", "docs/index.md")) problems.push("full: docs/index.md missing, so there is no router to measure");
-  if (!has("full", "tooling")) problems.push("full: tooling/ missing, which is where the rules live");
+  if (!has("full", "oxlint.config.mts")) problems.push("full: oxlint.config.mts missing");
+  if (!has("full", "node_modules/@ashstack/lint")) problems.push("full: @ashstack/lint missing");
   if (!has("full", ".claude/skills")) problems.push("full: .claude/skills missing");
   if (!has("bare", "AGENTS.md")) problems.push("bare: Expo's AGENTS.md missing");
   if (has("bare", "docs")) problems.push("bare: has a docs/ directory, so it is not a plain create-expo-app");

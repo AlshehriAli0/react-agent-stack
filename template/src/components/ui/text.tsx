@@ -1,12 +1,5 @@
-import type { TextProps } from "react-native";
-import { Text as RNText } from "react-native";
-import { PlainText } from "react-native-plain-text";
+import { Text as PlainText, type TextProps } from "react-native-plain-text";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-
-// why: the Babel plugin only swaps components imported from react-native for
-// Unistyles-tracked ones, and PlainText is not one, so its colour would be
-// resolved once and keep the old theme's value after an appearance change.
-const ThemedPlainText = withUnistyles(PlainText);
 
 type Variant = "display" | "title" | "body" | "label" | "caption";
 type Tone = "default" | "muted" | "accent" | "danger";
@@ -25,11 +18,19 @@ const PLAIN_TEXT_PROPS = new Set([
   "nativeID",
   "id",
   "role",
+  "onLayout",
+  "lineBreakStrategyIOS",
+  "textBreakStrategy",
+  "android_hyphenationFrequency",
+  "ref",
+  "text",
+  "hyphens",
+  "lang",
+  "unstable_lineHeightClippingCompat",
 ]);
 
 const LOWERCASE_A = 97;
 
-// why: an allowlist, so an unknown prop falls back instead of being silently dropped.
 const canUsePlainText = (rest: Record<string, unknown>) => {
   for (const prop in rest) {
     if (PLAIN_TEXT_PROPS.has(prop)) continue;
@@ -39,23 +40,19 @@ const canUsePlainText = (rest: Record<string, unknown>) => {
   return true;
 };
 
-export function Text({ variant = "body", tone = "default", style, children, ...rest }: Props) {
-  const base = styles.text(variant, tone);
-  const resolved = style === undefined ? base : [base, style];
-
-  if (typeof children === "string" && canUsePlainText(rest)) {
-    return (
-      <ThemedPlainText maxFontSizeMultiplier={1.35} style={resolved} {...rest}>
-        {children}
-      </ThemedPlainText>
-    );
-  }
+const ThemedText = withUnistyles(({ style, children, deopt, ...rest }: TextProps) => {
+  const flatStyle = StyleSheet.flatten(style);
+  const unsupportedDecoration = flatStyle.textDecorationColor != null || flatStyle.textDecorationStyle != null;
 
   return (
-    <RNText maxFontSizeMultiplier={1.35} style={resolved} {...rest}>
+    <PlainText deopt={deopt === true || unsupportedDecoration || !canUsePlainText(rest)} style={style} {...rest}>
       {children}
-    </RNText>
+    </PlainText>
   );
+});
+
+export function Text({ variant = "body", tone = "default", style, ...rest }: Props) {
+  return <ThemedText maxFontSizeMultiplier={1.35} style={[styles.text(variant, tone), style]} {...rest} />;
 }
 
 const styles = StyleSheet.create(theme => ({

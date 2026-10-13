@@ -84,7 +84,7 @@ invalidating it — invalidation blanks or flickers a list the user is looking a
 
 ```ts
 queryClient.setQueriesData<Post[]>({ queryKey: postQueries.lists() }, previous =>
-  previous?.map(post => (post.id === id ? { ...post, liked } : post)),
+  previous?.map(post => (post.id === id ? { ...post, liked } : post))
 );
 ```
 
@@ -101,7 +101,7 @@ queryClient.setQueryData<InfiniteData<Post[]>>(
     previous && {
       ...previous,
       pages: previous.pages.map(page => page.map(post => (post.id === id ? { ...post, liked } : post))),
-    },
+    }
 );
 ```
 

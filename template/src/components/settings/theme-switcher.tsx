@@ -1,6 +1,7 @@
 import { useValue } from "@legendapp/state/react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { settings$, settingsActions, type ThemeMode } from "@/stores/settings-store";

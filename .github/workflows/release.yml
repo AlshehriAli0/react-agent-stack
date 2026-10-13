@@ -1,10 +1,17 @@
 name: Release
 
-# Publishes create-react-agent-stack to npm through trusted publishing: no token
-# lives here, npm verifies the OIDC claim this workflow presents. That requires
-# `id-token: write` below, npm 11.5.1 or newer, and this repository plus this
-# filename registered as the package's trusted publisher on npmjs.com. Change the
-# filename and the publish stops working until npm is told the new one.
+# Publishes @ashstack/create-react-agent to npm through trusted publishing: no
+# token lives here, npm verifies the OIDC claim this workflow presents. That
+# requires `id-token: write` below, npm 11.5.1 or newer, and this repository plus
+# this filename registered as the package's trusted publisher on npmjs.com. Change
+# the filename and the publish stops working until npm is told the new one.
+#
+# The package was renamed from create-react-agent-stack to @ashstack/create-react-agent
+# while the GitHub repository remains react-agent-stack. Trusted
+# publishing is registered per package against a repository and a workflow filename,
+# so it must be re-registered on npmjs.com for @ashstack/create-react-agent with
+# AlshehriAli0/react-agent-stack and this file (release.yml) before the first
+# CI publish. Until then the publish step fails with an OIDC claim mismatch.
 
 on:
   workflow_dispatch:
@@ -43,16 +50,14 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.14
+          bun-version: 1.4.3
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
-      # Trusted publishing needs npm 11.5.1 or newer and the runner ships 10.
-      # Pinned to the major rather than latest: npm 12 requires node 22.22.2 or
-      # newer and broke this step the first time it ran, so a release should not
-      # depend on whatever npm published this week.
+      # Trusted publishing requires npm 11.5.1 or newer.
+      # Keep the CLI on a reviewed major for release runs.
       - run: npm install -g npm@11
 
       - run: bun install --frozen-lockfile
@@ -64,13 +69,19 @@ jobs:
       - name: check
         run: |
           bun run types:check
+          bun run format:check
           bun test packages/
           bun run cli:pack
           mkdir -p "$RUNNER_TEMP/tarball"
-          tar -xzf create-react-agent-stack-*.tgz -C "$RUNNER_TEMP/tarball"
+          tar -xzf ashstack-create-react-agent-*.tgz -C "$RUNNER_TEMP/tarball"
           test -f "$RUNNER_TEMP/tarball/package/template/docs/index.md"
           bun run "$RUNNER_TEMP/tarball/package/index.ts" --dry-run
-          rm -f create-react-agent-stack-*.tgz
+          rm -f ashstack-create-react-agent-*.tgz
+
+      - name: check package registration
+        run: |
+          package=$(bun -e 'console.log(require("./packages/create-react-agent/package.json").name)')
+          npm view "$package" name || { echo "Publish the package once and configure its trusted publisher before running this workflow."; exit 1; }
 
       - name: bump
         id: bump
@@ -88,11 +99,11 @@ jobs:
         run: |
           git config user.name "${GITHUB_ACTOR}"
           git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-          git commit -am "release: create-react-agent-stack v${VERSION}"
+          git commit -am "release: @ashstack/create-react-agent v${VERSION}"
           # Annotated, and pushed by name. --follow-tags ignores a lightweight tag,
           # which is how the first successful publish ended with no tag on the remote
           # and no release: gh had nothing to attach one to.
-          git tag -a "v${VERSION}" -m "create-react-agent-stack v${VERSION}"
+          git tag -a "v${VERSION}" -m "@ashstack/create-react-agent v${VERSION}"
           git push origin HEAD
           git push origin "v${VERSION}"
 
@@ -110,5 +121,5 @@ jobs:
         run: |
           bun run cli:pack
           gh release create "v${VERSION}" --generate-notes --title "v${VERSION}" \
-            "create-react-agent-stack-${VERSION}.tgz#create-react-agent-stack-${VERSION}.tgz"
-          rm -f create-react-agent-stack-*.tgz
+            "ashstack-create-react-agent-${VERSION}.tgz#ashstack-create-react-agent-${VERSION}.tgz"
+          rm -f ashstack-create-react-agent-*.tgz

@@ -33,7 +33,7 @@ set -u
 ARM="$1"; BUNDLE="$2"; PORT="$3"
 SIM=D2B9069C-A2CE-45CE-BED7-0E0B268713CD
 U="ws://localhost:$PORT/__genie/ws"
-PERF=/Users/ali/Developer/react-agent-stack/eval/runs/perf/$ARM
+PERF=/Users/ali/Developer/ashstack-react-agent/eval/runs/perf/$ARM
 mkdir -p "$PERF"
 CSV="$PERF/00-react-work.csv"
 echo "interaction,renders,updates,mounts,components,renderTimeMs,worstCommitMs,slowestComponent,slowestPeakMs,commits,coverage" > "$CSV"

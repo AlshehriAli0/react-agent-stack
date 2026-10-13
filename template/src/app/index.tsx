@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+
 import { ThemeSwitcher } from "@/components/settings";
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { TextInput } from "@/components/ui/text-input";
 
 const KEYBOARD_GAP = 48;
+const ThemedScrollView = withUnistyles(KeyboardAwareScrollView);
 
 const VARIANTS = ["display", "title", "body", "label", "caption"] as const;
 const TONES = ["default", "muted", "accent", "danger"] as const;
@@ -27,18 +29,20 @@ const Section = ({ title, children }: SectionProps) => (
   </View>
 );
 
-export default function HomeScreen() {
+const NoteInput = () => {
   const [note, setNote] = useState("");
 
   return (
-    // why: the background sits on this View and not on the scroll view's content,
-    // because the Babel plugin only tracks components imported from react-native.
-    // A theme colour handed to KeyboardAwareScrollView resolves once at mount and
-    // then stays that colour through an appearance change, with nothing to warn you.
+    <TextInput label="A field" value={note} onChangeText={setNote} placeholder="Type here — the keyboard is handled" />
+  );
+};
+
+export default function HomeScreen() {
+  return (
     <View style={styles.screen}>
-      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} contentContainerStyle={styles.content}>
+      <ThemedScrollView bottomOffset={KEYBOARD_GAP} contentContainerStyle={styles.content}>
         <View style={styles.section}>
-          <Text variant="display">React Agent Stack</Text>
+          <Text variant="display">ashStack</Text>
           <Text variant="body" tone="muted">
             Read docs/index.md before your first edit. Delete this file and build your first screen in its place —
             everything below is the design system it will use.
@@ -69,18 +73,13 @@ export default function HomeScreen() {
               </Pressable>
             ))}
           </View>
-          <TextInput
-            label="A field"
-            value={note}
-            onChangeText={setNote}
-            placeholder="Type here — the keyboard is handled"
-          />
+          <NoteInput />
         </Section>
 
         <Section title="Appearance">
           <ThemeSwitcher />
         </Section>
-      </KeyboardAwareScrollView>
+      </ThemedScrollView>
     </View>
   );
 }

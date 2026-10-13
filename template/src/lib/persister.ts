@@ -1,5 +1,6 @@
 import { observable, syncState, when } from "@legendapp/state";
 import type { PersistedClient, Persister } from "@tanstack/react-query-persist-client";
+
 import { persist } from "@/lib/storage";
 
 const cache$ = observable<PersistedClient | undefined>(undefined);

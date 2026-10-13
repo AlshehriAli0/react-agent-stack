@@ -1,9 +1,9 @@
-# React Agent Stack
+# ashStack react-agent
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/create-react-agent-stack"><img src="https://img.shields.io/npm/v/create-react-agent-stack" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/create-react-agent-stack"><img src="https://img.shields.io/npm/dm/create-react-agent-stack" alt="npm downloads" /></a>
-  <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/create-react-agent-stack" alt="license" /></a>
+  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img src="https://img.shields.io/npm/v/%40ashstack%2Fcreate-react-agent" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img src="https://img.shields.io/npm/dm/%40ashstack%2Fcreate-react-agent" alt="npm downloads" /></a>
+  <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/%40ashstack%2Fcreate-react-agent" alt="license" /></a>
 </p>
 
 <img width="422" height="353" alt="image" src="https://github.com/user-attachments/assets/a9ab26c3-9ca4-41a1-80df-286f93917ce0" />
@@ -11,7 +11,7 @@
 The React template that makes coding agents write production-grade React Native.
 
 ```bash
-npx create-react-agent-stack@latest
+bun create @ashstack/react-agent
 ```
 
 ## Why skills are not enough
@@ -40,14 +40,16 @@ command can check is a rule, and everything else is a doc.
 
 |              |                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enforced** | 49 lint rules across 6 oxlint plugins, `react-doctor`, a React Compiler bailout check, types, tests. A failing rule cannot be skipped.    |
+| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor proven-change findings, compiler bailouts, types and tests.                              |
 | **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
-`bun verify` runs the enforced half (lint, format, types, tests, Expo config, docs, React Compiler) at the end of
+`bun verify` runs the enforced half (lint, format, types, tests, Expo config, docs, Legend Doctor, React Compiler) at the end of
 every agent turn, so the agent gets the failure while it still holds the context that caused it. After five failed
 attempts it stops blocking and explains the problem in plain words.
 
 ## Results
+
+These results belong to the frozen eval apps, before the shared-tooling migration; they have not been rerun for the current template.
 
 The same app, built twice by the same model from the same prompt. Once here, once in a plain `create-expo-app`.
 
@@ -69,11 +71,15 @@ produced it.
 ## The stack
 
 Bun · Expo · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
-Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · oxlint · oxfmt
+Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Gesture Handler · @ashstack/lint · @ashstack/fmt · Legend Doctor
 
-Each is the faster option on a phone. An agent has barely seen some of them, though familiarity is not the deciding
+The stack uses native modules and narrow state subscriptions. An agent has barely seen some of these libraries, though familiarity is not the deciding
 factor: the chart above measures React, which it has seen more of than anything else. The docs cover both cases, and
 the agent reads the matching topic before it writes.
+
+Stack libraries and tooling are pinned to reviewed releases. Expo owns SDK-compatible React/RN versions; ashStack lint/fmt use compatible caret ranges. Legend State uses the newest published v3 release (`3.0.0-beta.48`), rather than npm’s older v2 `latest` tag.
+
+Reanimated, Worklets, Keyboard Controller and TypeScript deliberately use reviewed releases newer than Expo's recommended versions, following Tree Wallet's setup. Those four are listed in `expo.install.exclude`; the generated project's checks validate their JavaScript/configuration integration. Native builds still need device testing.
 
 ## Your project
 
@@ -81,16 +87,18 @@ the agent reads the matching topic before it writes.
 src/app/            expo-router screens
 src/components/     themed primitives, the examples the agent copies
 docs/               13 topics, routed by docs/index.md
-tooling/            6 oxlint plugins, 49 rules
+oxlint.config.mts   shared ashStack rules and app-specific UI enforcement
+oxfmt.config.mts    shared ashStack formatting
 scripts/verify.ts   the gate
 AGENTS.md           read by Claude Code, Codex and Cursor
 ```
 
 ```bash
 bun ios                # run it
-bun verify             # the gate, 7 checks
+bun verify             # the gate, including proven Legend Doctor changes
 bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
+bun legend:doctor      # state/effect findings; candidates need source review
 bun compiler:check     # every component the React Compiler bailed on
 ```
 
@@ -98,7 +106,7 @@ bun compiler:check     # every component the React Compiler bailed on
 
 ```
 template/     what lands in your project
-packages/     the create-react-agent-stack CLI
+packages/     the @ashstack/create-react-agent CLI
 eval/         the eval: key, scripts, both finished apps
 ```
 

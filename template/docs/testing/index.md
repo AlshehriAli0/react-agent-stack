@@ -92,7 +92,7 @@ testable, a module that reaches for the global one is not.
 load. Keep the logic separable from the native call and test the logic:
 
 ```ts
-// why: importing the real store pulls in MMKV, which needs a native runtime.
+// what: MMKV imports need a native runtime; tests replace the storage boundary.
 const makeStore = () => observable({ themeMode: "system", hapticsEnabled: true });
 ```
 

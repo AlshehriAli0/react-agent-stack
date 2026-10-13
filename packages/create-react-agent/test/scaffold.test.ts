@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import { scaffold } from "../scaffold.ts";
 import {
   cleanUp,
@@ -44,7 +45,7 @@ describe("scaffold", () => {
     await finished;
 
     expect(calls.map(call => call.cmd[1] ?? call.cmd[0])).toEqual([
-      "create-expo-app@latest",
+      "create-expo-app@5.0.0",
       "install",
       "expo",
       "run",

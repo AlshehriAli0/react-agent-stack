@@ -8,7 +8,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly body: unknown,
-    message: string,
+    message: string
   ) {
     super(message);
     this.name = "ApiError";
@@ -46,7 +46,7 @@ const toUrl = (target: string) => {
     return new URL(target);
   } catch {
     throw new Error(
-      `"${target}" is not a URL a request can be sent to. Set EXPO_PUBLIC_API_URL in .env to your API's origin, then restart Metro with \`bun start:clear\`.`,
+      `"${target}" is not a URL a request can be sent to. Set EXPO_PUBLIC_API_URL in .env to your API's origin, then restart Metro with \`bun start:clear\`.`
     );
   }
 };
@@ -73,7 +73,8 @@ const readBody = async (response: Response): Promise<unknown> => {
 };
 
 const messageFrom = (body: unknown, fallback: string) => {
-  if (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string") {
+  if (typeof body !== "object" || body === null) return fallback;
+  if ("message" in body && typeof body.message === "string") {
     return body.message;
   }
   return fallback;
@@ -102,8 +103,6 @@ const request = async <T>(method: string, path: string, options: RequestOptions<
     buildUrl(path, query),
     {
       method,
-      // why: `signal ?? timeout` drops the timeout whenever a caller passes one,
-      // so a query that never resolves would hang until the screen unmounts.
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
       headers: {
         Accept: "application/json",
@@ -113,10 +112,9 @@ const request = async <T>(method: string, path: string, options: RequestOptions<
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     },
-    retries,
+    retries
   );
 
-  // why: without `parse`, T is the caller's claim about the response, not a checked fact.
   return options.parse ? options.parse(data) : (data as T);
 };
 

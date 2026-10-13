@@ -162,9 +162,10 @@ The mapper takes the theme and the mini runtime as a second argument, and return
 and `contentContainerStyle` are excluded from its return type because the wrapper already processes them.
 Mapped props are defaults a caller can override, refs are forwarded, and one call site that needs different
 values passes `uniProps`.
-The mapper is optional: `withUnistyles(PlainText)` with no second argument still subscribes to the theme,
+The mapper is optional: `withUnistyles(...)` with no second argument still subscribes to the theme,
 which is all a component needs when the only themed thing about it is the `style` it is handed. That is what
-`components/ui/text.tsx` does, because `PlainText` comes from `react-native-plain-text`.
+`components/ui/text.tsx` does around the unified `Text` from `react-native-plain-text`. The package chooses
+native plain text or RN text for nesting/children; the wrapper sets `deopt` for unsupported props and decoration styles.
 
 Wrap third-party components only — React Native and `Animated.*` components are already handled, and
 wrapping one adds a level of nesting everywhere it is used and fixes nothing.

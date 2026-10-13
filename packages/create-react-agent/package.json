@@ -1,6 +1,6 @@
 {
-  "name": "create-react-agent-stack",
-  "version": "0.1.2",
+  "name": "@ashstack/create-react-agent",
+  "version": "0.1.3",
   "description": "Scaffold a React Native app that a coding agent can build in without breaking it",
   "keywords": [
     "expo",
@@ -15,7 +15,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlshehriAli0/react-agent-stack.git",
-    "directory": "packages/create-react-agent-stack"
+    "directory": "packages/create-react-agent"
   },
   "bugs": {
     "url": "https://github.com/AlshehriAli0/react-agent-stack/issues"
@@ -23,7 +23,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "create-react-agent-stack": "./index.ts"
+    "create-react-agent": "./index.ts"
   },
   "files": [
     "*.ts",

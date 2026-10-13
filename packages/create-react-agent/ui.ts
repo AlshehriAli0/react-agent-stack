@@ -52,6 +52,7 @@ const GLYPHS: Record<string, string[]> = {
   K: ["██╗  ██╗", "██║ ██╔╝", "█████╔╝ ", "██╔═██╗ ", "██║  ██╗", "╚═╝  ╚═╝"],
   N: ["███╗   ██╗", "████╗  ██║", "██╔██╗ ██║", "██║╚██╗██║", "██║ ╚████║", "╚═╝  ╚═══╝"],
   A: [" █████╗ ", "██╔══██╗", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
+  H: ["██╗  ██╗", "██║  ██║", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
   G: [" ██████╗ ", "██╔════╝ ", "██║  ███╗", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
   E: ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
   " ": ["    ", "    ", "    ", "    ", "    ", "    "],
@@ -61,16 +62,16 @@ const word = (text: string) =>
   Array.from({ length: 6 }, (_, row) => [...text].map(char => GLYPHS[char]?.[row] ?? "").join(""));
 
 export const banner = () => {
-  // One word per line. "REACT AGENT" on one line is 89 columns and wraps on a
+  // One word, one line. "ASHSTACK" in block letters is 65 columns, which fits a
   // standard 80-column terminal, and block letters that wrap are worse than no
-  // block letters. Stacked, the widest line is 44, so the threshold below is what
-  // the letters actually need rather than a number left over from a longer line.
-  const lines = columns() < 50 ? [] : [...word("REACT"), ...word("AGENT"), ...word("STACK")];
+  // block letters. The threshold below is what the letters actually need rather
+  // than a number left over from a longer name.
+  const lines = columns() < 66 ? [] : word("ASHSTACK");
   const width = Math.max(...lines.map(line => [...line].length), 1);
 
   console.log();
   for (const line of lines) console.log(`  ${gradient(line, width)}`);
-  console.log(lines.length === 0 ? `\n  ${bold(gradient("REACT AGENT STACK", 17))}` : "");
+  console.log(lines.length === 0 ? `\n  ${bold(gradient("ASHSTACK", 8))}` : "");
   console.log(`  ${fg("An Expo app your agent cannot quietly break.", GREY)}\n`);
 };
 

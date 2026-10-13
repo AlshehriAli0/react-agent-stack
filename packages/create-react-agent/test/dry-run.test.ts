@@ -1,8 +1,9 @@
+import { afterEach, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, test } from "bun:test";
+
 import { dryRun } from "../dry-run.ts";
 import { cleanUp, makeTemplate } from "./fixtures.ts";
 
@@ -10,7 +11,7 @@ afterEach(cleanUp);
 
 const silent = <T>(_label: string, work: () => Promise<T>) => work();
 
-const dryRunDirs = async () => (await readdir(tmpdir())).filter(entry => entry.startsWith("react-agent-stack-dry-"));
+const dryRunDirs = async () => (await readdir(tmpdir())).filter(entry => entry.startsWith("ashstack-react-agent-dry-"));
 
 test("a dry run reports every step the real run has", async () => {
   const { templateDir } = await makeTemplate();
@@ -26,7 +27,7 @@ test("a dry run reports every step the real run has", async () => {
     "Merging package.json",
     "Installing packages",
     "Adding the stack",
-    "Applying the React Agent Stack template",
+    "Applying the ashStack react-agent template",
     "Running the gate",
   ]);
 });

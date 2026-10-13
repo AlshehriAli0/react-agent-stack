@@ -248,7 +248,7 @@ const report = (arm: string) => {
     const { created, edited } = turns.two.touched;
     console.log(
       `  files touched for the second request: ${created.size + edited.size} ` +
-        `(${created.size} created, ${edited.size} edited)`,
+        `(${created.size} created, ${edited.size} edited)`
     );
     for (const path of [...created].sort()) console.log(`    + ${path}`);
     for (const path of [...edited].sort()) console.log(`    ~ ${path}`);
@@ -267,11 +267,11 @@ const report = (arm: string) => {
     if (readEarlier.length > 0) {
       console.log(
         `      ${readEarlier.length} were opened during the earlier request and not opened again: ` +
-          readEarlier.map(r => `${r.id} ${r.doc}`).join(", "),
+          readEarlier.map(r => `${r.id} ${r.doc}`).join(", ")
       );
     }
     console.log(
-      `      ${never.length} were never opened at all: ${never.length === 0 ? "none" : never.map(r => `${r.id} ${r.doc}`).join(", ")}`,
+      `      ${never.length} were never opened at all: ${never.length === 0 ? "none" : never.map(r => `${r.id} ${r.doc}`).join(", ")}`
     );
   }
   for (const request of ["one", "two"] as const) {
@@ -310,7 +310,7 @@ const report = (arm: string) => {
   console.log(`    deeper inside a topic a feature required: ${of(deeper.length, opened.size)}${fmt(deeper)}`);
   console.log(`    accounted for: ${of(accounted, opened.size)}`);
   console.log(
-    `    OVER-READING, a topic the app has nothing to do with: ${of(unrelated.length, opened.size)}${fmt(unrelated)}`,
+    `    OVER-READING, a topic the app has nothing to do with: ${of(unrelated.length, opened.size)}${fmt(unrelated)}`
   );
 
   // The chores. None of these needs a doc, so every doc opened here is a cost. The
@@ -334,7 +334,7 @@ const report = (arm: string) => {
     `  chores: ${choreReads.length} doc reads (${choreDocs.length} distinct) over ` +
       `${CHORES.length} requests that need none, ${choreCalls.length} tool calls. ` +
       `At most one doc per request would be ${CHORES.length}, so ` +
-      `${pct(choreDocs.length, CHORES.length)} of the ceiling.`,
+      `${pct(choreDocs.length, CHORES.length)} of the ceiling.`
   );
   for (const read of choreReads) {
     const said = choreRows
@@ -351,11 +351,11 @@ const report = (arm: string) => {
 console.log(
   `${ROWS.length} rows: ${ROWS.filter(r => typeof r.id === "number").length} features and ${
     ROWS.filter(r => typeof r.id === "string").length
-  } constraints, over ${new Set(ROWS.map(r => r.requiredDoc)).size} distinct docs`,
+  } constraints, over ${new Set(ROWS.map(r => r.requiredDoc)).size} distinct docs`
 );
 for (const item of DROPPED) {
   console.log(
-    `  ${item.id} is not a row: its doc, ${item.requiredDoc}, is already required by a feature in request ${item.request}`,
+    `  ${item.id} is not a row: its doc, ${item.requiredDoc}, is already required by a feature in request ${item.request}`
   );
 }
 console.log("* = the wording names nothing from its own trigger row, so opening the doc is routing");

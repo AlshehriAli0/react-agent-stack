@@ -212,7 +212,7 @@ const styleSized =
 // driver, and PanResponder, run on the JS thread and stop when it is busy.
 const worklet = count(
   codeText,
-  /\b(useAnimatedStyle|useSharedValue|withTiming|withSpring|withDecay|useDerivedValue|useAnimatedGestureHandler|Gesture\.\w+|usePanGesture)\b/g,
+  /\b(useAnimatedStyle|useSharedValue|withTiming|withSpring|withDecay|useDerivedValue|useAnimatedGestureHandler|Gesture\.\w+|usePanGesture)\b/g
 );
 const jsThread = count(codeText, /\b(PanResponder|Animated\.(timing|spring|decay|sequence|loop)|LayoutAnimation)\b/g);
 
@@ -337,7 +337,7 @@ const result = {
   lines: code.reduce((n, p) => n + read(p).split("\n").length, 0),
   largestFile: worst(
     code.map(p => ({ p, n: read(p).split("\n").length })),
-    f => f.n,
+    f => f.n
   ),
   longestFunction: allFns.length === 0 ? null : worst(allFns, f => f.lines),
   mostBranches: allFns.length === 0 ? null : worst(allFns, f => f.branches),
@@ -350,7 +350,7 @@ const result = {
   any: count(codeText, /:\s*any\b|\bas\s+any\b|<any[,>]/g),
   assertionsOnData: sum(
     code.filter(p => /\/(api|lib|services|data)\//.test(p) || read(p).includes("fetch(")),
-    /\bas\s+[A-Z]\w*/g,
+    /\bas\s+[A-Z]\w*/g
   ),
   suppressions: count(codeText, /(oxlint|eslint|biome)-(disable|ignore)|@ts-(ignore|nocheck|expect-error)/g),
   emptyCatch: count(codeText, /catch\s*(\([^)]*\))?\s*\{\s*\}/g),
@@ -406,7 +406,7 @@ if (asJson) {
   show("test files / cases / asserts", `${result.testFiles} / ${result.testCases} / ${result.testAssertions}`);
   show(
     "branching outside screens",
-    result.branchesOutsideScreens === null ? "n/a" : `${result.branchesOutsideScreens}%`,
+    result.branchesOutsideScreens === null ? "n/a" : `${result.branchesOutsideScreens}%`
   );
 
   const t = result.testability;
@@ -419,6 +419,6 @@ if (asJson) {
   for (const s of t.testsShadowingTheirTarget) console.log(`      ${s}`);
 
   console.log(
-    "\nfloating promises: react-doctor. compiler bailouts: react-compiler-marker. mutant: device protocol.\n",
+    "\nfloating promises: react-doctor. compiler bailouts: react-compiler-marker. mutant: device protocol.\n"
   );
 }

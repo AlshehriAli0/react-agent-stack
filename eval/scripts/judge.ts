@@ -58,7 +58,7 @@ const TELLS = new Set([
 // built when it was called rn-agent-stack, and a judge that can see the brand is
 // scoring "can I tell which one is the scaffold".
 const NAMES =
-  /create-react-agent-stack|react-agent-stack|create-rn-agent-stack|rn-agent-stack|create-strict-native|strict-native|React Agent Stack|RN Agent Stack|Strict Native/gi;
+  /@ashstack\/create-react-agent|create-react-agent-stack|ashstack-react-agent|react-agent-stack|create-react-agent|ashstack|create-rn-agent-stack|rn-agent-stack|create-strict-native|strict-native|React Agent Stack|RN Agent Stack|Strict Native/gi;
 
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {
@@ -208,7 +208,7 @@ const callOnce = async (prompt: string) => {
       "--output-format",
       "json",
     ],
-    { stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } },
+    { stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } }
   );
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   const code = await proc.exited;
@@ -447,7 +447,7 @@ for (const pair of pairings) {
       });
       const mark = check.ok ? "" : `  UNGROUNDED: ${check.why}`;
       console.log(
-        `${left} vs ${right} | ${a} first | ${marker.padEnd(14)} -> ${winner} (${a} ${answer.scoreCodebase1}, ${b} ${answer.scoreCodebase2})${mark}`,
+        `${left} vs ${right} | ${a} first | ${marker.padEnd(14)} -> ${winner} (${a} ${answer.scoreCodebase1}, ${b} ${answer.scoreCodebase2})${mark}`
       );
     }
   }
@@ -471,8 +471,8 @@ writeFileSync(
       verdicts,
     },
     null,
-    2,
-  ) + "\n",
+    2
+  ) + "\n"
 );
 
 const attempted = pairings.length * 2 * markers.length;
@@ -511,7 +511,7 @@ for (const pair of pairings) {
     const r = median(rows.map(v => v.scores[right] ?? 0));
     const wins = rows.filter(v => v.winner === left).length;
     console.log(
-      `  ${marker.padEnd(14)} ${String(l).padEnd(6)} ${String(r).padEnd(6)} ${wins} of ${rows.length} to ${left}`,
+      `  ${marker.padEnd(14)} ${String(l).padEnd(6)} ${String(r).padEnd(6)} ${wins} of ${rows.length} to ${left}`
     );
     summary.push({ marker, [left]: l, [right]: r, [`${left}Wins`]: wins, calls: rows.length });
   }

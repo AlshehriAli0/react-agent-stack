@@ -32,7 +32,7 @@ const CASES: Case[] = [
       `and Expo's ${expoTemplate} pins some that are newer than that.`,
       "",
       "Either wait for them to age past the limit, or allow them just this once:",
-      `create-react-agent-stack ${name} --${ALLOW_RECENT}`,
+      `create-react-agent ${name} --${ALLOW_RECENT}`,
     ],
   },
 ];

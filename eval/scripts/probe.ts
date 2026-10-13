@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const HOME = process.env.HOME ?? "";
-const WORK = join(HOME, "react-agent-stack-eval");
+const WORK = join(HOME, "ashstack-react-agent-eval");
 const RUNS = join(import.meta.dir, "..", "runs");
 const ARMS = ["full", "bare"] as const;
 
@@ -55,7 +55,7 @@ const probe = async (arm: string) => {
       "--permission-mode",
       "bypassPermissions",
     ],
-    { cwd, stdout: "pipe", stderr: "pipe" },
+    { cwd, stdout: "pipe", stderr: "pipe" }
   );
 
   const [out, err] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
@@ -156,7 +156,7 @@ const extraInBare = onlyIn(bare.slashCommandsNotItsOwn, full.slashCommandsNotIts
 if (extraInFull.length > 0) {
   problems.push(
     `full has slash commands bare does not and that are not its own skills: ${extraInFull.join(", ")}. ` +
-      "That is a leak from the operator's settings.",
+      "That is a leak from the operator's settings."
   );
 }
 if (extraInBare.length > 0) {
@@ -169,7 +169,7 @@ if (extraInBare.length > 0) {
   }
   if (unexplained.length > 0) {
     problems.push(
-      `bare has slash commands full does not, and no skill of full's explains them: ${unexplained.join(", ")}`,
+      `bare has slash commands full does not, and no skill of full's explains them: ${unexplained.join(", ")}`
     );
   }
 }
@@ -187,7 +187,7 @@ writeFileSync(join(RUNS, "probe.json"), `${JSON.stringify({ results, problems },
 for (const r of results) {
   console.log(
     `\n${r.arm}: ${r.tools} tools, ${r.agents.length} agents, ${r.mcpServers} mcp servers, ` +
-      `${r.slashCommands} slash commands (${r.ownSkills.length} its own, ${r.slashCommandsNotItsOwn.length} not)`,
+      `${r.slashCommands} slash commands (${r.ownSkills.length} its own, ${r.slashCommandsNotItsOwn.length} not)`
   );
   console.log(`  agents: ${r.agents.join(", ")}`);
   if (r.ownSkills.length > 0) console.log(`  its own skills: ${r.ownSkills.join(", ")}`);

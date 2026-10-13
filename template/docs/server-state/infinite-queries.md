@@ -110,7 +110,7 @@ queryClient.setQueriesData<InfiniteData<Post[]>>(
     previous && {
       ...previous,
       pages: previous.pages.map(page => page.map(post => (post.id === updated.id ? updated : post))),
-    },
+    }
 );
 ```
 

@@ -23,7 +23,7 @@ const isLevel = (value: string | undefined): value is Level => LEVELS.includes(v
 const level = process.argv[2];
 if (!isLevel(level)) throw new Error(`the level must be one of ${LEVELS.join(", ")}, got ${String(level)}`);
 
-const path = join(import.meta.dir, "..", "packages", "create-react-agent-stack", "package.json");
+const path = join(import.meta.dir, "..", "packages", "create-react-agent", "package.json");
 const manifest = JSON.parse(readFileSync(path, "utf8")) as { version: string };
 
 const parts = manifest.version.split(".").map(Number);

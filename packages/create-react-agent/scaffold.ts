@@ -13,31 +13,34 @@
 import { existsSync } from "node:fs";
 import { cp, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import { mergeOverlay, renderPackageJson, type ExpoPackageJson, type Overlay } from "./overlay.ts";
 
 // Pinned, not `latest`. Without a template argument `create-expo-app` follows a
 // moving default, so the SDK you get would depend on the day you ran this.
 export const EXPO_TEMPLATE = "default@sdk-57";
+export const CREATE_EXPO_APP = "create-expo-app@5.0.0";
 
-// Installed with `expo install`, not pinned in the overlay. These are native
-// modules, so the version that matters is the one that matches the installed
-// React Native, and `expo install` is the thing that knows that. Pinning them
-// here instead would freeze a peer range we do not control and cannot test.
-// It also registers config plugins on the way in, which a plain add does not.
+// Reviewed releases for Expo 57 / React Native 0.86. Expo checks the native
+// packages and registers their config plugins; the versions do not float.
 const STACK_PACKAGES = [
-  "react-native-unistyles",
-  "react-native-nitro-modules",
-  "react-native-edge-to-edge",
-  "@legendapp/state@beta",
-  "@legendapp/list",
-  "@tanstack/react-query",
-  "@tanstack/react-query-persist-client",
-  "react-native-mmkv",
-  "react-native-nitro-fetch",
-  "react-native-plain-text",
-  "react-native-turbo-image",
-  "react-native-keyboard-controller",
-  "expo-build-properties",
+  "react-native-unistyles@3.5.3",
+  "react-native-nitro-modules@0.37.1",
+  "react-native-edge-to-edge@1.8.2",
+  "@legendapp/state@3.0.0-beta.48",
+  "@legendapp/list@3.6.0",
+  "@tanstack/react-query@5.104.2",
+  "@tanstack/react-query-persist-client@5.104.2",
+  "react-native-mmkv@4.3.2",
+  "react-native-nitro-fetch@1.8.0",
+  "react-native-plain-text@0.9.3",
+  "react-native-turbo-image@1.24.3",
+  "react-native-keyboard-controller@1.22.7",
+  "react-native-reanimated@4.7.1",
+  "react-native-worklets@0.13.0",
+  "expo-build-properties@57.0.22",
+  "expo-dev-client@57.0.20",
+  "expo-updates@57.0.26",
 ];
 
 // Everything the default template ships to demonstrate itself. All of it is
@@ -116,7 +119,7 @@ const withRecentPackagesAllowed = async <T>(
   enabled: boolean,
   target: string,
   templateDir: string,
-  work: () => Promise<T>,
+  work: () => Promise<T>
 ): Promise<T> => {
   if (!enabled) return work();
 
@@ -166,10 +169,10 @@ export const scaffold = async (options: ScaffoldOptions) => {
   // and .claude/settings.json over ours.
   await report(`Creating ${name} from Expo ${EXPO_TEMPLATE}`, () =>
     run(
-      ["bunx", "create-expo-app@latest", name, "--template", EXPO_TEMPLATE, "--no-install", "--no-agents-md", "--yes"],
+      ["bunx", CREATE_EXPO_APP, name, "--template", EXPO_TEMPLATE, "--no-install", "--no-agents-md", "--yes"],
       // create-expo-app makes the directory, so it runs in the parent.
-      join(target, ".."),
-    ),
+      join(target, "..")
+    )
   );
 
   await report("Merging package.json", async () => {
@@ -197,11 +200,11 @@ export const scaffold = async (options: ScaffoldOptions) => {
   // app.config.ts then layers on top of an app.json that is already complete.
   await report("Adding the stack", () =>
     withRecentPackagesAllowed(allowRecentPackages, target, templateDir, () =>
-      run(["bunx", "expo", "install", ...STACK_PACKAGES], target),
-    ),
+      run(["bunx", "expo", "install", ...STACK_PACKAGES], target)
+    )
   );
 
-  await report("Applying the React Agent Stack template", async () => {
+  await report("Applying the ashStack react-agent template", async () => {
     await Promise.all(DEMO_PATHS.map(path => rm(join(target, path), { recursive: true, force: true })));
 
     // Copied entry by entry rather than as one tree with a `filter`, because
@@ -248,7 +251,7 @@ const commitScaffold = async (target: string, run: Runner, report: Reporter): Pr
     try {
       const born = await run(["git", "rev-parse", "--verify", "HEAD"], target).then(
         () => true,
-        () => false,
+        () => false
       );
       await run(["git", "add", "-A"], target);
       const commit = born

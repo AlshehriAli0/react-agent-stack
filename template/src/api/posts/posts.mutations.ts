@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import type { MutationConfig } from "@/lib/react-query";
+
 import { postQueries } from "./posts.keys";
 import { createPost } from "./posts.requests";
 

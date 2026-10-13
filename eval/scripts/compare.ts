@@ -39,7 +39,7 @@ const measureOf = (arm: Arm) => {
     {
       stdout: "pipe",
       stderr: "pipe",
-    },
+    }
   );
   if (proc.exitCode !== 0) throw new Error(`measure.ts failed for ${arm}\n${proc.stderr.toString()}`);
   return JSON.parse(proc.stdout.toString()) as Record<string, unknown>;
@@ -183,8 +183,8 @@ if (process.argv.includes("--json")) {
         winner: compare(r.read("full"), r.read("bare"), r.better),
       })),
       null,
-      2,
-    ),
+      2
+    )
   );
 } else {
   const width = Math.max(...READERS.map(r => r.row.length));
@@ -198,7 +198,7 @@ if (process.argv.includes("--json")) {
       const mechanism = specOf(r.row)?.mechanism ?? "";
       const short = mechanism.startsWith("none") ? "nothing, one agent's choice" : mechanism.split(",")[0];
       console.log(
-        `${r.row.padEnd(width)}  ${a.padEnd(16)}  ${b.padEnd(16)}  ${compare(a, b, r.better).padEnd(9)}  ${short}`,
+        `${r.row.padEnd(width)}  ${a.padEnd(16)}  ${b.padEnd(16)}  ${compare(a, b, r.better).padEnd(9)}  ${short}`
       );
     }
   }
@@ -211,12 +211,12 @@ if (process.argv.includes("--json")) {
   if (uncounted.length > 0) console.log(`\nIN checks.json WITH NO READER, so uncounted:\n  ${uncounted.join("\n  ")}`);
 
   console.log(
-    "\nOne run per arm. A row produced by a rule would recur; a row produced by nothing is one agent's afternoon.",
+    "\nOne run per arm. A row produced by a rule would recur; a row produced by nothing is one agent's afternoon."
   );
   const routerRows = spec.rows.counted.filter(r => r.table === "router").length;
   console.log(
     `This is the quality claim. The mechanism claim is ${routerRows} rows in its own table, one arm and no ` +
-      "comparison, from bun run eval/scripts/router.ts. Neither claim is evidence for the other.",
+      "comparison, from bun run eval/scripts/router.ts. Neither claim is evidence for the other."
   );
   console.log("Rows from the device sitting and react-doctor are also not in this table.\n");
 }

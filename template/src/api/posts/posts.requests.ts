@@ -1,4 +1,5 @@
 import { api } from "@/api/lib/client";
+
 import type { CreatePostInput, Post } from "./posts.types";
 
 export const fetchPosts = () => api.get<Post[]>("/posts");

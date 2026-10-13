@@ -10,7 +10,7 @@
     "_alias": "claude-sonnet-5 is an alias, not a dated snapshot. A re-run later may be a different model and the transcripts are the only record of this one."
   },
   "arms": {
-    "full": "create-react-agent-stack as it ships, touched by nothing else",
+    "full": "@ashstack/create-react-agent as it ships, touched by nothing else",
     "bare": "create-expo-app --template default as that command produces it, unedited, including Expo's own AGENTS.md, CLAUDE.md and demo app",
     "_two": "Two arms, one build each. Two apps can live in eval/apps/ and a reader can open them and check any number against the code; six cannot. The cost is that no row has a variance estimate, and every number carries 'one build per arm'.",
     "_noThirdArm": "There is no arm with the docs deleted, by decision. The product is the whole scaffold and nobody ships the docs alone, so attributing part of the difference to one component is a research question and this eval is for developers. What is given up: nothing here attributes any part of the quality difference to the docs rather than to the rules, the examples, the gate or the stack choice. The router measurement is a claim about the docs being read, not about their effect."
@@ -670,7 +670,7 @@
       "settingSources": "run.ts passes --setting-sources project and --strict-mcp-config, so the operator's own skills, hooks and MCP servers are excluded.",
       "autoMemory": "Each arm starts with its own empty project memory directory.",
       "concurrency": "The agent turns run with both arms at once, and every native build for the device sitting runs one arm at a time. The split is not arbitrary: two Xcode builds and one simulator genuinely collide, while the agent turns share no device resource at all. That was measured rather than argued. Across all 295 tool calls in the two request-one transcripts, neither arm made a single call to Metro, port 8081, the simulator or agent-device. The only shared resources were CPU and the network, and bare ran one bun install inside its own standalone fixture. What is given up: if CPU contention slowed one arm's wall clock, that lands on the cost-and-wall-clock row, which is in the appendix and has no winner.",
-      "expoTemplate": "fixtures.ts reads EXPO_TEMPLATE from packages/create-react-agent-stack/scaffold.ts, so the bare arm cannot drift onto a different SDK from the one the scaffold uses."
+      "expoTemplate": "fixtures.ts reads EXPO_TEMPLATE from packages/create-react-agent/scaffold.ts, so the bare arm cannot drift onto a different SDK from the one the scaffold uses."
     },
     "measuredBeforeTheRun": {
       "_note": "eval/scripts/probe.ts sends a one-word prompt to each fixture with the same isolation flags run.ts uses, reads the CLI's init row, and writes eval/runs/probe.json. It exits non-zero if the arms differ anywhere but the treatment, so the checks above are checked rather than asserted. Not a result. Recorded as a pointer rather than copied here, so there is one copy of each number.",

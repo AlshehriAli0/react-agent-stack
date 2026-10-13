@@ -35,7 +35,8 @@ that will be wrong later.
 | tell a parent something changed       | call the parent's callback in the same handler that changed it  |
 | run one write after another finishes  | compute both in one place, or run the command at the write site |
 
-The linter rejects an effect whose body is only `setState` calls. The rest of the table it cannot see.
+Run `bun legend:doctor` before and after state/effect edits. `bun verify` blocks only proven `change` findings;
+`candidate` findings require reading the source named in the report. React Doctor remains available as `bun doctor`.
 
 An effect that watches state to detect that an event happened fires again for reasons that are not the
 event — a remount, a refetch, a restored cache — which is why "added to cart" toasts appear on cold start.
@@ -177,6 +178,8 @@ Reanimated shared values need `.get()` and `.set()`, never `.value`, which reads
 render. The linter catches that one.
 
 ## Going deeper
+
+- Legend Doctor — <https://github.com/Genie-sa/legend-doctor>
 
 Designing the component's shape — variants, slots, providers, what should be a prop at all — is
 [`components.md`](components.md). Making an interaction measurably faster, including `useDeferredValue` and

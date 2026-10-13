@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { mergeOverlay, renderPackageJson } from "../overlay.ts";
 
 const expo = {
@@ -14,7 +15,7 @@ const overlay = {
   scripts: { verify: "bun run scripts/verify.ts" },
   devDependencies: { oxlint: "1.76.0" },
   expo: { autolinking: { ios: { buildFromSource: ["react-native-reanimated"] } } },
-  patchedDependencies: { "metro@0.84.4": "patches/metro@0.84.4.patch" },
+  patchedDependencies: { "metro@0.84.5": "patches/metro@0.84.5.patch" },
 };
 
 describe("mergeOverlay", () => {

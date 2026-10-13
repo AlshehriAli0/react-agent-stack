@@ -157,10 +157,10 @@ for (const name of ORDER) {
   console.log(`| components touched | ${cell(f, r => fmt(r.components))} | ${cell(b, r => fmt(r.components))} |`);
   console.log(`| **render time** | ${cell(f, r => `${r.renderTimeMs}ms`)} | ${cell(b, r => `${r.renderTimeMs}ms`)} |`);
   console.log(
-    `| worst single commit | ${cell(f, r => `${r.worstCommitMs}ms`)} | ${cell(b, r => `${r.worstCommitMs}ms`)} |`,
+    `| worst single commit | ${cell(f, r => `${r.worstCommitMs}ms`)} | ${cell(b, r => `${r.worstCommitMs}ms`)} |`
   );
   console.log(
-    `| slowest component | ${cell(f, r => `${r.slowestComponent} ${r.slowestPeakMs}ms`)} | ${cell(b, r => `${r.slowestComponent} ${r.slowestPeakMs}ms`)} |`,
+    `| slowest component | ${cell(f, r => `${r.slowestComponent} ${r.slowestPeakMs}ms`)} | ${cell(b, r => `${r.slowestComponent} ${r.slowestPeakMs}ms`)} |`
   );
   console.log(`| commits | ${cell(f, r => String(r.commits))} | ${cell(b, r => String(r.commits))} |`);
   console.log(`| coverage | ${cell(f, r => r.coverage)} | ${cell(b, r => r.coverage)} |`);
@@ -196,7 +196,7 @@ if (skipped.length > 0) {
   const why = NOT_LIKE_FOR_LIKE["drag-reorder"];
   if (skipped.includes("drag-reorder") && why !== undefined) console.log(`\ndrag-reorder: ${why}`);
   console.log(
-    '\nbare\'s panel could not be opened either: the node labelled "Bottom Sheet" opens its detail screen, and its close control stopped responding to presses part way through the sitting.\n',
+    '\nbare\'s panel could not be opened either: the node labelled "Bottom Sheet" opens its detail screen, and its close control stopped responding to presses part way through the sitting.\n'
   );
 }
 
@@ -205,19 +205,19 @@ console.log("| value | meaning |");
 console.log("|---|---|");
 console.log("| exact | genie reported a count, not a lower bound, with nothing skipped |");
 console.log(
-  "| verified-zero | React did no work, and the action was seen to happen: the panel's first visible cell changed. A real zero, not a failed action |",
+  "| verified-zero | React did no work, and the action was seen to happen: the panel's first visible cell changed. A real zero, not a failed action |"
 );
 console.log(
-  "| lower-bound | genie exceeded a limit at its maximum setting, so the true figure is higher. bare's clear-search dropped 1,408 unmounts past a 20,000 buffer |",
+  "| lower-bound | genie exceeded a limit at its maximum setting, so the true figure is higher. bare's clear-search dropped 1,408 unmounts past a 20,000 buffer |"
 );
 console.log(
-  "| agent-device-only | genie returns zero across this navigation on every attempt, so only wall-clock time and component count are available |",
+  "| agent-device-only | genie returns zero across this navigation on every attempt, so only wall-clock time and component count are available |"
 );
 console.log(
-  "| not-drivable | agent-device reports the scroll and bare's first visible cell does not change, from the top or anywhere else, while the identical command moves full's list |",
+  "| not-drivable | agent-device reports the scroll and bare's first visible cell does not change, from the top or anywhere else, while the identical command moves full's list |"
 );
 console.log(
-  "\nkeep-one-item is measured from the detail screen on both arms. bare's feed row is a single accessibility",
+  "\nkeep-one-item is measured from the detail screen on both arms. bare's feed row is a single accessibility"
 );
 console.log("element whose label carries the heart, so it has no keep control of its own to press.\n");
 console.log("## What this table does not settle\n");

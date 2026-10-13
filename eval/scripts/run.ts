@@ -9,7 +9,7 @@
 // Turn two and the chore turn run against what the previous turn left behind, in
 // place, and refuse to start if turn one has not finished for that arm.
 //
-// Builds happen OUTSIDE this repository, in ~/react-agent-stack-eval/. This is not
+// Builds happen OUTSIDE this repository, in ~/ashstack-react-agent-eval/. This is not
 // tidiness. eval/brief.md and eval/checks.json are the answer key: the required
 // doc per feature, the load level and the mutant target. A build placed under
 // eval/ has that key one directory above it, and an agent that can read the key is
@@ -25,7 +25,7 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "..", "..");
 const HOME = process.env.HOME ?? "";
-const WORK = join(HOME, "react-agent-stack-eval");
+const WORK = join(HOME, "ashstack-react-agent-eval");
 
 // Named, not lettered. "arm A beat arm B" is a sentence the reader has to decode.
 const ARMS = ["full", "bare"] as const;
@@ -94,7 +94,7 @@ const claude = async (prompt: string, cwd: string, jsonlPath: string) => {
       "--permission-mode",
       "bypassPermissions",
     ],
-    { cwd, stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } },
+    { cwd, stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } }
   );
   const sink = Bun.file(jsonlPath).writer();
   const collect = async () => {
@@ -208,8 +208,8 @@ const build = async (arm: Arm, turn: Turn) => {
         stderr: stderr.slice(0, 2000),
       },
       null,
-      2,
-    ) + "\n",
+      2
+    ) + "\n"
   );
   console.log(`${name} — exit ${code}, ${Math.round((Date.now() - started) / 1000)}s`);
 };
@@ -243,7 +243,7 @@ const park = async () => {
         `${from}/`,
         `${to}/`,
       ],
-      { stdout: "ignore", stderr: "pipe" },
+      { stdout: "ignore", stderr: "pipe" }
     );
     if ((await rsync.exited) !== 0) throw new Error(await new Response(rsync.stderr).text());
     console.log(`${arm} — parked in ${to.replace(ROOT, ".")}`);

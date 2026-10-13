@@ -116,7 +116,7 @@ for (const config of CONFIGS) {
     console.log(
       `  ${arm}: ${r.summary.totalDiagnosticCount} findings ` +
         `(${r.summary.errorCount} error, ${r.summary.warningCount} warning), ` +
-        `${mine.length} in the ${files.size} files its agent wrote, ${theirs.length} in files it never touched`,
+        `${mine.length} in the ${files.size} files its agent wrote, ${theirs.length} in files it never touched`
     );
     for (const d of mine) console.log(`      wrote it   ${d.severity ?? "?"}  ${pathOf(d, root)}  ${labelOf(d)}`);
     for (const d of theirs) console.log(`      inherited  ${d.severity ?? "?"}  ${pathOf(d, root)}  ${labelOf(d)}`);
@@ -138,7 +138,7 @@ for (const arm of ARMS) {
   const s = scored.summary;
   console.log(
     `  ${arm}: ${s.score ?? "—"} / 100 (${s.scoreLabel ?? "—"}), from ${s.totalDiagnosticCount} findings ` +
-      `and ${s.errorCount} error${s.errorCount === 1 ? "" : "s"}`,
+      `and ${s.errorCount} error${s.errorCount === 1 ? "" : "s"}`
   );
   // The scored run leaves the supply-chain scan on, and that scan grades dependency
   // choice, where the arms differ by design. It turns out not to matter, and this
@@ -147,10 +147,10 @@ for (const arm of ARMS) {
   const same = s.totalDiagnosticCount === local.summary.totalDiagnosticCount;
   console.log(
     `      supply-chain scan: ${same ? "contributed no findings" : "CHANGED the finding count"} ` +
-      `(${local.summary.totalDiagnosticCount} with it off, ${s.totalDiagnosticCount} with it on)`,
+      `(${local.summary.totalDiagnosticCount} with it off, ${s.totalDiagnosticCount} with it on)`
   );
 }
 console.log(
   "\n  The score is not a counted row. It is one third party's weighting of its own findings, and the findings " +
-    "above are what it is weighting. It is quoted because it is the number `bun doctor` puts on screen.",
+    "above are what it is weighting. It is quoted because it is the number `bun doctor` puts on screen."
 );

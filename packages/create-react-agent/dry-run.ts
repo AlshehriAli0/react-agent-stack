@@ -11,6 +11,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { scaffold, type Reporter, type Runner } from "./scaffold.ts";
 
 // Long enough to read. The real commands take between two seconds and two
@@ -26,7 +27,7 @@ const simulate =
   (target: string): Runner =>
   async cmd => {
     await pause();
-    if (!cmd.includes("create-expo-app@latest")) return "";
+    if (!cmd.includes("create-expo-app@5.0.0")) return "";
 
     await mkdir(join(target, "src", "app"), { recursive: true });
     await writeFile(
@@ -36,7 +37,7 @@ const simulate =
         version: "1.0.0",
         dependencies: { expo: "~57.0.0", react: "19.2.0" },
         devDependencies: { "@types/react": "~19.2.0" },
-      }),
+      })
     );
     await writeFile(join(target, "tsconfig.json"), "{}");
 
@@ -44,7 +45,7 @@ const simulate =
   };
 
 export const dryRun = async (name: string, templateDir: string, report: Reporter) => {
-  const root = await mkdtemp(join(tmpdir(), "react-agent-stack-dry-"));
+  const root = await mkdtemp(join(tmpdir(), "ashstack-react-agent-dry-"));
   const target = join(root, name);
 
   try {

@@ -19,9 +19,9 @@ template/node_modules
 # Copied in by the CLI's prepack so the published package carries the template,
 # and removed again by postpack. Never committed: template/ at the root is the
 # original.
-/packages/create-react-agent-stack/template/
-/packages/create-react-agent-stack/README.md
-/packages/create-react-agent-stack/LICENSE
+/packages/create-react-agent/template/
+/packages/create-react-agent/README.md
+/packages/create-react-agent/LICENSE
 
 # Written by cli:pack for inspection before a publish.
 *.tgz

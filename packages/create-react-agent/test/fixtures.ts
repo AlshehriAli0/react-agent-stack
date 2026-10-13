@@ -9,6 +9,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { CommandFailed, type Runner } from "../scaffold.ts";
 
 export const OVERLAY = {
@@ -16,7 +17,7 @@ export const OVERLAY = {
   main: "index.ts",
   scripts: { verify: "bun run scripts/verify.ts" },
   devDependencies: { oxlint: "1.76.0" },
-  patchedDependencies: { "metro@0.84.4": "patches/metro@0.84.4.patch" },
+  patchedDependencies: { "metro@0.84.5": "patches/metro@0.84.5.patch" },
 };
 
 const STRICT_TSCONFIG = '{ "compilerOptions": { "noUncheckedIndexedAccess": true } }';
@@ -26,7 +27,7 @@ const roots: string[] = [];
 export const cleanUp = () => Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })));
 
 export const makeTemplate = async (tsconfig = STRICT_TSCONFIG) => {
-  const root = await mkdtemp(join(tmpdir(), "react-agent-stack-test-"));
+  const root = await mkdtemp(join(tmpdir(), "ashstack-react-agent-test-"));
   roots.push(root);
 
   const templateDir = join(root, "template");
@@ -48,7 +49,7 @@ export const makeTemplate = async (tsconfig = STRICT_TSCONFIG) => {
   await writeFile(join(templateDir, "package.json"), JSON.stringify(OVERLAY));
   await writeFile(join(templateDir, "tsconfig.json"), tsconfig);
   await writeFile(join(templateDir, "bunfig.toml"), '[install]\nlinker = "hoisted"\n');
-  await writeFile(join(templateDir, "patches", "metro@0.84.4.patch"), "diff\n");
+  await writeFile(join(templateDir, "patches", "metro@0.84.5.patch"), "diff\n");
   await writeFile(join(templateDir, "docs", "index.md"), "# Docs index\n");
 
   return { templateDir, target: join(root, "demo") };
@@ -96,14 +97,14 @@ export const makeRunner = (target: string, calls: Call[], failure?: Failure, git
 
     // Stands in for create-expo-app, the only command that produces files the
     // rest of the run depends on.
-    if (cmd.includes("create-expo-app@latest")) {
+    if (cmd.includes("create-expo-app@5.0.0")) {
       await mkdir(join(target, "src", "app"), { recursive: true });
       await mkdir(join(target, "src", "components"), { recursive: true });
       await mkdir(join(target, "assets", "images", "tabIcons"), { recursive: true });
 
       await writeFile(
         join(target, "package.json"),
-        JSON.stringify({ name: "demo", version: "1.0.0", dependencies: { expo: "~57.0.9" } }),
+        JSON.stringify({ name: "demo", version: "1.0.0", dependencies: { expo: "~57.0.9" } })
       );
       await writeFile(join(target, "tsconfig.json"), "{}");
 

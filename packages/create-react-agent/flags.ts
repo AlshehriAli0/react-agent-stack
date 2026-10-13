@@ -30,8 +30,7 @@ export type Parsed =
 export const nameProblem = (name: string): string | null =>
   VALID_NAME.test(name) ? null : `"${name}" will not work as a project name. Use lowercase letters, digits and dashes.`;
 
-export const usage = () =>
-  `Usage: create-react-agent-stack <project-name> ${NAMES.map(name => `[--${name}]`).join(" ")}`;
+export const usage = () => `Usage: create-react-agent <project-name> ${NAMES.map(name => `[--${name}]`).join(" ")}`;
 
 export const flagList = () => NAMES.map(name => `  --${name}  ${FLAGS[name]}`).join("\n");
 

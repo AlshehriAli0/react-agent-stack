@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { diagnose } from "./diagnose.ts";
 import { dryRun } from "./dry-run.ts";
 import { nameProblem, parse, usage } from "./flags.ts";
@@ -18,7 +19,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 // Published, the template sits inside this package; in the repo it is two levels
 // up. Checking both keeps `bun run` from the checkout working.
 const templateDir = [join(scriptDir, "template"), resolve(scriptDir, "../../template")].find(dir =>
-  existsSync(join(dir, "AGENTS.md")),
+  existsSync(join(dir, "AGENTS.md"))
 );
 
 // A declaration, not an arrow const: TypeScript only narrows on a `never` return
@@ -104,7 +105,7 @@ try {
   const advice = diagnose(error.output, { name, expoTemplate: EXPO_TEMPLATE });
   if (advice) {
     console.error(`\n${dim(error.output)}`);
-    die(advice.lines.map(line => (line.startsWith("create-react-agent-stack") ? bold(line) : line)).join("\n  "));
+    die(advice.lines.map(line => (line.startsWith("create-react-agent") ? bold(line) : line)).join("\n  "));
   }
 
   console.error(`\n${error.output}\n`);
@@ -117,5 +118,5 @@ heading(`${name} is ready.`);
 if (uncommitted !== null) note(`Not committed: ${uncommitted}`);
 note(`cd ${name}`);
 note("bun ios        build and run on a device");
-note("bun verify     lint, types, tests, config, compiler");
+note("bun verify     lint, format, types, tests, config, docs, legend, compiler");
 console.log(`\n  ${dim("Point your agent at AGENTS.md. It reads docs/index.md from there.")}\n`);
