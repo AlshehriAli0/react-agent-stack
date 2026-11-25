@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
-const DOCS = "docs";
+const DOCS = "agent-docs";
 const INDEX = join(DOCS, "index.md");
 const TOC_REQUIRED_AT_LINES = 100;
 
@@ -48,14 +48,14 @@ for (const file of files) {
 const linked = new Set<string>();
 for (const line of readFileSync(INDEX, "utf8").split("\n")) {
   const match = ROW.exec(line);
-  if (match?.[1]) linked.add(match[1].replace(/^docs\//, ""));
+  if (match?.[1]) linked.add(match[1].replace(`${DOCS}/`, ""));
 }
 
 for (const file of files) {
   if (file === "index.md") continue;
   const isSibling = file.includes("/") && basename(file) !== "index.md";
   if (isSibling) continue;
-  if (!linked.has(file)) problems.push(`${file}: no row in docs/index.md, so nothing points at it`);
+  if (!linked.has(file)) problems.push(`${file}: no row in agent-docs/index.md, so nothing points at it`);
 }
 
 for (const href of linked) {

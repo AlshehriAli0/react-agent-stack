@@ -38,5 +38,5 @@ yarn-error.*
 .claude/
 .codex/
 .agents/
-docs/
+agent-docs/
 *.md

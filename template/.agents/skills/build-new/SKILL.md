@@ -30,7 +30,7 @@ device run is checked against, so their yes is the gate, not your judgement.
 
 ## 4. Match twice
 
-Read `docs/index.md` against the spec's words, then again against your own plan. "People can save a recipe"
+Read `agent-docs/index.md` against the spec's words, then again against your own plan. "People can save a recipe"
 contains no list, no fetch and no storage decision, and needs all three.
 
 **Done when** you can name every doc your plan touches and have opened them.
@@ -40,7 +40,7 @@ contains no list, no fetch and no storage decision, and needs all three.
 One screen working end to end before the next one starts. A half-built screen tells the person nothing, and
 they are the only source of truth about whether this is right.
 
-**Done when** `bun verify` passes for the slice. Then offer a device run — `docs/testing/agentic-testing.md`.
+**Done when** `bun verify` passes for the slice. Then offer a device run — `agent-docs/testing/agentic-testing.md`.
 
 ## 6. Report
 

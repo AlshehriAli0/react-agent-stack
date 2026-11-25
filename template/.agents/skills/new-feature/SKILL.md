@@ -27,7 +27,7 @@ not have, run `domain-modeling` and put it in `CONTEXT.md` before naming a file 
 
 ## 3. Match twice
 
-Read `docs/index.md` against the request, then again against your own plan once you know the parts. The
+Read `agent-docs/index.md` against the request, then again against your own plan once you know the parts. The
 second pass is the one that finds the list doc and the server-state doc.
 
 **Done when** you can name every doc your plan touches and have opened them.
@@ -35,7 +35,7 @@ second pass is the one that finds the list doc and the server-state doc.
 ## 4. Build and verify
 
 **Done when** `bun verify` passes. It cannot see a layout, a dropped frame or a re-render storm, so once it
-is green and the feature works, offer a device run against the spec — `docs/testing/agentic-testing.md`.
+is green and the feature works, offer a device run against the spec — `agent-docs/testing/agentic-testing.md`.
 
 ## 5. Report
 

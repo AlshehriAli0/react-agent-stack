@@ -64,7 +64,7 @@ jobs:
           bun run cli:pack
           mkdir -p "$RUNNER_TEMP/tarball"
           tar -xzf ashstack-create-react-agent-*.tgz -C "$RUNNER_TEMP/tarball"
-          test -f "$RUNNER_TEMP/tarball/package/template/docs/index.md"
+          test -f "$RUNNER_TEMP/tarball/package/template/agent-docs/index.md"
           test -f "$RUNNER_TEMP/tarball/package/scaffold.ts"
           bun run "$RUNNER_TEMP/tarball/package/index.ts" --dry-run
 
