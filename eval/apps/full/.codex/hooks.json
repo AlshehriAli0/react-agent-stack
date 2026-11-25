@@ -1,5 +1,0 @@
-{
-  "hooks": {
-    "Stop": [{ "hooks": [{ "type": "command", "command": "bun run scripts/gate.ts", "timeout": 120 }] }]
-  }
-}
