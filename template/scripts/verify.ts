@@ -3,7 +3,7 @@ const hasTests = [...new Bun.Glob("src/**/*.{test,spec}.{ts,tsx}").scanSync(".")
 const STEPS = [
   { name: "lint", cmd: ["oxlint", "--type-aware"] },
   { name: "format", cmd: ["oxfmt", "--check"] },
-  { name: "types", cmd: ["tsc", "--noEmit", "--incremental", "false"] },
+  { name: "types", cmd: ["tsrs", "--noEmit"] },
   ...(hasTests ? [{ name: "tests", cmd: ["bun", "test", "src/"] }] : []),
   { name: "config", cmd: ["expo", "config", "--type", "prebuild"] },
   { name: "patches", cmd: ["bun", "run", "scripts/check-patches.ts"] },
@@ -33,7 +33,11 @@ const startedAll = performance.now();
 
 for (const step of selected) {
   const started = performance.now();
-  const proc = Bun.spawnSync(["bunx", ...step.cmd], { stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawnSync(["bunx", ...step.cmd], {
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...process.env, TSRS_FAST: "1" },
+  });
   const elapsed = took(performance.now() - started);
   console.log(`${proc.exitCode === 0 ? "✓" : "✗"} ${step.name.padEnd(column)}  ${elapsed.padStart(6)}`);
   if (proc.exitCode === 0) continue;
