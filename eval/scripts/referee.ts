@@ -4,35 +4,34 @@
 //   bun run eval/scripts/referee.ts <app-dir> --json
 //
 // ADR 0007's referee: one config, held outside every arm, frozen in checks.json under
-// `referee`, run the same way on each. run.ts calls lintWithReferee after every turn,
-// so there is a count at the end of each turn and not only for the parked tree.
+// `referee`, run the same way on each. What keeps it identical across arms:
 //
-// Three things make it identical across arms rather than merely the same file:
-//
-//   The preset and oxlint are installed once into ~/ashstack-react-agent-eval/.referee
-//   at the pinned versions, never resolved from an arm's node_modules.
-//   Every module toggle is set explicitly, so none is switched by what an arm installed.
+//   oxlint and the preset are installed once by fixtures.ts at the pinned versions,
+//   never resolved from an arm, and every module toggle is set explicitly.
 //   The preset auto-detects import bans from the package.json files between the
-//   working directory and the nearest .git. oxlint runs from a directory holding an
-//   empty package.json and a .git marker, so detection finds nothing on every arm.
-//
-// --disable-nested-config keeps the full arm's own oxlint.config.mts out of it.
+//   working directory and the nearest .git, so oxlint runs from a directory holding an
+//   empty package.json and a .git marker.
+//   --disable-nested-config keeps an arm's own oxlint config out, and the source is
+//   linted from a copy with every eslint- and oxlint-disable comment defused, because
+//   oxlint has no --no-inline-config and an arm whose gate lints would otherwise
+//   configure its own referee.
 
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { EVAL, WORK } from "./arms.ts";
+import { CHECKS, WORK, writeAtomic } from "./arms.ts";
 
-type Referee = {
-  oxlint: string;
-  "@ashstack/lint": string;
-  preset: string;
-  options: Record<string, boolean>;
-  modules: { scored: string[]; described: string[]; describedRules: string[] };
-};
-
-const checks = JSON.parse(readFileSync(join(EVAL, "checks.json"), "utf8")) as { referee: Referee };
-export const REFEREE = checks.referee;
+export const REFEREE = CHECKS.referee;
 
 const DIR = join(WORK, ".referee");
 const DETECT = join(DIR, "detect");
@@ -48,43 +47,40 @@ const installed = (name: string) => {
   }
 };
 
+const CONFIG_TEXT = [
+  "// Written by eval/scripts/referee.ts from checks.json referee. Do not edit here.",
+  `import { ${REFEREE.preset} } from "@ashstack/lint/react-native";`,
+  'import { defineConfig } from "oxlint";',
+  "",
+  "export default defineConfig({",
+  `  extends: [${REFEREE.preset}(${JSON.stringify(REFEREE.options)})],`,
+  '  ignorePatterns: ["**/node_modules/**", "**/dist/**", "**/*.d.ts"],',
+  "});",
+  "",
+].join("\n");
+
+const isReady = () =>
+  installed("oxlint") === REFEREE.oxlint &&
+  installed("@ashstack/lint") === REFEREE["@ashstack/lint"] &&
+  existsSync(CONFIG) &&
+  readFileSync(CONFIG, "utf8") === CONFIG_TEXT;
+
 export const ensureReferee = () => {
   mkdirSync(join(DETECT, ".git"), { recursive: true });
   writeFileSync(join(DETECT, "package.json"), "{}\n");
-  writeFileSync(
+  writeAtomic(CONFIG, CONFIG_TEXT);
+  const devDependencies = { oxlint: REFEREE.oxlint, "@ashstack/lint": REFEREE["@ashstack/lint"] };
+  writeAtomic(
     join(DIR, "package.json"),
-    `${JSON.stringify(
-      {
-        name: "ashstack-eval-referee",
-        private: true,
-        type: "module",
-        devDependencies: { oxlint: REFEREE.oxlint, "@ashstack/lint": REFEREE["@ashstack/lint"] },
-      },
-      null,
-      2
-    )}\n`
+    `${JSON.stringify({ name: "ashstack-eval-referee", private: true, type: "module", devDependencies }, null, 2)}\n`
   );
-  writeFileSync(
-    CONFIG,
-    [
-      "// Written by eval/scripts/referee.ts from checks.json referee. Do not edit here.",
-      `import { ${REFEREE.preset} } from "@ashstack/lint/react-native";`,
-      'import { defineConfig } from "oxlint";',
-      "",
-      "export default defineConfig({",
-      `  extends: [${REFEREE.preset}(${JSON.stringify(REFEREE.options)})],`,
-      '  ignorePatterns: ["**/node_modules/**", "**/dist/**", "**/*.d.ts"],',
-      "});",
-      "",
-    ].join("\n")
-  );
-  if (installed("oxlint") === REFEREE.oxlint && installed("@ashstack/lint") === REFEREE["@ashstack/lint"]) return;
+  if (isReady()) return;
   const proc = Bun.spawnSync(["bun", "install", "--minimum-release-age", "0"], {
     cwd: DIR,
     stdout: "pipe",
     stderr: "pipe",
   });
-  if (proc.exitCode !== 0) throw new Error(`referee install failed\n${proc.stderr.toString()}`);
+  if (proc.exitCode !== 0 || !isReady()) throw new Error(`referee install failed\n${proc.stderr.toString()}`);
 };
 
 // The same unit measure.ts counts: the app's own source, not its config files.
@@ -126,7 +122,7 @@ export type LintReport = {
 // the transcripts. A file the agent never touched is the scaffold's, and a count over
 // it is a count of example code rather than of the request.
 export const lintWithReferee = (appDir: string, authored: Set<string> = new Set()): LintReport => {
-  ensureReferee();
+  if (!isReady()) throw new Error("the referee is not installed at the pinned versions: run fixtures.ts");
   const app = resolve(appDir);
   const roots = sourceRootsOf(app);
   const report: LintReport = {
@@ -139,11 +135,31 @@ export const lintWithReferee = (appDir: string, authored: Set<string> = new Set(
   };
   if (roots.length === 0) return report;
 
-  const proc = Bun.spawnSync([OXLINT, "-c", CONFIG, "--disable-nested-config", "--format", "json", ...roots], {
-    cwd: DETECT,
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  // The whole app beside its own node_modules, so imports and tsconfig paths resolve
+  // exactly as they do in place.
+  const copy = mkdtempSync(join(DETECT, "app-"));
+  const BUILT = new Set(["node_modules", "ios", "android", ".expo", ".git"]);
+  cpSync(app, copy, { recursive: true, filter: path => !BUILT.has(relative(app, path).split("/")[0] ?? "") });
+  if (existsSync(join(app, "node_modules"))) symlinkSync(join(app, "node_modules"), join(copy, "node_modules"));
+  for (const path of new Bun.Glob("**/*.{ts,tsx,js,jsx,mts,cts}").scanSync({ cwd: copy, absolute: true })) {
+    if (path.includes("/node_modules/")) continue;
+    const text = readFileSync(path, "utf8");
+    const defused = text.replace(/\b(eslint|oxlint)-(disable|enable)/g, "$1-directive-defused");
+    if (defused !== text) writeFileSync(path, defused);
+  }
+  const proc = Bun.spawnSync(
+    [
+      OXLINT,
+      "-c",
+      CONFIG,
+      "--disable-nested-config",
+      "--format",
+      "json",
+      ...roots.map(root => join(copy, relative(app, root))),
+    ],
+    { cwd: DETECT, stdout: "pipe", stderr: "pipe" }
+  );
+  rmSync(copy, { recursive: true, force: true });
   const out = proc.stdout.toString();
   let parsed: { diagnostics?: Diagnostic[] };
   try {
@@ -156,7 +172,7 @@ export const lintWithReferee = (appDir: string, authored: Set<string> = new Set(
     const code = d.code ?? "unknown";
     const [module, rule] = [moduleOf(code), ruleOf(code)];
     const cls = classOf(module, rule);
-    const mine = authored.has(relative(app, resolve(DETECT, d.filename ?? "")));
+    const mine = authored.has(relative(copy, resolve(DETECT, d.filename ?? "")));
     const entry = (report.byModule[module] ??= {
       total: 0,
       scored: 0,
