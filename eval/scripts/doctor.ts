@@ -31,8 +31,8 @@ import { TEMPLATE_PACKAGE } from "./layers.ts";
 
 // Every file this arm's agent wrote or edited, across every turn it ran.
 const authored = (arm: Arm) => {
-  const meta = JSON.parse(readFileSync(runFile(arm, "one.meta.json"), "utf8")) as { workspace: string };
-  return { root: meta.workspace, files: authoredBy(arm) };
+  const meta = JSON.parse(readFileSync(runFile(arm, "one.meta.json", 1), "utf8")) as { workspace: string };
+  return { root: meta.workspace, files: authoredBy(arm, 1) };
 };
 
 type Diagnostic = { filePath?: string; file?: string; severity?: string; message?: string; ruleId?: string };
@@ -70,7 +70,7 @@ const CONFIGS = [
   { key: "defaults", label: "react-doctor's own defaults, chosen by no arm" },
 ] as const;
 
-const hasRun = (arm: Arm, name: string) => existsSync(reportPath(name)) && existsSync(runFile(arm, "one.meta.json"));
+const hasRun = (arm: Arm, name: string) => existsSync(reportPath(name)) && existsSync(runFile(arm, "one.meta.json", 1));
 
 const pinned = (TEMPLATE_PACKAGE.devDependencies as Record<string, string> | undefined)?.["react-doctor"] ?? "?";
 console.log(`react-doctor ${pinned}, supply-chain scan off, no telemetry. Same version and flags for every arm.\n`);

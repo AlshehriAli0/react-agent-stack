@@ -18,7 +18,7 @@ consequences instead:
 2. **Does the app do what was asked?** Every feature's tests, driven on the running app.
 3. **How does it run?** React work and time per interaction on a simulator.
 
-Each arm is built three times, and every number is the median of the three with the range beside it.
+Each arm is built three times, and every number in `compare.ts` is the median of the three with the range beside it.
 
 This is eval 3. Eval 2 compared `bare` and `full` with a different builder and judge, and its numbers do not carry
 over: its key, both apps and every transcript are at commit `fe0c977`.
@@ -91,8 +91,11 @@ that suite then fails.
 
 **Three builds per arm.** `fixtures.ts`, `probe.ts`, `run.ts`, `judge.ts`, `accept.ts` and `mutants.ts` take
 `--rep=<1|2|3>`. Rep 1 is the build above; reps 2 and 3 are fresh fixtures in `~/ashstack-react-agent-eval/<arm>-r2/`
-and `-r3/` with their own `CODEX_HOME`, run through the same turns and changes, with results in `eval/runs/<arm>-r<k>/`.
-`compare.ts` prints each number as the median across the reps with the minimum and maximum.
+and `-r3/` with their own `CODEX_HOME`, `TMPDIR` and bun install cache, run through the same turns and changes, with
+results in `eval/runs/<arm>-r<k>/`. Every type check, bundle and test run gets a fresh `TMPDIR`, so no Metro, Babel or
+Jest cache crosses an arm or a rep.
+`compare.ts` prints each number as the median across the reps with the minimum and maximum. `router.ts`, `doctor.ts`
+and `perf.ts` read rep 1 only.
 
 **The judge** is `claude-opus-5-5` through the Claude Code CLI, from an empty directory with no tools, no MCP server
 and project settings only. Three pairings, `bare`-`stack`, `stack`-`full` and `bare`-`full`, six questions each, both

@@ -31,16 +31,13 @@ const OPERATOR_CODEX_HOME = process.env.CODEX_HOME ?? join(HOME, ".codex");
 const USER_SKILLS = join(HOME, ".agents", "skills");
 export const PROFILE = "eval";
 
-export const codexHomeOf = (arm: Arm, rep: Rep = 1) => join(armRoot(arm, rep), ".codex-home");
+export const codexHomeOf = (arm: Arm, rep: Rep) => join(armRoot(arm, rep), ".codex-home");
 // scripts/gate.ts keeps its state under os.tmpdir(), so a per-arm TMPDIR is where
 // this harness reads it back.
 const tmpdirOf = (arm: Arm, rep: Rep) => join(armRoot(arm, rep), ".tmp");
-
-const bunCache = () => {
-  const proc = Bun.spawnSync(["bun", "pm", "cache"], { stdout: "pipe", stderr: "pipe" });
-  const path = proc.stdout.toString().trim();
-  return proc.exitCode === 0 && path !== "" ? path : join(HOME, ".bun", "install", "cache");
-};
+// bun's install cache, one per build of an arm, so no build installs from a cache another
+// arm or rep warmed or wrote, and an install takes as long in every build.
+const bunCacheOf = (arm: Arm, rep: Rep) => join(armRoot(arm, rep), ".bun-cache");
 
 const worktrees = () =>
   Bun.spawnSync(["git", "-C", ROOT, "worktree", "list", "--porcelain"], { stdout: "pipe" })
@@ -95,10 +92,8 @@ const configToml = (arm: Arm, rep: Rep) =>
     "",
     `[permissions.${PROFILE}.filesystem]`,
     ...DENIED.map(path => `${toml(path)} = "none"`),
-    // WORK is denied above and this arm's own root is given back. An agent installs
-    // packages, and bun's cache sits outside the workspace.
+    // WORK is denied above and this arm's own root, which holds its bun cache, is given back.
     `${toml(armRoot(arm, rep))} = "write"`,
-    `${toml(bunCache())} = "write"`,
     "",
     `[permissions.${PROFILE}.network]`,
     "enabled = true",
@@ -111,16 +106,17 @@ const configToml = (arm: Arm, rep: Rep) =>
 
 // Rewritten before every turn, so a refreshed token reaches the run and nothing a
 // previous turn wrote into the config survives. Returns the builder's environment.
-export const prepareCodexHome = (arm: Arm, rep: Rep = 1) => {
+export const prepareCodexHome = (arm: Arm, rep: Rep) => {
   const home = codexHomeOf(arm, rep);
   mkdirSync(home, { recursive: true });
   mkdirSync(tmpdirOf(arm, rep), { recursive: true });
+  mkdirSync(bunCacheOf(arm, rep), { recursive: true });
   const auth = join(OPERATOR_CODEX_HOME, "auth.json");
   if (!existsSync(auth)) throw new Error(`no ${auth}: run \`codex login\` first`);
   copyFileSync(auth, join(home, "auth.json"));
   writeFileSync(join(home, "config.toml"), configToml(arm, rep));
   const { SSH_AUTH_SOCK: _ssh, GH_TOKEN: _gh, GITHUB_TOKEN: _github, ...env } = process.env;
-  return { ...env, CODEX_HOME: home, TMPDIR: tmpdirOf(arm, rep) };
+  return { ...env, CODEX_HOME: home, TMPDIR: tmpdirOf(arm, rep), BUN_INSTALL_CACHE_DIR: bunCacheOf(arm, rep) };
 };
 
 type Builder = { model: string; effort: string };
@@ -193,7 +189,7 @@ type SessionSource = { subagent?: { thread_spawn?: { parent_thread_id?: string }
 
 // The rollout of a thread and of every sub-agent below it, parent first. A sub-agent's
 // session_meta names the thread that spawned it.
-export const turnRollouts = (arm: Arm, threadId: string, rep: Rep = 1) => {
+export const turnRollouts = (arm: Arm, threadId: string, rep: Rep) => {
   const sessions = join(codexHomeOf(arm, rep), "sessions");
   if (!existsSync(sessions)) return [];
   const all = [...new Bun.Glob("**/rollout-*.jsonl").scanSync({ cwd: sessions })].sort().map(path => {
@@ -434,13 +430,13 @@ export const gateOf = (completed: Completed[]) => {
 
 // The gate's latest state for one session. Attempts reset on a pass, so the rollout
 // counts cycles and this only shows the hook ran.
-export const gateStateOf = (arm: Arm, threadId: string, rep: Rep = 1) => {
+export const gateStateOf = (arm: Arm, threadId: string, rep: Rep) => {
   const path = join(tmpdirOf(arm, rep), "ashstack-gate", `${threadId.replace(/[^\w-]/g, "")}.json`);
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>) : null;
 };
 
 // Every app-relative path this arm's agents created or edited, across every step so far.
-export const authoredBy = (arm: Arm, rep: Rep = 1) => {
+export const authoredBy = (arm: Arm, rep: Rep) => {
   const out = new Set<string>();
   for (const step of STEPS) {
     const path = runFile(arm, `${step}.rollout.jsonl`, rep);

@@ -58,19 +58,19 @@ export const repOption = (): Rep => {
 };
 
 export const repSuffix = (rep: Rep) => (rep === 1 ? "" : `-r${rep}`);
-export const slotOf = (arm: Arm, rep: Rep = 1) => `${arm}${repSuffix(rep)}`;
+export const slotOf = (arm: Arm, rep: Rep) => `${arm}${repSuffix(rep)}`;
 
 // Outside this repository, which holds the answer key. Everything one arm owns sits
 // under its own root, so the builder can be denied every other arm's in one entry.
 // The app directory has the same name in every arm, so create-expo-app writes the
 // same project name, slug and scheme into each.
 export const WORK = join(homedir(), "ashstack-react-agent-eval");
-export const armRoot = (arm: Arm, rep: Rep = 1) => join(WORK, slotOf(arm, rep));
-export const appOf = (arm: Arm, rep: Rep = 1) => join(armRoot(arm, rep), "app");
+export const armRoot = (arm: Arm, rep: Rep) => join(WORK, slotOf(arm, rep));
+export const appOf = (arm: Arm, rep: Rep) => join(armRoot(arm, rep), "app");
 export const APP_NAME = "app";
 
-export const runFile = (arm: Arm, name: string, rep: Rep = 1) => join(RUNS, slotOf(arm, rep), name);
-export const parkedOf = (arm: Arm, rep: Rep = 1) => join(APPS, slotOf(arm, rep));
+export const runFile = (arm: Arm, name: string, rep: Rep) => join(RUNS, slotOf(arm, rep), name);
+export const parkedOf = (arm: Arm, rep: Rep) => join(APPS, slotOf(arm, rep));
 
 export const fromRoot = (path: string) => relative(ROOT, path);
 

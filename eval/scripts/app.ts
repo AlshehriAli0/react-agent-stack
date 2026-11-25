@@ -121,25 +121,42 @@ export const diffOf = async (arm: Arm, rep: Rep, from: string, to: string) => {
 
 // ----- build
 
-const BUILD_TIMEOUT_MS = 15 * 60_000;
-const tail = (r: { stdout: string; stderr: string }) =>
-  `${r.stdout}\n${r.stderr}`.trim().split("\n").slice(-20).join("\n");
+//
+// Every check runs with a TMPDIR of its own, removed after it, so no Metro, Babel or
+// Jest cache is shared between arms, reps or mutants, and none outlives the check.
 
-const ENV = { ...process.env, CI: "1", EXPO_NO_TELEMETRY: "1" };
+const CHECK_TIMEOUT_MS = 15 * 60_000;
+
+const check = async (cwd: string, command: (tmp: string) => string[]) => {
+  const tmp = mkdtempSync(join(tmpdir(), "check-"));
+  try {
+    const env = { ...process.env, CI: "1", EXPO_NO_TELEMETRY: "1", TMPDIR: tmp };
+    const result = await exec(command(tmp), cwd, { env, timeoutMs: CHECK_TIMEOUT_MS });
+    const tail = `${result.stdout}\n${result.stderr}`.trim().split("\n").slice(-20).join("\n");
+    return { ok: result.code === 0, tail };
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
 const bin = (app: string, name: string) => join(app, "node_modules", ".bin", name);
 
-export const typecheck = async (arm: Arm, app: string) => {
-  const result = await exec([bin(app, TYPECHECKER[arm]), "--noEmit"], app, { env: ENV, timeoutMs: BUILD_TIMEOUT_MS });
-  return { ok: result.code === 0, checker: TYPECHECKER[arm], tail: tail(result) };
-};
+export const typecheck = async (arm: Arm, app: string) => ({
+  ...(await check(app, () => [bin(app, TYPECHECKER[arm]), "--noEmit"])),
+  checker: TYPECHECKER[arm],
+});
 
-const bundle = async (app: string) => {
-  const out = mkdtempSync(join(tmpdir(), "bundle-"));
-  const command = [bin(app, "expo"), "export", "--platform", "ios", "--output-dir", out, "--source-maps", "false"];
-  const result = await exec([...command, "--clear"], app, { env: ENV, timeoutMs: BUILD_TIMEOUT_MS });
-  rmSync(out, { recursive: true, force: true });
-  return { ok: result.code === 0, tail: tail(result) };
-};
+const bundle = (app: string) =>
+  check(app, tmp => [
+    bin(app, "expo"),
+    "export",
+    "--platform",
+    "ios",
+    "--output-dir",
+    join(tmp, "dist"),
+    "--source-maps",
+    "false",
+    "--clear",
+  ]);
 
 // The arm's own type checker, and a Metro bundle for iOS with a cleared cache. The two
 // are independent, so they run at once.
@@ -162,10 +179,7 @@ export const testCommandOf = (app: string) => {
   return filesUnder(app).some(isTestFile) ? ["bun", "test"] : null;
 };
 
-export const runTests = async (app: string, command: string[]) => {
-  const result = await exec(command, app, { env: { ...process.env, CI: "1" }, timeoutMs: BUILD_TIMEOUT_MS });
-  return { ok: result.code === 0, tail: tail(result) };
-};
+export const runTests = (app: string, command: string[]) => check(app, () => command);
 
 // A source tree copied beside an installed one's node_modules, so imports, tsconfig
 // paths and test setup resolve exactly as they do in place.
