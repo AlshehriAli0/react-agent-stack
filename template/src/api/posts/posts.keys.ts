@@ -11,13 +11,13 @@ export const postQueries = {
   list: () =>
     queryOptions({
       queryKey: postQueries.lists(),
-      queryFn: fetchPosts,
+      queryFn: ({ signal }) => fetchPosts(signal),
     }),
 
   detail: (id: string) =>
     queryOptions({
       queryKey: [...postQueries.details(), id],
-      queryFn: () => fetchPost(id),
+      queryFn: ({ signal }) => fetchPost(id, signal),
       enabled: id.length > 0,
     }),
 };
