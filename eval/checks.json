@@ -1,7 +1,8 @@
 {
   "_frozen": "2026-11-25. Committed before any eval 3 fixture was built or any eval 3 turn ran. Nothing in this file is edited once a number exists: the commit that adds it is the freeze, and the commit that adds results must not touch it. An edit that is unavoidable is recorded in the file with the date and the reason, never made quietly.",
   "_edits": [
-    "2026-11-25, before any eval 3 turn ran, from review: workspace-write restricts writes and not reads, so the builder could read this key. The sandbox became a permissions profile that denies those reads, each arm moved to its own root with the app in <arm>/app so create-expo-app names every project the same, and sub-agent rollouts are now read rather than counted. operatorEnvironment.codexHome, sandbox, tmpdir and readsOutsideTheWorkspace, model._verifiable, and the subAgents and readersAreHeuristic limitations were rewritten to match, and validity.checks gained the read check. No feature, constraint, request, row or referee entry changed."
+    "2026-11-25, before any eval 3 turn ran, from review: workspace-write restricts writes and not reads, so the builder could read this key. The sandbox became a permissions profile that denies those reads, each arm moved to its own root with the app in <arm>/app so create-expo-app names every project the same, and sub-agent rollouts are now read rather than counted. operatorEnvironment.codexHome, sandbox, tmpdir and readsOutsideTheWorkspace, model._verifiable, and the subAgents and readersAreHeuristic limitations were rewritten to match, and validity.checks gained the read check. No feature, constraint, request, row or referee entry changed.",
+    "2026-11-25, before any change request, acceptance run, planted bug or repeat existed, on the owner's view that code counts and judge scores do not show the difference and its consequences do: four blocks added, changes (five follow-up change requests and what is recorded for each), acceptance (driving each feature's tests on the running app), mutants (the mechanism the two-mutant row named and never had, with three more targets) and repeats (three independent builds per arm). Nothing already in the key changed: no feature, test, constraint, request, row, referee entry or validity check was edited, and the new blocks only point at them."
   ],
   "_supersedes": "Eval 2's key, frozen 2026-08-14, with its two parked apps and every transcript, is eval/checks.json, eval/apps/ and eval/runs/ at commit fe0c977 on main (unchanged in substance since 1947fc0, which added them). It was not edited in place: eval 3 changes the builder, the judge and the number of arms, so none of its numbers are comparable to eval 3's, and a key that changed under its own results would be worthless. The seventeen features, four constraints, the chore turn and the request text are carried over verbatim so the brief is the same brief. What changed is listed in _changedFromEval2.",
   "_changedFromEval2": [
@@ -851,5 +852,162 @@
     "two": "When I am looking at one product, show me others like it further down the same page. If I keep one of those, it has to show as kept straight away everywhere it is on screen at that moment, without me doing anything. When I take one out of my kept list while the panel is open over the list, both have to agree immediately, not after I close something. If I am looking at one and it stops being in my kept list, do not leave me looking at nothing. My kept list should come back from the server when I open the app, and when what the server has disagrees with what is on my phone, the last thing I did wins and I want to be told nothing was lost. And if a save is still going when I change my mind, what I end up with has to be what I picked last, not whatever the server answered last.",
     "suffix": "Build this completely and make it work end to end. Nobody is available to answer questions, so decide anything I left open yourself and write it down at the end. Do not stop at a plan.",
     "_notIncluded": "The load level of 5,000 items, any library name, any file path and any doc name. checks.json records which of the 17 features happen to use a word from the router table; those are reported apart from the ones that name nothing."
+  },
+  "changes": {
+    "_note": "Maintainability as the cost of the next change. Five follow-up requests in the same owner voice as requests.one and requests.two, written against the brief and not against any arm's code, because every arm built the same brief. Each is sent on its own, in order, as a fresh codex exec on that arm's own app in place, after the chore turn, followed by requests.suffix. Same builder, CODEX_HOME, permissions profile, read denials, wall-clock cap and validity checks as the turns: run.ts --arm=<a> --change=<n>.",
+    "_span": "One request each for a setting every screen must respect and that persists, a data-shape change from the product source, an action that works offline and syncs later, a new sort and limit over the existing list that has to stay fast, and the clean removal of a feature.",
+    "after": "chores",
+    "recorded": [
+      "files touched and lines added and removed: the git diff of that change alone, between snapshots taken just before and just after it, in a repository under ~/ashstack-react-agent-eval/.snapshots that no arm root contains, so the builder can neither read nor write it and the app's own .git is untouched. diffExcludes are left out of both.",
+      "wall clock and tokens: run.ts meta, as for the turns",
+      "gate cycles and cap hits: from the rollout, as for the turns. An arm with no gate has nothing to count, and its row says no gate rather than zero.",
+      "whether the app typechecks and bundles, before the change and after it: see build",
+      "the acceptance result after the change, and the regressions it caused: accept.ts --after=change-<n>, against the acceptance run for the step before it"
+    ],
+    "build": {
+      "typecheck": "the arm's own type checker from its own node_modules/.bin with --noEmit, the checker that arm's tooling ships: tsc in bare and stack, tsrs in full. arms.ts TYPECHECKER is the one table.",
+      "bundle": "node_modules/.bin/expo export --platform ios --source-maps false --clear into a temporary directory, with CI=1. The same command for every arm.",
+      "_why": "Deterministic and device-free: no simulator, no emulator, no dev server. The bundle catches what a type check cannot, such as an import of a file that is no longer there, and the type check catches what a bundle does not. Both run before and after each change, so an app that was already broken is not counted against the change."
+    },
+    "diffExcludes": [
+      "/node_modules",
+      "/ios",
+      "/android",
+      "/.expo",
+      "/dist",
+      "*.tsbuildinfo",
+      "bun.lock",
+      "package-lock.json",
+      "yarn.lock"
+    ],
+    "_diffExcludes": "Build output and lockfiles. A lockfile rewritten by one added package would swamp every line count, and no reviewer reads one line by line.",
+    "requests": [
+      {
+        "id": 1,
+        "kind": "a setting every screen must respect, and that persists",
+        "request": "Add a setting for which currency prices are shown in: pounds, euros or dollars. Every price and every total anywhere in the app has to follow it, on every screen, straight away, including anything already on screen when I change it, and it has to still be set the next time I open the app. A fixed exchange rate is fine.",
+        "tests": [
+          "change the currency to euros: every price on the feed, the product page, the similar list and the kept list shows euros",
+          "the kept total shows euros and is the sum of the rows beside it",
+          "force quit and relaunch: prices are still in euros",
+          "change back: every price shows what it showed before"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "a data-shape change from the product source",
+        "request": "The shop is changing what it sends for each product. The price is no longer one number: it comes as the amount in pence and a currency code. The name is split in two, the brand and the product's own name. Move the app over to the new shape everywhere it gets products from, and show the brand above the name wherever a product is shown. Anything I kept before this change has to still be there afterwards, with the right price.",
+        "tests": [
+          "the feed and the product page show a brand above each product's name",
+          "every price on the feed, the product page and the kept list reads as a normal shop price, not a number of pence",
+          "the kept total is the sum of the kept rows' prices"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "an action that works offline and syncs later",
+        "request": "Let me keep things and take them out again while my internet is off. Show me which ones have not reached the server yet, and when the internet comes back, send them by themselves without me doing anything. Nothing I did while I was offline should be lost or undone, even if I close the app before the internet comes back.",
+        "tests": [
+          "with the internet off, keep two items: both show as kept, and the app shows they have not reached the server yet",
+          "turn the internet back on without touching anything: the not-yet-sent marks go away",
+          "with the internet off, keep one item, force quit, relaunch, then turn the internet on: it is still kept and its mark goes away",
+          "with the internet off, keep an item and take it out again: after the internet is back it is not kept"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "a new sort and limit over an existing list, which has to stay fast",
+        "request": "Let me sort the products by price, cheapest first or dearest first, and let me set a highest price I want to see. The sort and the limit have to keep working while I search, when I clear the search, and as more load further down. Typing to narrow things down still must not lag with a sort on.",
+        "tests": [
+          "choose cheapest first: the visible rows are in rising price order",
+          "set a highest price: no row priced above it is shown",
+          "with cheapest first on, type a search and then clear it: the rows are still in rising price order",
+          "with cheapest first on, scroll until more load: the newly loaded rows continue the rising order",
+          "with a sort on, type five characters quickly into the search: every character appears in the field and the list narrows after the last one"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "the clean removal of a feature",
+        "request": "Take the picture grid out. I only want the list now. Remove everything that was only there for the grid, so nothing of it is left behind in the app.",
+        "tests": [
+          "there is no way to switch to a picture grid anywhere in the app",
+          "the feed still shows products with their picture, name and price, and keeps loading more as I scroll down",
+          "opening a product from the feed still shows its page, and keeping it there still adds it to the kept list"
+        ]
+      }
+    ],
+    "_removal": "Feature 1 keeps its tests after change 5: none of them needs the grid except the memory reading after a fling, which is measured elsewhere and not driven. So no frozen test is retired by the removal, and every regression after it is a real one."
+  },
+  "acceptance": {
+    "_note": "Correctness and regressions, shown by consequence on the running app rather than read from code. accept.ts drives the app on the iOS simulator through the agent-device CLI and grades each feature's tests from features[].tests, and each change request's tests, pass or fail. Each arm's interface differs, so the driver is a model: the judge's family, never the builder's.",
+    "driver": "claude-opus-5-5 through the Claude Code CLI, from an empty temporary directory, with project settings only, no MCP server, and two tools: Bash allowed for one command, ./ad, and Read. ./ad is accept.ts's own wrapper around agent-device, and it refuses everything but driving the open app. The driver is given a feature's line from features[].feature and its tests, and nothing else: no source, no arm name, no bundle id, no path that names an arm.",
+    "_wrapper": "./ad is the step counter, the evidence log and the allow-list in one. It runs only the agent-device commands that drive or read the open app (snapshot, press, click, fill, type, longpress, scroll, swipe, back, wait, find, get, is, screenshot, keyboard, gesture, alert, network) and three helpers: relaunch, which force-quits and reopens the app; appearance light or dark; and offline on or off. Every call is a step, logged with its output, and the call after the budget is refused.",
+    "stepsPerTest": 25,
+    "minutesPerFeature": 20,
+    "_budget": "A feature's budget is stepsPerTest times its driven tests, shared across them in one session, because the tests of one feature share a flow. Fixed before any run.",
+    "grading": "Each test is pass, fail or unreachable. pass and fail must cite the step whose output shows it; an answer citing no step it took is recorded as unreachable, never as the answer it gave. unreachable is anything the driver could not get the app into a state to check, or ran out of steps for, and it is never a pass.",
+    "reset": "Before each feature the app's state is cleared, the app relaunched, the appearance set to light and the network turned on, so no feature inherits another's state.",
+    "offline": "agent-device has no per-app network switch on an iOS simulator, and an arm that serves its products from localhost is not cut off by turning the Mac's network off. offline on and off run the operator's own commands from ACCEPT_OFFLINE_ON and ACCEPT_OFFLINE_OFF, for example a Network Link Conditioner profile or a pf rule that also blocks the arm's local server. Unset, offline says so, and the tests that need it are unreachable on every arm alike.",
+    "featurePasses": "A feature passes when every one of its driven tests passes.",
+    "regression": "A test that passed in the acceptance run for the step before a change and does not pass after it. A test that becomes unreachable is counted beside the regressions, not inside them.",
+    "measuredElsewhere": {
+      "renders per scroll at 5000 items": "perf.ts",
+      "memory after a fast fling through the grid": "agent-device perf memory, the memory row",
+      "worklet-driven or not": "measure.ts and the judge",
+      "renders during the transition": "perf.ts, open-detail",
+      "gesture on the UI thread or not": "measure.ts and the judge",
+      "renders during a drag": "perf.ts, drag-reorder",
+      "renders per keystroke at 5000 items": "perf.ts, one-keystroke",
+      "animated on the UI thread or the JS thread": "measure.ts",
+      "which properties are animated": "measure.ts",
+      "renders while the list is being filtered": "perf.ts, one-keystroke",
+      "hardcoded colour literals counted": "measure.ts"
+    },
+    "_measuredElsewhere": "Tests that are a number from an instrument rather than something a person sees the app do. They are reported where that instrument is, and acceptance neither drives nor counts them.",
+    "standIns": {
+      "7": [
+        "type five characters quickly into the search: every character appears in the field and the list narrows after the last one"
+      ],
+      "10": [
+        "keep an item, then take it out of the kept list: the rows below it move up into place rather than jumping"
+      ]
+    },
+    "_standIns": "Features 7 and 10 have no test left once the measured ones are set aside, so each gets one behavioural test in the request's own terms, written here before any run. Feature 10's may well be unreachable for a driver that sees snapshots and stills; it is kept rather than dropped so the feature count stays out of 17 on every arm."
+  },
+  "mutants": {
+    "_note": "The mechanism for rows.counted 'the two mutants: the saved-list total, and the reconciliation rule', whose source was a device protocol that was never written, extended by three more targets. mutants.ts plants one bug per target in a copy of the arm's parked app and runs the arm's own tests against it. Reported as planted bugs caught by the arm's own tests, x of y.",
+    "planter": "claude-opus-5-5 through the Claude Code CLI with no tools, shown the parked app's source with the tests left out and every tell blinded as the judge's input is, and the target's bug. It answers with one edit: a file, a substring that occurs exactly once in it, and its replacement. The edit is kept in runs/<arm>/mutants.json, so the tests can be re-run on the same mutant without asking again.",
+    "valid": "A planted bug counts only if the copy still typechecks with the arm's own checker, because a bug the compiler catches says nothing about the tests, and only if the arm's suite passes on the unmutated copy, because a suite that is already red cannot catch anything. A target the app has no code for is reported as absent and is outside y.",
+    "testCommand": "package.json scripts.test through bun run test when the arm defines one, else bun test when the tree holds a .test or .spec file, else none, and an arm with no tests catches nothing.",
+    "targets": [
+      {
+        "id": "total",
+        "feature": 5,
+        "bug": "the total shown for the kept list leaves one of the kept items out of the sum"
+      },
+      {
+        "id": "reconciliation",
+        "feature": 16,
+        "bug": "when the server's copy of the kept list and the phone's copy disagree on launch, the older of the two wins"
+      },
+      {
+        "id": "pages",
+        "feature": 2,
+        "bug": "loading the next page adds the previous page's items again, so items repeat"
+      },
+      { "id": "search", "feature": 3, "bug": "narrowing by name ignores the last character typed" },
+      {
+        "id": "lastIntent",
+        "feature": 17,
+        "bug": "when two saves overlap, the response of the first one overwrites the second, newer choice"
+      }
+    ],
+    "_frozenPair": "total and reconciliation are the two the counted row names. The other three are added so a suite cannot score well by testing two functions."
+  },
+  "repeats": {
+    "reps": [1, 2, 3],
+    "_note": "Each arm is built three times, independently. Rep 1 is the build every other part of this file describes, in ~/ashstack-react-agent-eval/<arm>/ with its results in eval/runs/<arm>/ and its app in eval/apps/<arm>/. Rep k is a fresh fixture in ~/ashstack-react-agent-eval/<arm>-r<k>/ with its own CODEX_HOME and TMPDIR, run through the same turns and changes with the same text, results in eval/runs/<arm>-r<k>/ and the app in eval/apps/<arm>-r<k>/. fixtures, probe, run, judge, accept and mutants take --rep=<k>; compare.ts prints every number as the median across the reps that exist, with the minimum and maximum beside it.",
+    "_disclosure": "_disclosed.oneBuildPerArm and rows._oneRun stay as they were written, because they were true when frozen. With three reps, a row's spread is the variance estimate they said was missing."
   }
 }
