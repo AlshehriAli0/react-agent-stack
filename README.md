@@ -6,7 +6,7 @@
   <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/%40ashstack%2Fcreate-react-agent" alt="license" /></a>
 </p>
 
-<img src=".github/assets/header.svg" alt="React Agent Stack: an Expo app your agent cannot quietly break" width="100%" />
+<img src=".github/assets/header.svg" alt="React Agent Stack: vibe code React Native apps with production-grade performance" width="100%" />
 
 The React template that makes coding agents write production-grade React Native.
 
