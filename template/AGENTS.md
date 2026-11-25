@@ -28,6 +28,9 @@ installs.
 - `bun legend:doctor` — inspect state/effect findings before and after state changes. The gate blocks only
   `change` findings. Read the named source for `candidate` findings; do not convert them without proof.
 - `bun doctor` — React Doctor’s complementary React/native diagnostics.
+- `bun agent:update` — pulls the newest agent docs, skills and agent CLIs. Anything edited in this project is
+  left alone and listed. The person runs it; suggest it when an agent doc names an API the installed types
+  do not have.
 - `bun genie:hub` — start the hub for the installed Genie native dev tools; `genie:status` shows connected apps.
 - `bun fix` — applies every safe autofix. Do this before hand-editing anything the linter flagged.
 - `bun ios` / `bun android` — run on a device.

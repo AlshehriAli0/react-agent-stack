@@ -97,6 +97,7 @@ bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
 bun legend:doctor      # inspect state and effect diagnostics
 bun compiler:check     # every component the React Compiler bailed on
+bun agent:update       # newest agent docs, skills and CLIs; keeps your edits
 bun genie:hub          # start the Genie dev-tools hub
 bun genie:status       # inspect connected apps
 bun genie:tools        # list available inspection tools

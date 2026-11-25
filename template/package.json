@@ -19,13 +19,15 @@
     "genie:hub": "genie-react hub",
     "genie:status": "genie-react status",
     "genie:tools": "genie-react tools",
-    "compiler:check": "bun run scripts/verify.ts compiler"
+    "compiler:check": "bun run scripts/verify.ts compiler",
+    "agent:update": "bun run scripts/update/index.ts"
   },
   "devDependencies": {
     "@ashstack/fmt": "^0.4.0",
     "@ashstack/lint": "^0.11.0",
     "@genie-react/cli": "1.1.1",
     "@types/bun": "1.4.5",
+    "agent-device": "0.21.43",
     "genie-react": "1.1.1",
     "legend-doctor": "0.6.4",
     "oxfmt": "0.80.0",
