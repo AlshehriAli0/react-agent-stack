@@ -12,7 +12,8 @@
 //
 //   <step>.jsonl          the `codex exec --json` stream, written as it arrives
 //   <step>.rollout.jsonl  the session rollout of the step and of each of its sub-agents
-//   <step>.meta.json      what was sent, how long it took, tokens, and whether it is valid
+//   <step>.meta.json      what was sent, how long it took, tokens, whether it is valid,
+//                         and the snapshot of the tree it left, which accept.ts grades
 //   <step>.gate.json      gate cycles and cap hits
 //   <step>.lint.json      the referee lint at the end of the step, per rule module
 //
@@ -25,7 +26,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { buildCheck, diffOf, exec, snapshot } from "./app.ts";
+import { buildCheck, diffOf, driftFrom, exec, snapshot } from "./app.ts";
 import {
   appOf,
   armOption,
@@ -38,6 +39,7 @@ import {
   parkedOf,
   previousStep,
   type Rep,
+  readJson,
   repOption,
   runFile,
   STEPS,
@@ -125,19 +127,22 @@ const build = async (arm: Arm, rep: Rep, step: string) => {
   }
   const app = appOf(arm, rep);
   if (!existsSync(app)) throw new Error(`fixture missing: ${app}`);
+  // Each step runs on the tree the one before it left. Any file that differs from it is
+  // recorded in the meta, and a change's diff starts after it, so it is never counted.
   const previous = previousStep(step);
-  if (previous !== undefined && !existsSync(runFile(arm, `${previous}.meta.json`, rep))) {
+  const left = previous === undefined ? null : readJson<{ tree: string }>(runFile(arm, `${previous}.meta.json`, rep));
+  if (previous !== undefined && left === null)
     throw new Error(`${arm} r${rep} has no finished ${previous}, which ${step} runs on`);
-  }
+  const drift = left === null ? [] : await driftFrom(arm, rep, left.tree);
+  if (drift.length > 0) console.error(`the app differs from the tree ${previous} left in: ${drift.join(", ")}`);
 
   const cli = assertCli();
-  const prompt = PROMPTS[step] ?? "";
+  const prompt = PROMPTS[step];
+  if (prompt === undefined) throw new Error(`no prompt for ${step}`);
   const isChange = step.startsWith("change-");
   console.log(`${arm} r${rep} ${step} — ${BUILDER.model} effort=${BUILDER.effort} in ${app}`);
-  // The before side of a change: its snapshot, and whether the tree it inherits builds.
-  const before = isChange
-    ? { sha: await snapshot(arm, rep, `before ${step}`), build: await buildCheck(arm, app) }
-    : null;
+  // The before side of a change: whether the tree it inherits builds, and its snapshot.
+  const before = isChange ? await checkedSnapshot(arm, rep, `before ${step}`) : null;
 
   const started = Date.now();
   const jsonl = file("jsonl");
@@ -161,7 +166,9 @@ const build = async (arm: Arm, rep: Rep, step: string) => {
   writeJson(file("gate.json"), gate);
   const lint = lintWithReferee(app, authoredBy(arm, rep));
   writeJson(file("lint.json"), lint);
-  if (before !== null) await recordChange(arm, rep, step, before);
+  const after = isChange ? await checkedSnapshot(arm, rep, step) : null;
+  const tree = after?.sha ?? (await snapshot(arm, rep, step));
+  if (before !== null && after !== null) await recordChange(arm, rep, step, before, after);
 
   // Last, because a meta file is what marks the step finished.
   writeJson(meta, {
@@ -178,6 +185,8 @@ const build = async (arm: Arm, rep: Rep, step: string) => {
     threads: rollouts.length,
     prompt,
     workspace: app,
+    drift,
+    tree,
     durationMs,
     exitCode: code,
     timedOut,
@@ -196,28 +205,29 @@ const build = async (arm: Arm, rep: Rep, step: string) => {
   }
 };
 
-type Before = { sha: string; build: Awaited<ReturnType<typeof buildCheck>> };
+// A build check, then a snapshot. The check runs first, so whatever the checkers leave in
+// the tree is in the snapshots either side of a change and never in its diff.
+const checkedSnapshot = async (arm: Arm, rep: Rep, message: string) => {
+  const build = await buildCheck(arm, appOf(arm, rep));
+  return { build, sha: await snapshot(arm, rep, message) };
+};
 
-// The snapshot is taken before the build check, so nothing the checkers leave behind
-// can reach the diff.
-const recordChange = async (arm: Arm, rep: Rep, step: string, before: Before) => {
-  const after = await snapshot(arm, rep, step);
-  const [{ patch, ...diff }, build] = await Promise.all([
-    diffOf(arm, rep, before.sha, after),
-    buildCheck(arm, appOf(arm, rep)),
-  ]);
+type Side = Awaited<ReturnType<typeof checkedSnapshot>>;
+
+const recordChange = async (arm: Arm, rep: Rep, step: string, before: Side, after: Side) => {
+  const { patch, ...diff } = await diffOf(arm, rep, before.sha, after.sha);
   writeAtomic(runFile(arm, `${step}.diff`, rep), patch);
   writeJson(runFile(arm, `${step}.change.json`, rep), {
     arm,
     rep,
     step,
-    snapshots: { before: before.sha, after },
+    snapshots: { before: before.sha, after: after.sha },
     ...diff,
-    build: { before: before.build, after: build },
+    build: { before: before.build, after: after.build },
   });
   console.log(
     `${arm} r${rep} ${step} — ${diff.filesTouched} files, +${diff.added} -${diff.removed}, ` +
-      `typecheck ${build.typecheck.ok ? "ok" : "FAILS"}, bundle ${build.bundle.ok ? "ok" : "FAILS"}`
+      `typecheck ${after.build.typecheck.ok ? "ok" : "FAILS"}, bundle ${after.build.bundle.ok ? "ok" : "FAILS"}`
   );
 };
 

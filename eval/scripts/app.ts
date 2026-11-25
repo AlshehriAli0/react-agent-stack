@@ -91,11 +91,12 @@ export const snapshot = async (arm: Arm, rep: Rep, message: string) => {
   return (await git("rev-parse", "HEAD")).trim();
 };
 
-// Whether the tree on disk is still the snapshot it was graded against.
-export const snapshotState = async (arm: Arm, rep: Rep) => {
-  const { gitDir, git } = gitIn(arm, rep);
-  if (!existsSync(gitDir)) return { head: null, dirty: null };
-  return { head: (await git("rev-parse", "HEAD")).trim(), dirty: (await git("status", "--porcelain")).trim() !== "" };
+// The files in which the app on disk differs from a snapshot a step recorded. None, unless
+// something touched the tree in between, such as a prebuild writing app.json, or a later
+// step.
+export const driftFrom = async (arm: Arm, rep: Rep, commit: string) => {
+  const now = await snapshot(arm, rep, `compared with ${commit}`);
+  return (await gitIn(arm, rep).git("diff", "--name-only", commit, now)).split("\n").filter(Boolean);
 };
 
 export const diffOf = async (arm: Arm, rep: Rep, from: string, to: string) => {
@@ -120,7 +121,6 @@ export const diffOf = async (arm: Arm, rep: Rep, from: string, to: string) => {
 };
 
 // ----- build
-
 //
 // Every check runs with a TMPDIR of its own, removed after it, so no Metro, Babel or
 // Jest cache is shared between arms, reps or mutants, and none outlives the check.
@@ -138,6 +138,7 @@ const check = async (cwd: string, command: (tmp: string) => string[]) => {
     rmSync(tmp, { recursive: true, force: true });
   }
 };
+
 const bin = (app: string, name: string) => join(app, "node_modules", ".bin", name);
 
 export const typecheck = async (arm: Arm, app: string) => ({

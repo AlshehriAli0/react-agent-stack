@@ -76,12 +76,19 @@ typechecks with its own checker (`tsc` in `bare` and `stack`, `tsrs` in `full`) 
 `checks.json` features, and each change request's own tests, as pass, fail or unreachable. Each arm's interface is
 different, so the driver is a model: `claude-opus-5-5`, the judge's family and never the builder's, through the Claude
 Code CLI from an empty directory with project settings only, no MCP server and no source code. It is told one feature's
-line and its tests, and nothing about the arm. Its one command is `./ad`, a wrapper that allows only driving and reading
-the open app, hides the bundle id, counts steps against a fixed budget of 25 per test, and logs every command and its
-output. A pass or a fail must cite a step the driver actually took, and the logged step is the evidence; an answer that
-cites nothing is recorded as unreachable. Before each feature the app's state is cleared and it is relaunched. Tests
-that are instrument readings, such as renders per keystroke, are left to the instrument that reads them. A
-**regression** is a test that passed in the acceptance run before a change and does not pass after it.
+line and its tests, and nothing about the arm. Its one command is `./ad`, a client of a server `accept.ts` runs outside
+the driver's directory, which allows only driving and reading the open app, refuses any flag that picks another target
+or reads or writes a file, hides the bundle id, counts steps against a fixed budget of 25 per test, and logs every
+command and its output. Bash is allowed for `./ad` alone and Read for `evidence/` alone; a dry run that tried `cat`,
+`ls ..`, `env`, command substitution, chaining and redirects outside the directory had every one refused. A pass or a
+fail must cite a step `./ad` ran, and a pass one that succeeded; the logged step is the evidence, and anything else is
+recorded as unreachable. Before each feature the app's state is cleared and it is relaunched. Tests that are instrument
+readings, such as renders per keystroke, are left to the instrument that reads them. A **regression** is a test that
+passed in the complete acceptance run for the step just before a change and does not pass after it.
+
+Every step records a snapshot of the tree it left, and the next step and every acceptance run record any file in which
+the tree they start on differs from it, such as a prebuild writing `app.json`. `compare.ts` prints those files beside
+the numbers, and leaves a build of a step that is not valid out of every number from that step.
 
 **Planted bugs.** `mutants.ts` plants one bug per target in a copy of each parked app: the kept total, the
 reconciliation rule (the two the key always named), page deduplication, search narrowing and the last save winning. The

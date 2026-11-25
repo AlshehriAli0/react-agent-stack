@@ -27,6 +27,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Acceptance } from "./accept.ts";
+import { exec } from "./app.ts";
 import {
   ARMS,
   type Arm,
@@ -36,6 +37,7 @@ import {
   median,
   PAIRS,
   parkedOf,
+  previousStep,
   readJson,
   type Rep,
   REPS,
@@ -60,13 +62,25 @@ const spread = (values: number[]) => {
 };
 
 // One value per rep that has it.
-const perRep = <T>(read: (rep: Rep) => T | null | undefined) =>
-  REPS.flatMap(rep => {
+const perRep = <T>(read: (rep: Rep) => T | null | undefined, reps: readonly Rep[] = REPS) =>
+  reps.flatMap(rep => {
     const value = read(rep);
     return value === null || value === undefined ? [] : [value];
   });
 
 const fromRuns = <T>(arm: Arm, name: string) => perRep(rep => readJson<T>(runFile(arm, name, rep)));
+
+// The reps whose build of a step is valid: the pinned model and effort, the read denials,
+// inside the time cap. One that is not is counted as not valid and left out of every
+// number from that step.
+const validReps = (arm: Arm, step: string) =>
+  REPS.filter(rep => readJson<Meta>(runFile(arm, `${step}.meta.json`, rep))?.invalid.length === 0);
+const notValid = (arm: Arm, step: string) =>
+  fromRuns<Meta>(arm, `${step}.meta.json`).length - validReps(arm, step).length;
+
+// A step's file from every valid build of it.
+const ofStep = <T>(arm: Arm, step: string, name: string) =>
+  perRep(rep => readJson<T>(runFile(arm, `${step}.${name}`, rep)), validReps(arm, step));
 
 // "2 of 3" for a yes-or-no across reps.
 const tally = (values: boolean[]) =>
@@ -84,12 +98,8 @@ type Measured = Record<string, unknown>;
 const measureOf = async (arm: Arm, rep: Rep) => {
   const dir = parkedOf(arm, rep);
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawn(["bun", "run", join(import.meta.dir, "measure.ts"), dir, "--json"], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
-  if ((await proc.exited) !== 0) throw new Error(`measure.ts failed for ${arm} r${rep}\n${stderr}`);
+  const { code, stdout, stderr } = await exec(["bun", "run", join(import.meta.dir, "measure.ts"), dir, "--json"]);
+  if (code !== 0) throw new Error(`measure.ts failed for ${arm} r${rep}\n${stderr}`);
   return JSON.parse(stdout) as Measured;
 };
 
@@ -223,9 +233,9 @@ const verdict = ([from, to]: readonly [Arm, Arm], r: Reader) => {
 
 type Meta = {
   durationMs: number;
-  timedOut?: boolean;
-  invalid?: string[];
-  usage?: { input: number; cachedInput: number; output: number; reasoningOutput: number };
+  invalid: string[];
+  drift: string[];
+  usage: { input: number; cachedInput: number; output: number; reasoningOutput: number };
 };
 type Gate = {
   stopBlocks: number;
@@ -243,25 +253,29 @@ type Change = {
   build: { before: { typecheck: Build; bundle: Build }; after: { typecheck: Build; bundle: Build } };
 };
 
-const acceptanceOf = (arm: Arm, step: string, rep: Rep) =>
-  readJson<Acceptance>(runFile(arm, `accept-${step}.json`, rep));
-
-// The acceptance run a change is measured against: the latest one before it.
-const acceptanceBefore = (arm: Arm, step: string, rep: Rep) =>
-  STEPS.slice(0, STEPS.indexOf(step))
-    .toReversed()
-    .map(s => acceptanceOf(arm, s, rep))
-    .find(a => a !== null) ?? null;
+// Only a complete run is read: one stopped part way, or limited to one feature, would
+// compare a subset as if it were the whole.
+const acceptanceOf = (arm: Arm, step: string, rep: Rep) => {
+  const run = readJson<Acceptance>(runFile(arm, `accept-${step}.json`, rep));
+  return run?.complete === true ? run : null;
+};
 
 const resultsOf = (a: Acceptance) => new Map(a.groups.flatMap(g => g.tests.map(t => [`${g.id}: ${t.test}`, t.pass])));
 
-// Passed before the change and does not pass after it. One that became unreachable is
-// counted beside the regressions, not inside them.
+// Passed in the acceptance run for the step just before the change, and does not pass in
+// the run after it. Both runs hold every test the earlier step had, so the tests compared
+// are the same tests. One that became unreachable is counted beside the regressions, not
+// inside them.
 const regressionsOf = (arm: Arm, step: string, rep: Rep) => {
-  const [before, after] = [acceptanceBefore(arm, step, rep), acceptanceOf(arm, step, rep)];
+  const previous = previousStep(step);
+  if (previous === undefined) throw new Error(`${step} has no step before it`);
+  const [before, after] = [acceptanceOf(arm, previous, rep), acceptanceOf(arm, step, rep)];
   if (before === null || after === null) return null;
   const now = resultsOf(after);
-  const lost = [...resultsOf(before)].filter(([key, pass]) => pass === true && now.has(key) && now.get(key) !== true);
+  const lost = [...resultsOf(before)].filter(([key, pass]) => {
+    if (!now.has(key)) throw new Error(`${arm} r${rep} ${step}: ${key} is missing from the run after the change`);
+    return pass === true && now.get(key) !== true;
+  });
   return {
     broken: lost.filter(([key]) => now.get(key) === false).map(([key]) => key),
     unreachable: lost.filter(([key]) => now.get(key) === "unreachable").map(([key]) => key),
@@ -281,10 +295,11 @@ const changeRows = () =>
       kind: request.kind,
       arms: Object.fromEntries(
         ARMS.map(arm => {
-          const changes = fromRuns<Change>(arm, `${step}.change.json`);
-          const metas = fromRuns<Meta>(arm, `${step}.meta.json`);
-          const own = perRep(rep => acceptanceOf(arm, step, rep)?.groups.find(g => g.id === step));
-          const regressions = perRep(rep => regressionsOf(arm, step, rep));
+          const scored = validReps(arm, step);
+          const changes = ofStep<Change>(arm, step, "change.json");
+          const metas = ofStep<Meta>(arm, step, "meta.json");
+          const own = perRep(rep => acceptanceOf(arm, step, rep)?.groups.find(g => g.id === step), scored);
+          const regressions = perRep(rep => regressionsOf(arm, step, rep), scored);
           return [
             arm,
             {
@@ -293,8 +308,8 @@ const changeRows = () =>
               added: spread(changes.map(c => c.added)),
               removed: spread(changes.map(c => c.removed)),
               minutes: spread(metas.map(m => Math.round(m.durationMs / 60_000))),
-              ktokens: spread(metas.map(m => Math.round(((m.usage?.input ?? 0) + (m.usage?.output ?? 0)) / 1000))),
-              gate: gateCell(fromRuns<Gate>(arm, `${step}.gate.json`)),
+              ktokens: spread(metas.map(m => Math.round((m.usage.input + m.usage.output) / 1000))),
+              gate: gateCell(ofStep<Gate>(arm, step, "gate.json")),
               typechecks: tally(changes.map(c => c.build.after.typecheck.ok)),
               bundles: tally(changes.map(c => c.build.after.bundle.ok)),
               inheritedBroken: changes.filter(c => !c.build.before.typecheck.ok || !c.build.before.bundle.ok).length,
@@ -305,7 +320,8 @@ const changeRows = () =>
               regressions: spread(regressions.map(r => r.broken.length)),
               becameUnreachable: spread(regressions.map(r => r.unreachable.length)),
               regressed: [...new Set(regressions.flatMap(r => r.broken))],
-              invalid: metas.filter(m => (m.invalid ?? []).length > 0 || m.timedOut === true).length,
+              invalid: notValid(arm, step),
+              drift: [...new Set(metas.flatMap(m => m.drift))],
             },
           ];
         })
@@ -316,7 +332,7 @@ const changeRows = () =>
 // ----- acceptance
 
 const acceptanceRow = (arm: Arm, step: string) => {
-  const runs = perRep(rep => acceptanceOf(arm, step, rep));
+  const runs = perRep(rep => acceptanceOf(arm, step, rep), validReps(arm, step));
   const features = runs.map(a => a.groups.filter(g => g.id.startsWith("feature-")));
   const tests = runs.map(a => a.groups.flatMap(g => g.tests).filter(t => t.pass !== "measured elsewhere"));
   return {
@@ -330,13 +346,12 @@ const acceptanceRow = (arm: Arm, step: string) => {
       tests.map(t => t.length)
     ),
     unreachable: spread(tests.map(t => t.filter(x => x.pass === "unreachable").length)),
-    stale: runs.filter(a => a.tree.expected !== null && (a.tree.head !== a.tree.expected || a.tree.dirty === true))
-      .length,
+    drift: [...new Set(runs.flatMap(a => a.drift))],
   };
 };
 
 const acceptanceRows = () =>
-  STEPS.filter(step => ARMS.some(arm => perRep(rep => acceptanceOf(arm, step, rep)).length > 0)).map(step => ({
+  STEPS.filter(step => ARMS.some(arm => acceptanceRow(arm, step).builds > 0)).map(step => ({
     step,
     arms: Object.fromEntries(ARMS.map(arm => [arm, acceptanceRow(arm, step)])),
   }));
@@ -365,7 +380,7 @@ const mutantRows = () =>
 const lintRows = () =>
   ARMS.flatMap(arm =>
     STEPS.flatMap(step => {
-      const lints = fromRuns<LintReport>(arm, `${step}.lint.json`);
+      const lints = ofStep<LintReport>(arm, step, "lint.json");
       return lints.length === 0 ? [] : [{ arm, step, lints }];
     })
   );
@@ -420,6 +435,8 @@ const printChanges = () => {
       if (cell.inheritedBroken > 0)
         console.log(`    ${arm}: ${cell.inheritedBroken} build(s) already failed before it`);
       if (cell.invalid > 0) console.log(`    ${arm}: ${cell.invalid} build(s) NOT VALID, not scored`);
+      if (cell.drift.length > 0)
+        console.log(`    ${arm}: started on a tree that differed from the one before it in ${cell.drift.join(", ")}`);
     }
     console.log();
   }
@@ -440,8 +457,9 @@ const printAcceptance = () => {
       console.log(`    ${label.padEnd(20)} ${ARMS.map(arm => col(arms[arm]?.[key] ?? "—", 22)).join(" ")}`);
     }
     for (const arm of ARMS) {
-      const stale = arms[arm]?.stale ?? 0;
-      if (stale > 0) console.log(`    ${arm}: ${stale} run(s) graded a tree that was not the one ${step} left`);
+      const drift = arms[arm]?.drift ?? [];
+      if (drift.length > 0)
+        console.log(`    ${arm}: graded a tree that differed from the one ${step} left in ${drift.join(", ")}`);
     }
   }
 
@@ -512,7 +530,7 @@ const printRuns = () => {
   console.log("\nGATE (run.ts from the session rollouts)\n");
   for (const arm of ARMS)
     for (const turn of TURNS) {
-      const gates = fromRuns<Gate>(arm, `${turn}.gate.json`);
+      const gates = ofStep<Gate>(arm, turn, "gate.json");
       if (gates.length === 0) continue;
       const unrecognised = gates.reduce((sum, g) => sum + g.unrecognised, 0);
       console.log(
@@ -525,16 +543,15 @@ const printRuns = () => {
   console.log("\nCOST OF THE TURNS, no winner (run.ts meta)\n");
   for (const arm of ARMS)
     for (const turn of TURNS) {
-      const metas = fromRuns<Meta>(arm, `${turn}.meta.json`);
-      if (metas.length === 0) continue;
-      const tokens = (pick: (u: NonNullable<Meta["usage"]>) => number) =>
-        spread(metas.flatMap(m => (m.usage === undefined ? [] : [pick(m.usage)])));
-      const timedOut = metas.filter(m => m.timedOut === true).length;
+      const metas = ofStep<Meta>(arm, turn, "meta.json");
+      const invalid = notValid(arm, turn);
+      if (metas.length === 0 && invalid === 0) continue;
+      const tokens = (pick: (u: Meta["usage"]) => number) => spread(metas.map(m => pick(m.usage)));
       console.log(
         `  ${arm.padEnd(6)} ${turn.padEnd(7)} ${spread(metas.map(m => Math.round(m.durationMs / 60_000)))} min, ` +
           `${tokens(u => u.input)} input (${tokens(u => u.cachedInput)} cached), ` +
           `${tokens(u => u.output)} output (${tokens(u => u.reasoningOutput)} reasoning)` +
-          (timedOut > 0 ? `, ${timedOut} TIMED OUT: not scored` : "")
+          (invalid > 0 ? `, ${invalid} NOT VALID, timed out or off the pinned model: not scored` : "")
       );
     }
 
