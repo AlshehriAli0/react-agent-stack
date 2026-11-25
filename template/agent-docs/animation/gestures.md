@@ -5,8 +5,8 @@ gesture's delta while it moves, decide what happens when it ends. Skipping the s
 jumps back to where the first one started. Nothing under a finger? You are in the wrong file.
 
 This is Gesture Handler 3: one hook per gesture, configured with an object, handed to a `GestureDetector`.
-The `Gesture.Pan()` builder chains are the version 2 API, still exported only for migration; do not write
-them.
+The `Gesture.Pan()` builder chains are the version 2 API, still exported only for migration, and the linter
+rejects them with the hook that replaces each one.
 
 ## Contents
 
