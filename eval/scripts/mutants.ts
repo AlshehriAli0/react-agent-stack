@@ -110,6 +110,11 @@ const tryMutant = (arm: Arm, rep: Rep, command: string[] | null, p: Plant) =>
 
 const mutate = async (arm: Arm, rep: Rep) => {
   const dir = parkedOf(arm, rep);
+  // Each copy borrows the live app's node_modules, which fits the parked source only while
+  // both have the same package.json; a change that adds or removes a package breaks that.
+  const manifest = (app: string) => readFileSync(join(app, "package.json"), "utf8");
+  if (manifest(dir) !== manifest(appOf(arm, rep)))
+    throw new Error(`${arm} r${rep}: the parked package.json is not the live app's; run mutants before the changes`);
   const out = runFile(arm, "mutants.json", rep);
   const command = testCommandOf(dir);
   const files = codeFiles(dir).filter(path => !isTestFile(path));
@@ -117,8 +122,7 @@ const mutate = async (arm: Arm, rep: Rep) => {
   const kept = process.argv.includes("--replant") ? null : readJson<Mutants>(out);
 
   // The unmutated copy has to typecheck and pass its suite, or no mutant can say anything.
-  // A package a later change removed from node_modules shows up here, not as a mutant
-  // that does not compile. It and the planting share nothing, so they run at once.
+  // It and the planting share nothing, so they run at once.
   const unmutated = (copy: string) =>
     typecheck(arm, copy).then(types =>
       !types.ok || command === null
@@ -134,11 +138,12 @@ const mutate = async (arm: Arm, rep: Rep) => {
     ),
   ]);
 
-  // One after another within an arm: each mutant is a type check and a test run.
+  // One after another within an arm: a mutant's verdict is a test run, and test runs that
+  // compete for the CPU can time out into a catch that no test made.
   const results: Mutants["results"] = [];
   for (const p of plants) {
-    const red = { target: p.target, status: (p.file === null ? "absent" : "baseline red") as Status, tail: "" };
-    results.push(baseline.ok ? await tryMutant(arm, rep, command, p) : red);
+    const red: Status = p.file === null ? "absent" : "baseline red";
+    results.push(baseline.ok ? await tryMutant(arm, rep, command, p) : { target: p.target, status: red, tail: "" });
   }
   const planted = results.filter(r => r.status === "caught" || r.status === "missed").length;
   const caught = results.filter(r => r.status === "caught").length;

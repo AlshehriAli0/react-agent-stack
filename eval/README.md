@@ -246,7 +246,7 @@ bun run eval/scripts/perf.ts                         # the per-interaction table
 
 # acceptance after the turns, one arm at a time on the simulator, the app running the tree the step left
 bun run eval/scripts/accept.ts --arm=bare --bundle=<id>       # --after defaults to the latest finished step
-bun run eval/scripts/mutants.ts                               # planted bugs against each arm's own tests
+bun run eval/scripts/mutants.ts                               # planted bugs against each arm's own tests, before any change
 
 # the five changes, in order, each followed by acceptance on the reloaded app
 bun run eval/scripts/run.ts --arm=bare --change=1             # then 2 to 5; every arm
