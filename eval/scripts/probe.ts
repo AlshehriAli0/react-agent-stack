@@ -2,6 +2,7 @@
 // trees against layers.ts.
 //
 //   bun run eval/scripts/probe.ts
+//   bun run eval/scripts/probe.ts --rep=2   # the second build of each arm
 //
 //   what the model is shown   `codex debug prompt-input`: the tools, the skill roots and
 //                             skills, and which AGENTS.md was loaded. No model call.
@@ -14,14 +15,15 @@
 //                             full must be stack with Expo's demo removed and template/
 //                             laid over it, file for file.
 //
-// Not a result: the evidence that the run was comparable, in eval/runs/probe.json.
+// Not a result: the evidence that the run was comparable, in eval/runs/probe[-r<k>].json.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative } from "node:path";
 
 import { DEMO_PATHS, STACK_PACKAGES } from "../../packages/create-react-agent/scaffold.ts";
-import { appOf, ARMS, type Arm, armRoot, CHECKS, RUNS, writeJson } from "./arms.ts";
+import { exec } from "./app.ts";
+import { appOf, ARMS, type Arm, armRoot, CHECKS, repOption, repSuffix, RUNS, slotOf, writeJson } from "./arms.ts";
 import {
   codexHomeOf,
   codexVersion,
@@ -51,13 +53,8 @@ import {
 } from "./layers.ts";
 
 const BUILDER = { model: CHECKS.model.builder, effort: CHECKS.model.builderEffort };
+const REP = repOption();
 const problems: string[] = [];
-
-const spawn = async (cmd: string[], cwd: string, env: Record<string, string | undefined>) => {
-  const proc = Bun.spawn(cmd, { cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
-  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
-  return { stdout, stderr, code: await proc.exited };
-};
 
 // ----- what the model is shown
 
@@ -71,7 +68,7 @@ const toolNames = (tools: Tool[], prefix = ""): string[] =>
   });
 
 const promptOf = async (arm: Arm, env: Record<string, string | undefined>) => {
-  const { stdout, stderr, code } = await spawn(
+  const { stdout, stderr, code } = await exec(
     [
       "codex",
       "debug",
@@ -82,8 +79,8 @@ const promptOf = async (arm: Arm, env: Record<string, string | undefined>) => {
       `model_reasoning_effort="${BUILDER.effort}"`,
       "hi",
     ],
-    appOf(arm),
-    env
+    appOf(arm, REP),
+    { env }
   );
   if (code !== 0) throw new Error(`${arm}: codex debug prompt-input failed\n${stderr}`);
   const items = JSON.parse(stdout) as PromptItem[];
@@ -108,18 +105,18 @@ const promptOf = async (arm: Arm, env: Record<string, string | undefined>) => {
 // ----- what a turn runs on
 
 const turnOf = async (arm: Arm, env: Record<string, string | undefined>) => {
-  const { stdout, stderr, code } = await spawn(execArgs(BUILDER, appOf(arm), "hi"), appOf(arm), env);
+  const { stdout, stderr, code } = await exec(execArgs(BUILDER, appOf(arm, REP), "hi"), appOf(arm, REP), { env });
   if (code !== 0) throw new Error(`${arm}: probe turn failed\n${stderr.slice(-1500)}`);
-  const path = join(RUNS, `probe-${arm}.jsonl`);
+  const path = join(RUNS, `probe-${slotOf(arm, REP)}.jsonl`);
   await Bun.write(path, stdout);
   const threadId = threadIdOf(eventsOf(path)) ?? "";
-  const rows = turnRollouts(arm, threadId).flatMap(rolloutOf);
+  const rows = turnRollouts(arm, threadId, REP).flatMap(rolloutOf);
   if (rows.length === 0) throw new Error(`${arm}: no rollout for the probe turn`);
   return {
     threadId,
     contexts: turnContextsOf(rows),
     gate: gateOf(completedOf(rows)),
-    gateState: gateStateOf(arm, threadId),
+    gateState: gateStateOf(arm, threadId, REP),
   };
 };
 
@@ -147,26 +144,26 @@ const leaksOf = async (arm: Arm, env: Record<string, string | undefined>) => {
     "--max-filesize",
     "20M",
   ];
-  const { stdout } = await spawn(
+  const { stdout } = await exec(
     [
       "codex",
       "sandbox",
       "-P",
       PROFILE,
       "-C",
-      appOf(arm),
+      appOf(arm, REP),
       "--",
       ...search,
       ...MARKERS.flatMap(m => ["-e", m]),
       homedir(),
       "/private/tmp",
     ],
-    appOf(arm),
-    env
+    appOf(arm, REP),
+    { env }
   );
   return stdout
     .split("\n")
-    .filter(path => path !== "" && !path.startsWith(`${armRoot(arm)}/`))
+    .filter(path => path !== "" && !path.startsWith(`${armRoot(arm, REP)}/`))
     .sort();
 };
 
@@ -201,7 +198,7 @@ const mismatches = (expected: Map<string, unknown>, actual: Map<string, unknown>
     .filter(path => !STRUCTURED.includes(path) && expected.get(path) !== actual.get(path))
     .sort();
 
-const jsonOf = (arm: Arm, name: string) => object(JSON.parse(readFileSync(join(appOf(arm), name), "utf8")));
+const jsonOf = (arm: Arm, name: string) => object(JSON.parse(readFileSync(join(appOf(arm, REP), name), "utf8")));
 const pluginsOf = (app: Json) =>
   (Array.isArray(object(app.expo).plugins) ? (object(app.expo).plugins as unknown[]) : []).map(p =>
     String(Array.isArray(p) ? p[0] : p)
@@ -261,17 +258,17 @@ const opinionLayer = (trees: Record<Arm, Map<string, bigint | number>>) => {
 
 // ----- the run
 
-for (const arm of ARMS) if (!existsSync(appOf(arm))) throw new Error(`${arm} fixture is missing: run fixtures.ts`);
+for (const arm of ARMS) if (!existsSync(appOf(arm, REP))) throw new Error(`${arm} fixture is missing: run fixtures.ts`);
 
 const cli = codexVersion();
 if (cli !== CHECKS.model.builderCli) problems.push(`codex is ${cli}, pinned ${CHECKS.model.builderCli}`);
 
 const results = await Promise.all(
   ARMS.map(async arm => {
-    const env = prepareCodexHome(arm);
+    const env = prepareCodexHome(arm, REP);
     const [prompt, turn, leaks] = await Promise.all([promptOf(arm, env), turnOf(arm, env), leaksOf(arm, env)]);
-    const head = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: appOf(arm), stdout: "pipe" });
-    const config = ["app.config.ts", "app.json"].map(name => join(appOf(arm), name)).filter(existsSync);
+    const head = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: appOf(arm, REP), stdout: "pipe" });
+    const config = ["app.config.ts", "app.json"].map(name => join(appOf(arm, REP), name)).filter(existsSync);
     const reactCompiler = /reactCompiler"?\s*:\s*(true|false)/.exec(
       config.map(p => readFileSync(p, "utf8")).join("\n")
     );
@@ -285,7 +282,7 @@ const systemSkills = (arm: Arm) =>
     .filter(skill => skill.root.includes("/skills/.system"))
     .map(skill => skill.name)
     .sort();
-const ownSkills = (arm: Arm) => byArm[arm].prompt.skills.filter(skill => skill.root.startsWith(appOf(arm)));
+const ownSkills = (arm: Arm) => byArm[arm].prompt.skills.filter(skill => skill.root.startsWith(appOf(arm, REP)));
 
 for (const arm of ARMS) {
   const { prompt, turn, leaks, reactCompiler } = byArm[arm];
@@ -295,8 +292,8 @@ for (const arm of ARMS) {
   if (!Bun.deepEquals(systemSkills(arm), systemSkills("bare"))) problems.push(`${arm} has different bundled skills`);
 
   // Skill roots: Codex's bundled system skills and the arm's own .agents/skills.
-  const system = join(codexHomeOf(arm), "skills", ".system");
-  const own = join(appOf(arm), ".agents", "skills");
+  const system = join(codexHomeOf(arm, REP), "skills", ".system");
+  const own = join(appOf(arm, REP), ".agents", "skills");
   for (const root of prompt.roots) {
     if (!root.startsWith(system) && !root.startsWith(own))
       problems.push(`${arm} sees a skill root that is not its own: ${root}`);
@@ -309,7 +306,7 @@ for (const arm of ARMS) {
   if (ownSkills(arm).length !== listable)
     problems.push(`${arm} ships ${listable} listable skills and Codex lists ${ownSkills(arm).length}`);
 
-  const agentsMd = readFileSync(join(appOf(arm), "AGENTS.md"), "utf8").trim();
+  const agentsMd = readFileSync(join(appOf(arm, REP), "AGENTS.md"), "utf8").trim();
   if (prompt.agentsMd.length !== 1 || prompt.agentsMd[0]?.trim() !== agentsMd)
     problems.push(`${arm} does not load exactly its own AGENTS.md (${prompt.agentsMd.length} loaded)`);
 
@@ -329,7 +326,7 @@ if (byArm.full.turn.gateState === null)
 else if (byArm.full.turn.gate.stopBlocks > 0)
   problems.push(`full: the gate blocked ${byArm.full.turn.gate.stopBlocks} times at rest`);
 
-const trees = Object.fromEntries(ARMS.map(arm => [arm, filesOf(appOf(arm))])) as Record<
+const trees = Object.fromEntries(ARMS.map(arm => [arm, filesOf(appOf(arm, REP))])) as Record<
   Arm,
   Map<string, bigint | number>
 >;
@@ -354,7 +351,7 @@ const summary = results.map(r => ({
   gateAtRest: r.turn.gateState === null ? "no gate" : r.turn.gate.stopBlocks === 0 ? "passes" : "blocks",
 }));
 
-writeJson(join(RUNS, "probe.json"), {
+writeJson(join(RUNS, `probe${repSuffix(REP)}.json`), {
   date: new Date().toISOString(),
   cli,
   stackPackages: STACK_PACKAGES,
