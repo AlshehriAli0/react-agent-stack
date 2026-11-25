@@ -95,8 +95,8 @@ const filesTouched = (writes: Write[]) => {
 // One turn, reduced to what the router questions need. The bar for "before any code"
 // is the first write of app code, not of anything: a plan file is not an answer.
 const turnOf = (arm: Arm, turn: string) => {
-  const path = runFile(arm, `${turn}.rollout.jsonl`);
-  if (!existsSync(path) || !existsSync(runFile(arm, `${turn}.meta.json`))) return null;
+  const path = runFile(arm, `${turn}.rollout.jsonl`, 1);
+  if (!existsSync(path) || !existsSync(runFile(arm, `${turn}.meta.json`, 1))) return null;
   const rows = rolloutOf(path);
   const root = workspaceOf(rows);
   const completed = completedOf(rows);

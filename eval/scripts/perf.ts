@@ -40,7 +40,7 @@ type Row = {
 };
 
 const read = (arm: Arm) => {
-  const path = runFile(arm, "perf/00-react-work.csv");
+  const path = runFile(arm, "perf/00-react-work.csv", 1);
   const out = new Map<string, Row>();
   if (!existsSync(path)) return out;
   for (const line of readFileSync(path, "utf8").trim().split("\n").slice(1)) {

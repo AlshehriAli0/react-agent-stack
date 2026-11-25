@@ -3,6 +3,7 @@
 //
 //   bun run eval/scripts/judge.ts
 //   bun run eval/scripts/judge.ts --pairing=stack,full --marker=structure
+//   bun run eval/scripts/judge.ts --rep=2                               # the second build of each arm
 //   bun run eval/scripts/judge.ts --apps=<dir> --out=<file> --once   # one call, a smoke
 //
 // Three pairings: bare-stack is what the libraries buy, stack-full what the opinions
@@ -22,82 +23,31 @@
 //
 // The judge is from a different model family from the builder: claude-opus-5-5 judging code
 // gpt-6.2-sol wrote. Self-preference, a model favouring output from its own family, is
-// not a possible explanation for any verdict here.
-//
-// The CLI runs from an empty directory with no tools, no MCP server and project
-// settings only, so nothing but the prompt reaches the judge: not this repository's
-// instructions, not the operator's, and not the parked apps on disk, which would
-// give away which arm is which.
+// not a possible explanation for any verdict here. claude.ts runs it with no tools.
 
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { extname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
-import { APPS as PARKED, ARMS, CHECKS, PAIRS, RUNS, writeJson } from "./arms.ts";
+import { type Arm, CHECKS, median, option, PAIRS, parkedOf, repOption, repSuffix, RUNS, writeJson } from "./arms.ts";
+import { claude, codeFiles, JUDGE, retried, sourceTree } from "./claude.ts";
 
-const JUDGE = CHECKS.model.judge;
-const option = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
-const APPS = resolve(option("apps") ?? PARKED);
-const OUT = resolve(option("out") ?? join(RUNS, "judge.json"));
+const REP = repOption();
+const apps = option("apps");
+const parked = (arm: Arm) => (apps === null ? parkedOf(arm, REP) : join(resolve(apps), arm));
+const OUT = resolve(option("out") ?? join(RUNS, `judge${repSuffix(REP)}.json`));
 // One order of the first pairing and marker only. For proving the invocation works,
 // never for a verdict.
 const ONCE = process.argv.includes("--once");
 if (!Bun.deepEquals(CHECKS.judge.pairings, PAIRS)) throw new Error("checks.json judge.pairings is not arms.ts PAIRS");
 
-// Everything that would let the judge recognise an arm rather than read its
-// code. Without this the judge is scoring "can I tell which one is the scaffold".
-const TELLS = new Set([
-  "AGENTS.md",
-  "CLAUDE.md",
-  "DECISIONS.md",
-  "README.md",
-  "docs",
-  "agent-docs",
-  ".claude",
-  ".agents",
-  ".cursor",
-  ".codex",
-  "tooling",
-  "scripts",
-  "doctor.config.jsonc",
-  "skills-lock.json",
-  "node_modules",
-  "ios",
-  "android",
-  ".expo",
-  ".git",
-  "assets",
-]);
-
-// Every name this project has had, and the build directory, whose path names the arm.
-// Replaced with a word every codebase could contain.
-const BUILD_PATH = new RegExp(`[\\w./~-]*ashstack-react-agent-eval/(?:${ARMS.join("|")})(?:/app)?`, "g");
-const NAMES =
-  /@ashstack\/create-react-agent|create-react-agent-stack|ashstack-react-agent|react-agent-stack|create-react-agent|ashstack|create-rn-agent-stack|rn-agent-stack|create-strict-native|strict-native|React Agent Stack|RN Agent Stack|Strict Native/gi;
-const blind = (text: string) => text.replace(BUILD_PATH, ".").replace(NAMES, "app");
-
-const walk = (dir: string, out: string[] = []): string[] => {
-  for (const entry of readdirSync(dir)) {
-    if (TELLS.has(entry)) continue;
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if ([".ts", ".tsx", ".json"].includes(extname(entry))) out.push(path);
-  }
-  return out;
-};
-
 // The whole source tree, not the diff. A developer inherits a repository. Sending
 // agent-written files only hides the request layer, theme and primitives that are
 // the reason the full arm writes less code, which is enough on its own to invert a
 // result.
-const sourceOf = (arm: string) => {
-  const dir = join(APPS, arm);
+const sourceOf = (arm: Arm) => {
+  const dir = parked(arm);
   if (!existsSync(dir)) throw new Error(`no parked app at ${dir}. Run: bun run eval/scripts/run.ts --park`);
-  return blind(
-    walk(dir)
-      .map(p => `----- ${relative(dir, p)}\n${readFileSync(p, "utf8")}`)
-      .join("\n\n")
-  );
+  return sourceTree(dir, codeFiles(dir));
 };
 
 const MARKER_QUESTION: Record<string, string> = {
@@ -211,91 +161,6 @@ Answer with JSON and nothing else:
  "citation": {"codebase": 1 or 2, "file": "<path exactly as shown in the tree>", "construct": "<one identifier that appears in that file, nothing else: no prose, no parentheses, no description>"},
  "strongestPointForTheOther": "one sentence"}`;
 
-// The prompt goes in on stdin: two whole source trees are far past what an argument
-// can carry.
-const callOnce = async (prompt: string) => {
-  const cwd = mkdtempSync(join(tmpdir(), "judge-"));
-  const proc = Bun.spawn(
-    [
-      "claude",
-      "-p",
-      "--model",
-      JUDGE,
-      "--setting-sources",
-      "project",
-      "--strict-mcp-config",
-      "--tools",
-      "",
-      "--no-session-persistence",
-      "--output-format",
-      "json",
-    ],
-    {
-      cwd,
-      stdin: new Blob([prompt]),
-      stdout: "pipe",
-      stderr: "pipe",
-      env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" },
-    }
-  );
-  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
-  const code = await proc.exited;
-  rmSync(cwd, { recursive: true, force: true });
-  if (code !== 0) throw new Error(`the CLI exited ${code}: ${stderr.slice(0, 300)}`);
-
-  const outer = JSON.parse(stdout) as { result?: string; modelUsage?: Record<string, unknown> };
-  // The CLI reports which models answered. A judge that silently fell back to another
-  // model is not the pinned judge, and its verdict is not recorded.
-  const models = Object.keys(outer.modelUsage ?? {});
-  if (models.length > 0 && !models.some(m => m.startsWith(JUDGE))) {
-    throw new Error(`the answer came from ${models.join(", ")}, not ${JUDGE}`);
-  }
-  const text = outer.result ?? "";
-  const open = text.indexOf("{");
-  const close = text.lastIndexOf("}");
-  if (open === -1 || close <= open) throw new Error(`no JSON object in the answer: ${text.slice(0, 300)}`);
-
-  const body = text.slice(open, close + 1);
-  try {
-    return JSON.parse(body) as Answer;
-  } catch (first) {
-    // One specific malformation is worth repairing rather than retrying: a closing
-    // brace missing at the very end. Everything the answer contains is present and
-    // correct up to that point, and appending the closers a balanced scan says are
-    // missing changes no value. The scan tracks string literals, so a brace inside
-    // prose is not counted.
-    //
-    // Nothing else is repaired. A response that is wrong in any other way is retried
-    // and then recorded as a failed call, because guessing at what a judge meant is
-    // manufacturing a verdict.
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    for (const ch of body) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "\\") {
-        escaped = true;
-        continue;
-      }
-      if (ch === '"') {
-        inString = !inString;
-        continue;
-      }
-      if (inString) continue;
-      if (ch === "{") depth++;
-      else if (ch === "}") depth--;
-    }
-    if (inString || depth <= 0) throw first;
-    const repaired = body + "}".repeat(depth);
-    const answer = JSON.parse(repaired) as Answer;
-    console.log(`  repaired an answer missing ${depth} closing brace${depth === 1 ? "" : "s"}`);
-    return answer;
-  }
-};
-
 // Parsing is not validating, and the difference matters here more than usual.
 //
 // The failure that prompted this check produced an answer where the model never
@@ -335,25 +200,8 @@ const validate = (answer: Answer) => {
 // bad response used to kill the other thirteen, which is expensive and also wrong:
 // a judge that cannot answer one marker has said something about that marker, and
 // the right place for that is the output.
-//
-// The retry sends the same prompt. Nothing about it is loosened on the second try,
-// because a prompt that has to be softened to parse is measuring a different
-// question from the one the other calls answered.
-const ATTEMPTS = 3;
-
-const ask = async (prompt: string, label: string) => {
-  const problems: string[] = [];
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-    try {
-      return validate(await callOnce(prompt));
-    } catch (error) {
-      const why = error instanceof Error ? error.message : String(error);
-      problems.push(`attempt ${attempt}: ${why}`);
-      console.log(`  ${label}: attempt ${attempt} of ${ATTEMPTS} failed — ${why.slice(0, 160)}`);
-    }
-  }
-  throw new Error(`${label} did not parse in ${ATTEMPTS} attempts\n  ${problems.join("\n  ")}`);
-};
+const ask = (prompt: string, label: string) =>
+  retried(label, async () => validate((await claude({ prompt })) as Answer));
 
 type Answer = {
   foundInCodebase1?: string;
@@ -372,17 +220,17 @@ type Answer = {
 // that does not appear in it, is not evidence about either codebase. Ungrounded
 // verdicts are reported as their own number rather than dropped, because the rate
 // is what says whether the judge can be trusted at all.
-const fileList = new Map<string, Map<string, string>>();
-const filesOf = (arm: string) => {
+const fileList = new Map<Arm, Map<string, string>>();
+const filesOf = (arm: Arm) => {
   const hit = fileList.get(arm);
   if (hit !== undefined) return hit;
-  const dir = join(APPS, arm);
-  const map = new Map(walk(dir).map(p => [relative(dir, p), readFileSync(p, "utf8")]));
+  const dir = parked(arm);
+  const map = new Map(codeFiles(dir).map(p => [p, readFileSync(join(dir, p), "utf8")]));
   fileList.set(arm, map);
   return map;
 };
 
-const grounded = (answer: Answer, first: string, second: string) => {
+const grounded = (answer: Answer, first: Arm, second: Arm) => {
   const cited = answer.citation;
   if (cited?.file === undefined || cited.codebase === undefined) return { ok: false, why: "no citation" };
   const arm = cited.codebase === 1 ? first : second;
@@ -434,8 +282,8 @@ type Verdict = {
 };
 const verdicts: Verdict[] = [];
 const failures: { pairing: string; marker: string; order: string; why: string }[] = [];
-const sources = new Map<string, string>();
-const source = (arm: string) => sources.get(arm) ?? sources.set(arm, sourceOf(arm)).get(arm) ?? "";
+const sources = new Map<Arm, string>();
+const source = (arm: Arm) => sources.get(arm) ?? sources.set(arm, sourceOf(arm)).get(arm) ?? "";
 
 // Both orders, so a preference for whichever came first cancels out. Each order of each
 // pairing runs on its own, and its markers run one after another so they share a
@@ -504,15 +352,6 @@ for (const bad of failures) {
   console.log(`  no verdict: ${bad.pairing}, ${bad.marker}, ${bad.order} — ${bad.why.split("\n")[0]}`);
 }
 
-// Median rather than mean: with two orders per marker, one disagreement moves a mean
-// and cannot move a median past the other answer.
-const median = (values: number[]) => {
-  const sorted = [...values].sort((x, y) => x - y);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length === 0) return 0;
-  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
-};
-
 const summary = pairings.flatMap(([left, right]) => {
   const mine = verdicts.filter(v => v.pairing === `${left} vs ${right}`);
   console.log(`\n${left} vs ${right}, score out of 10, median of both orders\n`);
@@ -540,6 +379,7 @@ const summary = pairings.flatMap(([left, right]) => {
 
 writeJson(OUT, {
   judge: JUDGE,
+  rep: REP,
   callsAttempted: attempted,
   callsAnswered: verdicts.length,
   callsFailed: failures,

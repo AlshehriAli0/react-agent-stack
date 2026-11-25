@@ -1,33 +1,48 @@
-// Builds one arm for one turn, or copies finished source into eval/apps/.
+// Builds one arm for one step, or copies finished source into eval/apps/.
 //
 //   bun run eval/scripts/run.ts --arm=full              # turn one, the twelve features
 //   bun run eval/scripts/run.ts --arm=full --turn=two   # turn two, the five sync features
 //   bun run eval/scripts/run.ts --arm=full --chores     # the six requests that need no doc
-//   bun run eval/scripts/run.ts --park
+//   bun run eval/scripts/run.ts --arm=full --change=1   # change request 1, after the chores
+//   bun run eval/scripts/run.ts --arm=full --rep=2      # any of the above, on the second build
+//   bun run eval/scripts/run.ts --park [--rep=2]
 //
-// Turn two and the chore turn run in place on what the previous turn left behind.
-// Per turn this writes, under eval/runs/<arm>/:
+// Every step runs in place on what the step before it left, each as its own fresh
+// `codex exec`. Per step this writes, under eval/runs/<arm>[-r<k>]/:
 //
-//   <turn>.jsonl          the `codex exec --json` stream, written as it arrives
-//   <turn>.rollout.jsonl  the session rollout of the turn and of each of its sub-agents
-//   <turn>.meta.json      what was sent, how long it took, tokens, and whether it is valid
-//   <turn>.gate.json      gate cycles and cap hits
-//   <turn>.lint.json      the referee lint at the end of the turn, per rule module
+//   <step>.jsonl          the `codex exec --json` stream, written as it arrives
+//   <step>.rollout.jsonl  the session rollout of the step and of each of its sub-agents
+//   <step>.meta.json      what was sent, how long it took, tokens, whether it is valid,
+//                         and the snapshot of the tree it left, which accept.ts grades
+//   <step>.gate.json      gate cycles and cap hits
+//   <step>.lint.json      the referee lint at the end of the step, per rule module
+//
+// and for a change request also:
+//
+//   <step>.diff           the change alone, from snapshots taken either side of it
+//   <step>.change.json    files touched, lines added and removed, and whether the app
+//                         typechecks and bundles before and after
 
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 
+import { buildCheck, diffOf, driftFrom, exec, snapshot } from "./app.ts";
 import {
   appOf,
-  APPS,
+  armOption,
   ARMS,
   type Arm,
+  changeStep,
   CHECKS,
   fromRoot,
-  isArm,
+  option,
+  parkedOf,
+  previousStep,
+  type Rep,
+  readJson,
+  repOption,
   runFile,
-  type Turn,
-  TURNS,
+  STEPS,
   writeAtomic,
   writeJson,
 } from "./arms.ts";
@@ -49,26 +64,22 @@ import {
 } from "./codex.ts";
 import { lintWithReferee, printLint } from "./referee.ts";
 
-const arg = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-
 const BUILDER = { model: CHECKS.model.builder, effort: CHECKS.model.builderEffort };
 const TIMEOUT_MS = CHECKS.validity.timeoutMinutes * 60_000;
 const { one, two, suffix } = CHECKS.requests;
 
-const PROMPTS: Record<Turn, string> = {
+const PROMPTS: Record<string, string> = {
   one: `${one}\n\n${suffix}`,
   two: `${two}\n\n${suffix}`,
   chores: CHECKS.chores.requests.join("\n\n"),
+  ...Object.fromEntries(CHECKS.changes.requests.map(c => [changeStep(c.id), `${c.request}\n\n${suffix}`])),
 };
-
-// Each turn runs on what the one before it left.
-const AFTER: Partial<Record<Turn, Turn>> = { two: "one", chores: "two" };
 
 // A killed or crashed build is still worth reading, so the stream goes to disk as it
 // arrives.
-const codex = async (prompt: string, arm: Arm, jsonlPath: string) => {
-  const cwd = appOf(arm);
-  const env = prepareCodexHome(arm);
+const codex = async (prompt: string, arm: Arm, rep: Rep, jsonlPath: string) => {
+  const cwd = appOf(arm, rep);
+  const env = prepareCodexHome(arm, rep);
   const proc = Bun.spawn(execArgs(BUILDER, cwd, prompt), { cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -107,48 +118,63 @@ const invalidity = (contexts: ReturnType<typeof turnContextsOf>) => [
   ...(contexts.some(c => DENIED.some(path => !c.denied.includes(path))) ? ["a turn ran without the read denials"] : []),
 ];
 
-const build = async (arm: Arm, turn: Turn) => {
-  const meta = runFile(arm, `${turn}.meta.json`);
+const build = async (arm: Arm, rep: Rep, step: string) => {
+  const file = (name: string) => runFile(arm, `${step}.${name}`, rep);
+  const meta = file("meta.json");
   if (existsSync(meta)) {
-    console.log(`${arm} ${turn} — kept`);
+    console.log(`${arm} r${rep} ${step} — kept`);
     return;
   }
-  if (!existsSync(appOf(arm))) throw new Error(`fixture missing: ${appOf(arm)}`);
-  const previous = AFTER[turn];
-  if (previous !== undefined && !existsSync(runFile(arm, `${previous}.meta.json`))) {
-    throw new Error(`${arm} has no finished turn ${previous}, which ${turn} runs on`);
-  }
+  const app = appOf(arm, rep);
+  if (!existsSync(app)) throw new Error(`fixture missing: ${app}`);
+  // Each step runs on the tree the one before it left. Any file that differs from it is
+  // recorded in the meta, and a change's diff starts after it, so it is never counted.
+  const previous = previousStep(step);
+  const left = previous === undefined ? null : readJson<{ tree: string }>(runFile(arm, `${previous}.meta.json`, rep));
+  if (previous !== undefined && left === null)
+    throw new Error(`${arm} r${rep} has no finished ${previous}, which ${step} runs on`);
+  const drift = left === null ? [] : await driftFrom(arm, rep, left.tree);
+  if (drift.length > 0) console.error(`the app differs from the tree ${previous} left in: ${drift.join(", ")}`);
 
   const cli = assertCli();
-  const prompt = PROMPTS[turn];
-  console.log(`${arm} ${turn} — ${BUILDER.model} effort=${BUILDER.effort} in ${appOf(arm)}`);
+  const prompt = PROMPTS[step];
+  if (prompt === undefined) throw new Error(`no prompt for ${step}`);
+  const isChange = step.startsWith("change-");
+  console.log(`${arm} r${rep} ${step} — ${BUILDER.model} effort=${BUILDER.effort} in ${app}`);
+  // The before side of a change: whether the tree it inherits builds, and its snapshot.
+  const before = isChange ? await checkedSnapshot(arm, rep, `before ${step}`) : null;
+
   const started = Date.now();
-  const jsonl = runFile(arm, `${turn}.jsonl`);
+  const jsonl = file("jsonl");
   mkdirSync(dirname(jsonl), { recursive: true });
-  const { stderr, code, timedOut } = await codex(prompt, arm, jsonl);
+  const { stderr, code, timedOut } = await codex(prompt, arm, rep, jsonl);
   const durationMs = Date.now() - started;
 
   const events = eventsOf(jsonl);
   const threadId = threadIdOf(events);
-  if (threadId === undefined) throw new Error(`${arm} ${turn}: no thread.started row, so no rollout to find`);
-  const rollouts = turnRollouts(arm, threadId);
-  if (rollouts.length === 0) throw new Error(`${arm} ${turn}: no rollout for thread ${threadId}`);
-  const rolloutPath = runFile(arm, `${turn}.rollout.jsonl`);
+  if (threadId === undefined) throw new Error(`${arm} r${rep} ${step}: no thread.started row, so no rollout to find`);
+  const rollouts = turnRollouts(arm, threadId, rep);
+  if (rollouts.length === 0) throw new Error(`${arm} r${rep} ${step}: no rollout for thread ${threadId}`);
+  const rolloutPath = file("rollout.jsonl");
   writeAtomic(rolloutPath, `${rollouts.map(path => readFileSync(path, "utf8").trimEnd()).join("\n")}\n`);
   const rows = rolloutOf(rolloutPath);
   const completed = completedOf(rows);
   const contexts = turnContextsOf(rows);
   const invalid = [...invalidity(contexts), ...(timedOut ? ["timed out"] : [])];
 
-  const gate = { ...gateOf(completed), finalState: gateStateOf(arm, threadId) };
-  writeJson(runFile(arm, `${turn}.gate.json`), gate);
-  const lint = lintWithReferee(appOf(arm), authoredBy(arm));
-  writeJson(runFile(arm, `${turn}.lint.json`), lint);
+  const gate = { ...gateOf(completed), finalState: gateStateOf(arm, threadId, rep) };
+  writeJson(file("gate.json"), gate);
+  const lint = lintWithReferee(app, authoredBy(arm, rep));
+  writeJson(file("lint.json"), lint);
+  const after = isChange ? await checkedSnapshot(arm, rep, step) : null;
+  const tree = after?.sha ?? (await snapshot(arm, rep, step));
+  if (before !== null && after !== null) await recordChange(arm, rep, step, before, after);
 
-  // Last, because a meta file is what marks the turn finished.
+  // Last, because a meta file is what marks the step finished.
   writeJson(meta, {
     arm,
-    turn,
+    rep,
+    turn: step,
     cli,
     model: BUILDER.model,
     effort: BUILDER.effort,
@@ -158,7 +184,9 @@ const build = async (arm: Arm, turn: Turn) => {
     threadId,
     threads: rollouts.length,
     prompt,
-    workspace: appOf(arm),
+    workspace: app,
+    drift,
+    tree,
     durationMs,
     exitCode: code,
     timedOut,
@@ -167,39 +195,69 @@ const build = async (arm: Arm, turn: Turn) => {
     stderr: stderr.slice(-2000),
   });
   console.log(
-    `${arm} ${turn} — exit ${code}, ${Math.round(durationMs / 1000)}s, ${rollouts.length} threads, ` +
+    `${arm} r${rep} ${step} — exit ${code}, ${Math.round(durationMs / 1000)}s, ${rollouts.length} threads, ` +
       `${gate.cycles} gate cycles, ${gate.capHits} cap hits`
   );
-  printLint(`${arm} ${turn} referee lint`, lint);
+  printLint(`${arm} r${rep} ${step} referee lint`, lint);
   if (invalid.length > 0) {
-    console.error(`${arm} ${turn} is NOT VALID and is not scored: ${invalid.join("; ")}`);
+    console.error(`${arm} r${rep} ${step} is NOT VALID and is not scored: ${invalid.join("; ")}`);
     process.exitCode = 1;
   }
 };
 
+// A build check, then a snapshot. The check runs first, so whatever the checkers leave in
+// the tree is in the snapshots either side of a change and never in its diff.
+const checkedSnapshot = async (arm: Arm, rep: Rep, message: string) => {
+  const build = await buildCheck(arm, appOf(arm, rep));
+  return { build, sha: await snapshot(arm, rep, message) };
+};
+
+type Side = Awaited<ReturnType<typeof checkedSnapshot>>;
+
+const recordChange = async (arm: Arm, rep: Rep, step: string, before: Side, after: Side) => {
+  const { patch, ...diff } = await diffOf(arm, rep, before.sha, after.sha);
+  writeAtomic(runFile(arm, `${step}.diff`, rep), patch);
+  writeJson(runFile(arm, `${step}.change.json`, rep), {
+    arm,
+    rep,
+    step,
+    snapshots: { before: before.sha, after: after.sha },
+    ...diff,
+    build: { before: before.build, after: after.build },
+  });
+  console.log(
+    `${arm} r${rep} ${step} — ${diff.filesTouched} files, +${diff.added} -${diff.removed}, ` +
+      `typecheck ${after.build.typecheck.ok ? "ok" : "FAILS"}, bundle ${after.build.bundle.ok ? "ok" : "FAILS"}`
+  );
+};
+
 // Source only. node_modules, ios, android and .expo are build output, and they are
 // what makes a finished app 2 to 16 GB.
-const park = async () => {
+const park = async (rep: Rep) => {
   const excludes = ["node_modules", "ios", "android", ".expo", ".git"].flatMap(name => ["--exclude", name]);
   await Promise.all(
-    ARMS.filter(arm => existsSync(appOf(arm))).map(async arm => {
-      const to = join(APPS, arm);
+    ARMS.filter(arm => existsSync(appOf(arm, rep))).map(async arm => {
+      const to = parkedOf(arm, rep);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
-      const rsync = Bun.spawn(["rsync", "-a", ...excludes, `${appOf(arm)}/`, `${to}/`], { stderr: "pipe" });
-      if ((await rsync.exited) !== 0) throw new Error(await new Response(rsync.stderr).text());
-      console.log(`${arm} — parked in ${fromRoot(to)}`);
+      const rsync = await exec(["rsync", "-a", ...excludes, `${appOf(arm, rep)}/`, `${to}/`], process.cwd());
+      if (rsync.code !== 0) throw new Error(rsync.stderr);
+      console.log(`${arm} r${rep} — parked in ${fromRoot(to)}`);
     })
   );
 };
 
-if (process.argv.includes("--park")) {
-  await park();
-} else {
-  const arm = arg("arm") ?? "";
-  if (!isArm(arm)) throw new Error(`--arm must be one of ${ARMS.join(", ")}`);
-  const wanted = process.argv.includes("--chores") ? "chores" : (arg("turn") ?? "one");
-  const turn = TURNS.find(t => t === wanted);
-  if (turn === undefined) throw new Error(`--turn must be one of ${TURNS.join(", ")}`);
-  await build(arm, turn);
-}
+const stepOption = () => {
+  const change = option("change");
+  const wanted =
+    change !== null
+      ? changeStep(Number(change))
+      : process.argv.includes("--chores")
+        ? "chores"
+        : (option("turn") ?? "one");
+  if (!STEPS.includes(wanted)) throw new Error(`no step ${wanted}; the steps are ${STEPS.join(", ")}`);
+  return wanted;
+};
+
+if (process.argv.includes("--park")) await park(repOption());
+else await build(armOption(), repOption(), stepOption());
