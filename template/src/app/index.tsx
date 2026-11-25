@@ -44,7 +44,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <Text variant="display">ashStack</Text>
           <Text variant="body" tone="muted">
-            Read docs/index.md before your first edit. Delete this file and build your first screen in its place —
+            Read agent-docs/index.md before your first edit. Delete this file and build your first screen in its place —
             everything below is the design system it will use.
           </Text>
         </View>

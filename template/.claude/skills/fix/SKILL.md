@@ -25,13 +25,13 @@ gap is the whole reason this step exists.
 
 Reading source will not find a layout bug, a dropped frame or a re-render storm. Drive it instead —
 `agent-device` shows what the screen did, `genie` shows why React did it
-(`docs/testing/agentic-testing.md`).
+(`agent-docs/testing/agentic-testing.md`).
 
 **Done when** you can point at the line and say what it does wrong.
 
 ## 3. Fix until it holds
 
-Run `diagnose-fix-loop`. Check `docs/index.md` on the way: a bug in a list, a fetch or an animation usually
+Run `diagnose-fix-loop`. Check `agent-docs/index.md` on the way: a bug in a list, a fetch or an animation usually
 means a rule in one of those docs was missed, and the doc says what the right shape is.
 
 **Done when** the loop stops because the cause is gone, not because a change was made.

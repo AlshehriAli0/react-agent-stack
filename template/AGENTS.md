@@ -35,7 +35,7 @@ installs.
 Done means `bun verify` passes. There is no second checker and no CI that catches more.
 
 The gate cannot see a layout, a dropped frame or a re-render storm. Driving the finished feature on a device
-against its spec is what does — `docs/testing/agentic-testing.md`. It takes minutes and it is the person's
+against its spec is what does — `agent-docs/testing/agentic-testing.md`. It takes minutes and it is the person's
 call, so offer once the feature works and the gate is green, and name what stays unverified if they decline.
 
 Twelve skills ship in `.claude/skills/`, mirrored in `.agents/skills/`. Three are the person's to invoke and
@@ -46,7 +46,7 @@ loop until a proven cause is fixed, `grilling` and `domain-modeling` turn a requ
 `SKILL.md` yourself. Run `agent-device` with `bunx agent-device`, never a global install, whatever a skill says. Legend Doctor’s maintained guide is installed at
 `node_modules/legend-doctor/skills/legend-doctor/SKILL.md`; read it before acting on state/effect findings.
 
-## Read `docs/index.md` before you answer
+## Read `agent-docs/index.md` before you answer
 
 Match its rows against the words in the request — a list, a gesture, dark mode, a slow launch, an API call,
 a crash. One screen, one row per doc. Nothing opens it for you, so a missed row is a bug the gate cannot
@@ -58,16 +58,16 @@ every row — both passes end at the bottom of the table, not at the first row t
 
 The rows that match most work, inlined here to save the hop:
 
-- **a screen, a button, a card, a form, a variant, a prop** → read `docs/components.md` before writing the
+- **a screen, a button, a card, a form, a variant, a prop** → read `agent-docs/components.md` before writing the
   component. One component with five booleans is thirty-two states and the rewrite everyone pays for later.
 - **fetching, an API, saving, caching, refetching, offline, logging in, a spinner** → read
-  `docs/server-state/index.md` before the first request. A key written at a call site is two caches for the
+  `agent-docs/server-state/index.md` before the first request. A key written at a call site is two caches for the
   same data and nothing stable to invalidate.
 - **a list, a feed, a chat, scrolling, blank rows, a row showing the wrong data** → read
-  `docs/lists/index.md` before building the list. A recycled row keeps its state and gets a new item.
-- **colour, spacing, dark mode, a shadow, a corner, a font, right-to-left** → read `docs/styling.md` before
+  `agent-docs/lists/index.md` before building the list. A recycled row keeps its state and gets a new item.
+- **colour, spacing, dark mode, a shadow, a corner, a font, right-to-left** → read `agent-docs/styling.md` before
   the first style. A number that is not a token is a number nobody can find again.
-- **slow, janky, laggy, stuttering, dropped frames, a slow launch** → read `docs/performance/index.md` before
+- **slow, janky, laggy, stuttering, dropped frames, a slow launch** → read `agent-docs/performance/index.md` before
   changing anything. Most guesses about what is slow are wrong, and an unmeasured fix buys nothing.
 
 Most requests match no row, and looking is the whole job.
@@ -117,7 +117,7 @@ Utils in `src/utils`, hooks in `src/hooks`, data access in `src/api/<feature>/` 
 `components/` never grows its own `utils/` or `lib/`.
 
 Import through aliases rather than a relative climb, and import a module from its barrel rather than a file
-inside it. What shape a module should be once it has earned its own folder is `docs/structure.md`.
+inside it. What shape a module should be once it has earned its own folder is `agent-docs/structure.md`.
 
 ## Before you patch a dependency
 

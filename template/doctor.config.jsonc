@@ -19,7 +19,7 @@
     "react-doctor/rn-bottom-sheet-prefer-native": "off", // deliberate JS sheet for custom snap points and gestures
     "react-doctor/rn-no-legacy-expo-packages": "off", // false positive: flags maintained packages, real scope is expo-av / expo-permissions
 
-    // — Deliberate convention, see docs/structure.md —
+    // — Deliberate convention, see agent-docs/structure.md —
     "react-doctor/no-barrel-import": "off", // a barrel index.ts per folder IS the structure here
     "react-doctor/no-multi-comp": "off", // one EXPORTED component per file; private sub-components are the compound pattern
     "react-doctor/only-export-components": "off", // styles and small helpers stay co-located with their component

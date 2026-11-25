@@ -16,7 +16,7 @@ eas.json
 .fingerprintignore
 
 # Markdown, anywhere. This one matters more here than in most projects: the whole
-# point of this template is that an agent reads and edits `docs/`, and without
+# point of this template is that an agent reads and edits `agent-docs/`, and without
 # this rule every doc edit rotates the runtime version and triggers a full iOS and
 # Android rebuild. Markdown never feeds a native build.
 **/*.md

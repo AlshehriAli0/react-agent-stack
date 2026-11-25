@@ -69,7 +69,7 @@ JS to a binary that lacks the native module it calls and the app crashes on user
 is incompatible with the remote version source this project uses.
 
 `.fingerprintignore` is what keeps the fingerprint from moving for reasons that are not native changes.
-Editing `docs/` is the big one — without the markdown rule, every doc edit would rotate the runtime version
+Editing `agent-docs/` is the big one — without the markdown rule, every doc edit would rotate the runtime version
 and force a rebuild on both platforms.
 
 It also excludes derived build output — `**/nitrogen/generated/**`, `**/ios/generated/**`,

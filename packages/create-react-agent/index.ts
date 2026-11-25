@@ -119,4 +119,4 @@ if (uncommitted !== null) note(`Not committed: ${uncommitted}`);
 note(`cd ${name}`);
 note("bun ios        build and run on a device");
 note("bun verify     lint, format, types, tests, config, patches, docs, legend, compiler");
-console.log(`\n  ${dim("Point your agent at AGENTS.md. It reads docs/index.md from there.")}\n`);
+console.log(`\n  ${dim("Point your agent at AGENTS.md. It reads agent-docs/index.md from there.")}\n`);
