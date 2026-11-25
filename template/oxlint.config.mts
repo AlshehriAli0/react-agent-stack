@@ -29,6 +29,23 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ["src/**/*.{ts,tsx}"],
+      rules: {
+        "no-restricted-globals": [
+          "error",
+          {
+            name: "fetch",
+            message:
+              "Call the API client in src/api/lib/client.ts: a direct fetch skips response validation and never reaches the query cache.",
+          },
+        ],
+      },
+    },
+    {
+      files: ["src/api/lib/**"],
+      rules: { "no-restricted-globals": "off" },
+    },
+    {
       files: ["src/api/lib/client.ts"],
       rules: { "typescript/no-unsafe-type-assertion": "off" },
     },

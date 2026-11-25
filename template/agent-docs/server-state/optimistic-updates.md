@@ -111,12 +111,11 @@ Writing to the cache is for a change several screens can see. When only the comp
 mutation renders it, the mutation's own `variables` are enough and there is nothing to roll back:
 
 ```tsx
-const toggle = useToggleLike();
-const liked = toggle.isPending ? toggle.variables.liked : post.liked;
+const { isPending, variables } = useToggleLike();
+const liked = isPending ? variables.liked : post.liked;
 ```
 
-`variables` is typed as present while `isPending` is true, so read it off the result object rather than
-destructuring it, or the narrowing is lost.
+`variables` is typed as present while `isPending` is true, and the narrowing survives destructuring.
 
 ## Overlapping mutations
 

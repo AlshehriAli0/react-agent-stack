@@ -143,8 +143,10 @@ Metro strips the branch that cannot run, but only when it can see the check stat
 ```ts
 import { Platform } from "react-native";
 
-if (Platform.OS === "ios") {
-}
+const haptic = () => {
+  if (Platform.OS === "ios") {
+  }
+};
 ```
 
 Import `Platform` directly from `react-native` for that to work. `import * as RN from "react-native"` and
