@@ -350,14 +350,39 @@ const inside = (root: string, cwd: string, path: string) => {
   return rel === "" || rel.startsWith("..") || isAbsolute(rel) ? null : rel;
 };
 
+// what: the shell expands `cat agent-docs/{a,b}.md` before cat runs, so one token can name several files.
+export const expandBraces = (token: string): string[] => {
+  const open = token.indexOf("{");
+  if (open === -1) return [token];
+  const parts: string[] = [];
+  let depth = 0;
+  let from = open + 1;
+  for (let at = open; at < token.length; at++) {
+    const char = token[at];
+    if (char === "{") depth++;
+    if (char === "," && depth === 1) {
+      parts.push(token.slice(from, at));
+      from = at + 1;
+    }
+    if (char === "}" && --depth === 0) {
+      if (parts.length === 0) return [token];
+      parts.push(token.slice(from, at));
+      return parts.flatMap(part => expandBraces(token.slice(0, open) + part + token.slice(at + 1)));
+    }
+  }
+  return [token];
+};
+
 export const readsOf = (completed: Completed[], root: string) =>
   completed.flatMap(({ at, thread, item }) => {
     if (item.type !== "CommandExecution" || item.exit_code !== 0) return [];
     const cwd = cwdOf(item, root);
-    return shellReads(scriptOf(item)).flatMap(token => {
-      const path = inside(root, cwd, token);
-      return path === null ? [] : [{ path, at, thread }];
-    });
+    return shellReads(scriptOf(item))
+      .flatMap(expandBraces)
+      .flatMap(token => {
+        const path = inside(root, cwd, token);
+        return path === null ? [] : [{ path, at, thread }];
+      });
   });
 
 export type Write = { path: string; kind: Kind; at: number };
