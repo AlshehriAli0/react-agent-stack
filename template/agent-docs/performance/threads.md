@@ -64,7 +64,8 @@ onPress={() => scheduleOnUI(logValue, value)}
 Two consequences. Pass values as **arguments** rather than capturing them, because a worklet whose closure
 changes has to be rebuilt. And do not write a **wrapper worklet** whose only job is to call another one,
 `scheduleOnUI(() => { "worklet"; foo(a, b); })`: it is a new function with a new closure on every call.
-`scheduleOnUI(foo, a, b)` is the same call without the wrapper.
+`scheduleOnUI(foo, a, b)` is the same call without the wrapper. The linter rejects an inline function passed to
+any of the scheduling calls for this reason.
 
 ## Send values, not objects
 
@@ -89,7 +90,7 @@ object across even if it reads one field.
 
 `runOnUISync` stops the JS thread until the UI thread answers, and the UI thread may be mid-frame. Use
 `await runOnUIAsync(measure)` when you need a value back, and keep the sync form for the rare case where the
-answer must exist in the same synchronous step. Returned values must be serialisable. The worker variants,
+answer must exist in the same synchronous step; the linter flags the sync forms so that choice is explicit. Returned values must be serialisable. The worker variants,
 `runOnRuntimeAsync` and `runOnRuntimeSync`, follow the same rule.
 
 ## Repeating work belongs on its own runtime
@@ -112,7 +113,7 @@ several times in one.
 
 `createWorkletRuntime` starts a JS runtime and, by default, a thread for it. Create it once, at module scope
 or at startup, and keep the reference; creating one inside a component or a frequently called function
-starts and tears down a runtime each time. The exception is deliberate: a fresh runtime because you need one
+starts and tears down a runtime each time, which is why the linter rejects it inside a component or hook. The exception is deliberate: a fresh runtime because you need one
 with no prior state. Leave its options at their defaults (event loop on, locking on); disabling locking is
 for code that can prove every access to the runtime is thread-safe.
 
