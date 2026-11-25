@@ -201,18 +201,18 @@ the rare worklet that must read the theme live.
 `entering`, `exiting` and `layout` are props on an `Animated.*` component, need no shared value, and are
 cheaper to write than the equivalent one — [`animation/layout-animations.md`](layout-animations.md).
 
-Gesture callbacks are worklets, so a press animation driven by `Gesture.Tap()` never touches the JS thread,
-while `Pressable`'s `onPressIn` / `onPressOut` go through JavaScript and arrive late whenever the app is doing
-anything. Use `Pressable` for a plain tap with no animation and `GestureDetector` the moment something has to
-move. The root needs `GestureHandlerRootView`, which `src/app/_layout.tsx` already has. Pan, pinch,
-swipe-to-dismiss, momentum and composition: [`animation/gestures.md`](gestures.md).
+Press feedback is Gesture Handler's `Touchable`, which runs opacity, scale and underlay natively without
+touching the JS thread, while React Native's `Pressable` sends `onPressIn` / `onPressOut` through JavaScript
+and arrives late whenever the app is doing anything. A gesture hook and `GestureDetector` take over the moment
+something has to follow the finger. The root needs `GestureHandlerRootView`, which `src/app/_layout.tsx`
+already has. Pan, pinch, swipe-to-dismiss, momentum and composition: [`animation/gestures.md`](gestures.md).
+What may run inside a worklet, and what a thread hop costs: [`performance/threads.md`](../performance/threads.md).
 
 ## Between screens
 
-Shared element transitions exist in Reanimated 4.5 and are **off**: `ENABLE_SHARED_ELEMENT_TRANSITIONS`
-defaults to `false`, so `sharedTransitionTag` does nothing until that flag is added to
-`reanimated.staticFeatureFlags` in `package.json` and the app is rebuilt — and even then it is experimental,
-native-stack only, and unsupported across a tab navigator. The version that always works: give both screens
+Shared element transitions are on by default since Reanimated 4.8: the same `sharedTransitionTag` on an
+`Animated` component in both screens animates it between them. They work on the native stack only, not
+across a tab navigator, so check the target navigator before promising one. The version that always works: give both screens
 the same `TurboImage` source so the detail image is already in the data cache and paints on the first frame,
 then animate the rest of the screen in around it.
 

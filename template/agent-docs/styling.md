@@ -28,9 +28,6 @@ does not have is a reason to add the token, not to write the number — includin
 a bare number is the thing that gets copied to the next screen and then cannot be found again. Every token
 object there is `as const`, so hovering `theme.space.md` shows `12` rather than `number`; inside
 `StyleSheet.create` the same cast breaks variants, and the linter enforces both directions.
-Import `StyleSheet` from `react-native-unistyles` directly, never through a barrel that re-exports it. The
-Babel plugin matches the import source, so a re-export renders correctly on the first frame and then silently
-stops reacting to the theme — which surfaces as dark mode being broken on exactly one screen.
 
 ## Conditional styles
 
@@ -122,7 +119,7 @@ one.
 `gap` on the parent for space _between_ children, `padding` for space _inside_ a container. Splitting it that
 way means one place decides the rhythm, instead of the same visual gap being padding here and margin there,
 and the linter rejects margin for the same reason. A shadow is a `boxShadow` string, which both platforms
-read and a designer can paste out of Figma. A gradient is `experimental_backgroundImage`, which takes a CSS
+read and a designer can paste out of Figma. A gradient is `backgroundImage`, which takes a CSS
 gradient string, so a themed one is a template literal:
 `` `linear-gradient(to bottom, ${theme.colors.surface}, ${theme.colors.background})` ``. `linear-gradient`
 and `radial-gradient` are the supported forms, and neither costs a view or a dependency.
@@ -137,10 +134,15 @@ the parent on every theme change.
 
 ## Third-party components
 
-The Babel plugin rewrites the components it recognises — the React Native ones it imports for you — into
-Unistyles' own versions, and those are what the C++ side keeps updated. A component from any other package
-is not rewritten, so it renders with the theme that was current when it mounted and then **keeps that colour
-through an appearance change**. Nothing warns; the screen around it updates and it does not.
+`metro.config.js` resolves every `react-native` import to Unistyles' own components, including imports
+inside `node_modules`, and those are what the C++ side keeps updated. So a library that passes your `style`
+straight through to a React Native view recolours with the theme on its own. Two things it does not reach,
+and both render with the theme that was current when they mounted and then **keep that colour through an
+appearance change**, with nothing warning:
+
+- a library's own primitives, the ones it does not build from React Native's;
+- `contentContainerStyle` on a library's scroll container. Measured on `KeyboardAwareScrollView`: after a
+  switch to light, the content background stayed on the dark theme's colour.
 
 The one that catches people is a screen background on a third-party scroll container —
 `KeyboardAwareScrollView`, a bottom sheet, a pager. Everything inside is a real `View` and `Text`, so the
@@ -150,7 +152,7 @@ A background belongs on a `View` wrapping the scroll view rather than in its `co
 scrolled content anyway.
 
 `withUnistyles` is the fix, and it is also how a _prop_ gets a theme value — an icon's `color`, a
-`placeholderTextColor` — which the plugin never does:
+`placeholderTextColor` — which Unistyles never does by itself:
 
 ```tsx
 const ThemedInput = withUnistyles(TextInput, theme => ({

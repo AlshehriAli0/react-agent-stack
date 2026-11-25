@@ -1,4 +1,4 @@
-// what: The Unistyles Babel plugin themes style but does not theme placeholder or selection color props.
+// what: Unistyles themes style but never placeholder or selection color props.
 import type { TextInputProps } from "react-native";
 import { TextInput as RNTextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

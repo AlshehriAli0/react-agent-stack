@@ -60,6 +60,7 @@ native trace, not a React profile.
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | scrolling stutters, rows go blank           | the row's render cost, then [`lists/measurement-and-scroll.md`](../lists/measurement-and-scroll.md)           |
 | an animation drops frames                   | is it a worklet, and is it animating `transform`/`opacity` — [`../animation/index.md`](../animation/index.md) |
+| a gesture or scroll handler janks           | work on the UI thread, or a hop every frame — [`performance/threads.md`](threads.md)                          |
 | typing lags                                 | [text input](#text-input) below                                                                               |
 | the screen re-renders on every keystroke    | where the value is read — [`../react.md`](../react.md)                                                        |
 | the app takes a long time to open           | [`performance/startup-and-size.md`](startup-and-size.md)                                                      |
