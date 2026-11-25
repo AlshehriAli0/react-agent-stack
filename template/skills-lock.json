@@ -1,59 +1,68 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "agent-device": {
       "source": "callstackincubator/agent-device",
       "sourceType": "github",
       "skillPath": "skills/agent-device/SKILL.md",
-      "computedHash": "817a81fc498f0a23a6aadcd18dc6079b17430823152d8ce35dcc48d51b34224b"
+      "computedHash": "05bf7924a812e72a55eccfc728311c2e2fe36c4367e51126ea27780b758907e2",
+      "commit": "f1c5f3dc3ed158cea44985d5c9332d2b776b584f"
     },
     "diagnose": {
       "source": "LegendApp/legend-skills",
       "sourceType": "github",
       "skillPath": "diagnose/SKILL.md",
-      "computedHash": "bb6f2f6537dd9ac1ae9d987088a36671782d1fa864f4a4d9b1212eb351760f40"
+      "computedHash": "614d3c3be8951e1af300a31ac030ddd662902835c661342291c827433d2dc7ef",
+      "commit": "ae2899de0f3ae2f8e6242a644558c4547afcf0f0"
     },
     "diagnose-fix-loop": {
       "source": "LegendApp/legend-skills",
       "sourceType": "github",
       "skillPath": "diagnose-fix-loop/SKILL.md",
-      "computedHash": "c7854d200bcc853aee1843f8b05f02181596f3ceb0df398c45745de7fed3a73b"
+      "computedHash": "776e5364abfb2950240340a23433038115d5ff27490e7553fbe3968f960c203c",
+      "commit": "ae2899de0f3ae2f8e6242a644558c4547afcf0f0"
     },
     "domain-modeling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "363cb0f53b0b431e7c00086ad1f823500b7e1b70b5616ee969c979f0934e9e6e"
+      "computedHash": "7d4453f798d7785c945972abe0871493caf884fa3ee82725cc71e783de6176ea",
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a"
     },
     "genie": {
       "source": "y0u-0/genie-react",
       "sourceType": "github",
       "skillPath": "skills/genie/SKILL.md",
-      "computedHash": "a86d29bb4b31800136f20fa2df5d92bf533793da78e225457f4f9b230839615c"
+      "computedHash": "cc5d052e235a928bd438ac39b2029f3eac3e079e6907ce6a3cb2cd194b95d189",
+      "commit": "31a6d29519ab20af07f4007f3b799821240d7d01"
     },
     "grilling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "368d3dd7251247c69f3656d93dc83c8f1577792eacac2111f1e7981db2ece49b"
+      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a"
     },
     "improve-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/improve-animations/SKILL.md",
-      "computedHash": "eeb219a407e325b687af88db25771cc3018e3148245604112f5ac6990b6fd79c"
+      "computedHash": "5c33add82a79754bec0d7ee3376525e24e77b34575d5ae29d0c204f730356eab",
+      "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c"
     },
     "simplify": {
       "source": "LegendApp/legend-skills",
       "sourceType": "github",
       "skillPath": "simplify/SKILL.md",
-      "computedHash": "bfbefa03b417407210f6fd35a008ec8b4edf1f34bd7e656e54a93d586c45c59e"
+      "computedHash": "63fd48d9841de266acdbae297f040193c13ea1e20669c04c2f92c99dc1c2256e",
+      "commit": "ae2899de0f3ae2f8e6242a644558c4547afcf0f0"
     },
     "thermo-nuclear-code-quality-review": {
       "source": "cursor/plugins",
       "sourceType": "github",
       "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
-      "computedHash": "9052b01b46b1d8dbf94c45f9313ec1983443f9a460e83d49cdc7fe0f640ca476"
+      "computedHash": "705eb32106f0fec9c9e9b4afccb6156f17f6e8829368e54cd5b53f10e4374340",
+      "commit": "41e400932eca14f289e7db717a70455256b6d388"
     }
   }
 }

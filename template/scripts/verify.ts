@@ -1,10 +1,10 @@
-const hasTests = [...new Bun.Glob("src/**/*.{test,spec}.{ts,tsx}").scanSync(".")].length > 0;
+const hasTests = [...new Bun.Glob("{src,scripts}/**/*.{test,spec}.{ts,tsx}").scanSync(".")].length > 0;
 
 const STEPS = [
   { name: "lint", cmd: ["oxlint", "--type-aware"] },
   { name: "format", cmd: ["oxfmt", "--check"] },
   { name: "types", cmd: ["tsrs", "--noEmit"] },
-  ...(hasTests ? [{ name: "tests", cmd: ["bun", "test", "src/"] }] : []),
+  ...(hasTests ? [{ name: "tests", cmd: ["bun", "test", "src/", "scripts/"] }] : []),
   { name: "config", cmd: ["expo", "config", "--type", "prebuild"] },
   { name: "patches", cmd: ["bun", "run", "scripts/check-patches.ts"] },
   { name: "docs", cmd: ["bun", "run", "scripts/check-docs.ts"] },

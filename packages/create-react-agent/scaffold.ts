@@ -15,6 +15,7 @@ import { cp, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { mergeOverlay, renderPackageJson, type ExpoPackageJson, type Overlay } from "./overlay.ts";
+import { version } from "./package.json";
 
 // Pinned, not `latest`. Without a template argument `create-expo-app` follows a
 // moving default, so the SDK you get would depend on the day you ran this.
@@ -179,7 +180,11 @@ export const scaffold = async (options: ScaffoldOptions) => {
     const expo = (await Bun.file(join(target, "package.json")).json()) as ExpoPackageJson;
     const overlay = (await Bun.file(join(templateDir, "package.json")).json()) as Overlay;
 
-    await writeFile(join(target, "package.json"), renderPackageJson(mergeOverlay(expo, overlay)));
+    // `ashstack.version` is what `bun agent:update` compares the agent docs against.
+    await writeFile(
+      join(target, "package.json"),
+      renderPackageJson({ ...mergeOverlay(expo, overlay), ashstack: { version } })
+    );
 
     // Both land before the install rather than with the rest of the template.
     // `patchedDependencies` in the merged file points at patches/, and bun applies
