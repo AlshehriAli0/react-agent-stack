@@ -27,9 +27,8 @@
     "types": ["bun"],
     "typeRoots": ["./node_modules/@types", "./src/types"],
 
-    // Never add `baseUrl`. tsgolint does not support it, and type-aware linting
-    // does not fail when it is set: it silently stops finding anything. Aliases
-    // work without it.
+    // Never add `baseUrl`. Type-aware linting does not fail when it is set: it
+    // silently stops finding anything. Aliases work without it.
     "paths": {
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"]

@@ -14,7 +14,7 @@
     "_comment:playground:sync": "app.json and assets/ are excluded for the same reason package.json is: the template does not contain them. create-expo-app writes both, and `expo install` registers config plugins into app.json, so they only exist in a generated project. Without these excludes, --delete removes them, and the next `expo prebuild` fails twice over: 'Cannot automatically write to dynamic config at: app.config.ts' because there is nowhere left to put ios.bundleIdentifier, then ENOENT on assets/images/splash-icon.png. Eval 2 lost two arm A prebuilds to exactly this.",
     "playground:sync": "rsync -a --delete --exclude node_modules --exclude bun.lock --exclude package.json --exclude app.json --exclude assets --exclude ios --exclude android --exclude .expo template/ .playground/demo/",
     "playground:verify": "bun run playground:sync && cd .playground/demo && bun run verify",
-    "types:check": "tsc --noEmit --incremental false",
+    "types:check": "tsrs --noEmit --fast",
     "dry": "bun run packages/create-react-agent/index.ts --dry-run",
     "format": "oxfmt --write --disable-nested-config .",
     "format:check": "oxfmt --check --disable-nested-config .",
@@ -26,6 +26,7 @@
     "@ashstack/fmt": "^0.4.0",
     "@types/bun": "1.4.5",
     "oxfmt": "0.80.0",
+    "tsrs": "7.1.0-beta.tsrs5",
     "typescript": "7.0.2"
   }
 }

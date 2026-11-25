@@ -30,9 +30,9 @@
     "legend-doctor": "0.6.4",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
     "react-compiler-marker": "0.2.0",
     "react-doctor": "0.9.23",
+    "tsrs": "7.1.0-beta.tsrs5",
     "typescript": "7.0.2"
   },
   "reanimated": {
