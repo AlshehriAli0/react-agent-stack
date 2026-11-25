@@ -71,6 +71,11 @@
       }
     }
   },
+  "_comment:overrides": "Keeps one copy of metro and metro-runtime, at the version @expo/metro pins, so the Worklets patches apply to the copy Metro runs. react-native accepts any 0.87.x, and without this some installs hoist a newer, unpatched one. Move these with patchedDependencies on every Expo SDK bump.",
+  "overrides": {
+    "metro": "0.87.1",
+    "metro-runtime": "0.87.1"
+  },
   "patchedDependencies": {
     "metro@0.87.1": "patches/metro@0.87.1.patch",
     "metro-runtime@0.87.1": "patches/metro-runtime@0.87.1.patch"
