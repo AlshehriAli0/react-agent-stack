@@ -2,7 +2,12 @@
 // call, both presentation orders.
 //
 //   bun run eval/scripts/judge.ts
-//   bun run eval/scripts/judge.ts --pairing=full,bare --marker=structure
+//   bun run eval/scripts/judge.ts --pairing=stack,full --marker=structure
+//   bun run eval/scripts/judge.ts --apps=<dir> --out=<file> --once   # one call, a smoke
+//
+// Three pairings: bare-stack is what the libraries buy, stack-full what the opinions
+// buy, and bare-full the whole difference, asked directly because two pairwise
+// preferences do not add. Both orders each, six markers: 36 calls.
 //
 // Both codebases are in one prompt, so the two 0-to-10 scores are given side by
 // side and a forced choice is still required. Scoring one codebase alone is what
@@ -15,11 +20,27 @@
 // scoring one dimension: measured correlation between consecutively scored
 // attributes is 0.979, against 0.315 for humans. ADR 0007.
 //
-// The judge is a different model from the builder. A model grading its own
-// output is the one bias this design removes for free.
+// The judge is from a different model family from the builder: Claude judging code
+// a GPT model wrote. Self-preference, a model favouring output from its own family, is
+// not a possible explanation for any verdict here.
+//
+// The CLI runs from an empty directory with no tools, no MCP server and project
+// settings only, so nothing but the prompt reaches the judge: not this repository's
+// instructions, not the operator's, and not the parked apps on disk, which would
+// give away which arm is which.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, relative, resolve } from "node:path";
 
 type Checks = {
   model: { judge: string };
@@ -28,8 +49,12 @@ type Checks = {
 
 const checks: Checks = JSON.parse(readFileSync(join(import.meta.dir, "..", "checks.json"), "utf8")) as Checks;
 const JUDGE = checks.model.judge;
-const APPS = join(import.meta.dir, "..", "apps");
-const OUT = join(import.meta.dir, "..", "runs", "judge.json");
+const option = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
+const APPS = resolve(option("apps") ?? join(import.meta.dir, "..", "apps"));
+const OUT = resolve(option("out") ?? join(import.meta.dir, "..", "runs", "judge.json"));
+// One order of the first pairing and marker only. For proving the invocation works,
+// never for a verdict.
+const ONCE = process.argv.includes("--once");
 
 // Everything that would let the judge recognise an arm rather than read its
 // code. Without this the judge is scoring "can I tell which one is the scaffold".
@@ -39,11 +64,13 @@ const TELLS = new Set([
   "DECISIONS.md",
   "README.md",
   "docs",
+  "agent-docs",
   ".claude",
   ".agents",
   ".cursor",
   ".codex",
   "tooling",
+  "scripts",
   "doctor.config.jsonc",
   "skills-lock.json",
   "node_modules",
@@ -154,7 +181,7 @@ const MARKER_OBSERVATIONS: Record<string, string[]> = {
 };
 
 // The codebases come first and the question last, so repeated calls over the same
-// pairing share a cacheable prefix. 14 calls over two large trees is most of the
+// pairing share a cacheable prefix. 36 calls over three large trees is most of the
 // cost of this eval: seven markers in both presentation orders.
 const promptFor = (first: string, second: string, marker: string) =>
   `${checks.judge.framing}
@@ -194,27 +221,45 @@ Answer with JSON and nothing else:
  "citation": {"codebase": 1 or 2, "file": "<path exactly as shown in the tree>", "construct": "<one identifier that appears in that file, nothing else: no prose, no parentheses, no description>"},
  "strongestPointForTheOther": "one sentence"}`;
 
+// The prompt goes in on stdin: two whole source trees are far past what an argument
+// can carry.
 const callOnce = async (prompt: string) => {
+  const cwd = mkdtempSync(join(tmpdir(), "ashstack-judge-"));
   const proc = Bun.spawn(
     [
       "claude",
       "-p",
-      prompt,
       "--model",
       JUDGE,
       "--setting-sources",
       "project",
       "--strict-mcp-config",
+      "--tools",
+      "",
+      "--no-session-persistence",
       "--output-format",
       "json",
     ],
-    { stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } }
+    {
+      cwd,
+      stdin: new Blob([prompt]),
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" },
+    }
   );
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   const code = await proc.exited;
+  rmSync(cwd, { recursive: true, force: true });
   if (code !== 0) throw new Error(`the CLI exited ${code}: ${stderr.slice(0, 300)}`);
 
-  const outer = JSON.parse(stdout) as { result?: string };
+  const outer = JSON.parse(stdout) as { result?: string; modelUsage?: Record<string, unknown> };
+  // The CLI reports which models answered. A judge that silently fell back to another
+  // model is not the pinned judge, and its verdict is not recorded.
+  const models = Object.keys(outer.modelUsage ?? {});
+  if (models.length > 0 && !models.some(m => m.startsWith(JUDGE))) {
+    throw new Error(`the answer came from ${models.join(", ")}, not ${JUDGE}`);
+  }
   const text = outer.result ?? "";
   const open = text.indexOf("{");
   const close = text.lastIndexOf("}");
@@ -371,16 +416,16 @@ const grounded = (answer: Answer, first: string, second: string) => {
   return { ok: true, why: "" };
 };
 
-const only = (name: string) => {
-  const hit = process.argv.find(a => a.startsWith(`--${name}=`));
-  return hit === undefined ? null : hit.slice(name.length + 3);
-};
+const pairingFilter = option("pairing");
+const markerFilter = option("marker");
 
-const pairingFilter = only("pairing");
-const markerFilter = only("marker");
-
-const pairings = checks.judge.pairings.filter(p => pairingFilter === null || p.join(",") === pairingFilter);
-const markers = checks.judge.markers.filter(m => markerFilter === null || m === markerFilter);
+const pairings = checks.judge.pairings
+  .filter(p => pairingFilter === null || p.join(",") === pairingFilter)
+  .slice(0, ONCE ? 1 : undefined);
+const markers = checks.judge.markers
+  .filter(m => markerFilter === null || m === markerFilter)
+  .slice(0, ONCE ? 1 : undefined);
+const ORDERS = ONCE ? 1 : 2;
 
 type Verdict = {
   pairing: string;
@@ -412,10 +457,12 @@ for (const pair of pairings) {
   const [left, right] = pair;
   if (left === undefined || right === undefined) continue;
   // Both orders, so a preference for whichever came first cancels out.
-  for (const [a, b] of [
-    [left, right],
-    [right, left],
-  ] as const) {
+  for (const [a, b] of (
+    [
+      [left, right],
+      [right, left],
+    ] as const
+  ).slice(0, ORDERS)) {
     for (const marker of markers) {
       const label = `${marker}, ${a} first`;
       let answer: Answer;
@@ -453,14 +500,14 @@ for (const pair of pairings) {
   }
 }
 
-mkdirSync(join(import.meta.dir, "..", "runs"), { recursive: true });
+mkdirSync(dirname(OUT), { recursive: true });
 const groundedCount = verdicts.filter(v => v.grounded).length;
 writeFileSync(
   OUT,
   JSON.stringify(
     {
       judge: JUDGE,
-      callsAttempted: pairings.length * 2 * markers.length,
+      callsAttempted: pairings.length * ORDERS * markers.length,
       callsAnswered: verdicts.length,
       callsFailed: failures,
       _failures:
@@ -475,7 +522,7 @@ writeFileSync(
   ) + "\n"
 );
 
-const attempted = pairings.length * 2 * markers.length;
+const attempted = pairings.length * ORDERS * markers.length;
 console.log(`\n${verdicts.length} of ${attempted} calls answered, written to ${relative(process.cwd(), OUT)}`);
 console.log(`grounded: ${groundedCount} of ${verdicts.length}\n`);
 for (const bad of verdicts.filter(v => !v.grounded)) {
