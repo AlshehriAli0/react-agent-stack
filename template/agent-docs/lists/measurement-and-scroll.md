@@ -80,11 +80,6 @@ buffer does without keeping the cost mounted the whole time.
 
 ## Layout
 
-`flex: 1` goes on `style`. `contentContainerStyle` is for padding inside the scrolled content.
-
-Putting the flex on `contentContainerStyle` gives a list that measures as zero height and renders nothing —
-a blank screen with no error, and one of the most common first-time failures.
-
 Padding at the bottom for a floating button or tab bar goes on `contentContainerStyle`, so the last row can
 scroll clear of it.
 

@@ -174,9 +174,6 @@ object, so everything cached beside it recomputes when any part of `router` chan
 useRouter()` keys it on `push`. That is granularity rather than a bailout — it will not fail the gate, and
 it is the difference between memoisation that holds and memoisation that never hits.
 
-Reanimated shared values need `.get()` and `.set()`, never `.value`, which reads as a mutation during
-render. The linter catches that one.
-
 ## Going deeper
 
 - Legend Doctor — <https://github.com/Genie-sa/legend-doctor>
