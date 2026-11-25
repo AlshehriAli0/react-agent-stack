@@ -18,6 +18,7 @@ transform, a parser. Screens and styling are verified by looking at them.
 - [Time and other ambient inputs](#time-and-other-ambient-inputs)
 - [Testing without a native runtime](#testing-without-a-native-runtime)
 - [Proving a test works](#proving-a-test-works)
+- [Tests that guard nothing](#tests-that-guard-nothing)
 - [Going deeper](#going-deeper)
 
 ## Running
@@ -51,7 +52,8 @@ Worth a test:
   true.
 
 Not worth a test: that a component renders, that a getter returns what was just set, that the type system is
-working.
+working. If another test already guards the behaviour, a second one is a copy that doubles the cost of every
+change to it.
 
 ## Shape
 
@@ -111,6 +113,36 @@ comparison, delete a line — and confirm the test goes red. Then put it back.
 
 This is the only way to catch a test that asserts on a value it also computed, or one whose subject is never
 actually invoked.
+
+## Tests that guard nothing
+
+A test is worth keeping when it changes only when the intended behaviour changes, and fails only when that
+behaviour regresses. Three kinds fail that test, and they get deleted rather than fixed:
+
+- **It depends on the past.** It asserts that removed code stays gone: a deleted feature, a module absent
+  from its old path. Bringing it back would be a decision, not a regression.
+- **It depends on nothing.** No change to the code can make it fail: it checks that React renders or a press
+  fires, it mocks the unit under test and asserts what the mock returns, or it asserts what the types
+  already guarantee.
+- **It depends on the implementation.** It changes whenever the code does, even when behaviour did not: the
+  expected value is computed with the same logic as the code, or it asserts private state, call order, or
+  which helper ran.
+
+```ts
+// computed the same way as the code, so a wrong formula still passes
+expect(applyDiscount(price, 0.2)).toBe(price - price * 0.2);
+// the number a caller expects
+expect(applyDiscount(100, 0.2)).toBe(80);
+
+// private state: breaks on a refactor, passes through a real bug
+expect(cart._items.length).toBe(1);
+// what a caller sees
+expect(cart.total()).toBe(book.price);
+```
+
+When a test like that also covers something a caller relies on, rewrite it against that behaviour instead of
+deleting the coverage. And when a test goes, so does any production code that only existed for it: a
+`_resetCacheForTests` export is a hole in the module's interface that nothing else should be able to call.
 
 ## Going deeper
 

@@ -103,11 +103,11 @@ Four separate contracts, and conflating them is what produces a chat that jumps:
 `true` enables both. `maintainScrollAtEnd` also takes `{ on: { dataChange, footerLayout, itemLayout } }` when
 only some of those should re-pin — a typing indicator appearing in the footer is `footerLayout`.
 
-`anchoredEndSpace` is **not** a prop on `LegendList` from `@legendapp/list/react-native` in v3.3.3; the type
-omits it and passing it fails typecheck. It exists on `KeyboardAwareLegendList` from
-`@legendapp/list/keyboard` and on `AnimatedLegendList` from `@legendapp/list/reanimated`. For a chat with a
-composer, that keyboard entrypoint is the intended path — it also brings `useKeyboardChatComposerInset` and
-`useKeyboardScrollToEnd`. Otherwise reserve the space with bottom padding on `contentContainerStyle`.
+`anchoredEndSpace` keeps an item anchored to the top of the viewport by adding trailing space when the
+content below it is too short to scroll it there: the question you just sent stays at the top while the
+answer streams in under it. It is a prop on `LegendList` itself. For a chat with a composer, use `KeyboardAwareLegendList`
+from `@legendapp/list/keyboard` instead: it drives that space from the keyboard and also brings
+`useKeyboardChatComposerInset` and `useKeyboardScrollToEnd`.
 
 An inverted list is not needed for any of this, and inverting brings its own problems with gestures,
 accessibility ordering and shadows.
