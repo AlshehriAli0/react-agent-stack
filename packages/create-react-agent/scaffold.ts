@@ -24,7 +24,8 @@ export const CREATE_EXPO_APP = "create-expo-app@5.0.0";
 
 // Reviewed releases for Expo 58 / React Native 0.88. Expo checks the native
 // packages and registers their config plugins; the versions do not float.
-const STACK_PACKAGES = [
+// Exported because the eval's stack arm installs exactly this list.
+export const STACK_PACKAGES = [
   "react-native-unistyles@3.9.0",
   "react-native-nitro-modules@0.37.2",
   "@legendapp/state@3.0.0-next.1",
@@ -45,13 +46,14 @@ const STACK_PACKAGES = [
 ];
 
 // Everything the default template ships to demonstrate itself. All of it is
-// replaced by ours or by nothing.
+// replaced by ours or by nothing. Exported because the eval's probe counts these
+// removals as part of what separates the full arm from the stack arm.
 //
 // The asset entries matter as much as the code ones: `app.json` references
 // icon.png, splash-icon.png, favicon.png, the three android-icon layers and
 // expo.icon, so those stay. Everything else under assets/ is artwork for the
 // demo screens that have just been deleted.
-const DEMO_PATHS = [
+export const DEMO_PATHS = [
   "src/components",
   "src/hooks",
   "src/constants",

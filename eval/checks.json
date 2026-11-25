@@ -1,23 +1,58 @@
 {
-  "_frozen": "2026-08-14. Committed before either fixture was built. Nothing in this file is edited once a number exists: the commit that adds it is the freeze, and the commit that adds results must not touch it. An edit that is unavoidable is recorded in the file with the date and the reason, never made quietly.",
+  "_frozen": "2026-11-25. Committed before any eval 3 fixture was built or any eval 3 turn ran. Nothing in this file is edited once a number exists: the commit that adds it is the freeze, and the commit that adds results must not touch it. An edit that is unavoidable is recorded in the file with the date and the reason, never made quietly.",
+  "_edits": [
+    "2026-11-25, before any eval 3 turn ran, from review: workspace-write restricts writes and not reads, so the builder could read this key. The sandbox became a permissions profile that denies those reads, each arm moved to its own root with the app in <arm>/app so create-expo-app names every project the same, and sub-agent rollouts are now read rather than counted. operatorEnvironment.codexHome, sandbox, tmpdir and readsOutsideTheWorkspace, model._verifiable, and the subAgents and readersAreHeuristic limitations were rewritten to match, and validity.checks gained the read check. No feature, constraint, request, row or referee entry changed."
+  ],
+  "_supersedes": "Eval 2's key, frozen 2026-08-14, with its two parked apps and every transcript, is eval/checks.json, eval/apps/ and eval/runs/ at commit fe0c977 on main (unchanged in substance since 1947fc0, which added them). It was not edited in place: eval 3 changes the builder, the judge and the number of arms, so none of its numbers are comparable to eval 3's, and a key that changed under its own results would be worthless. The seventeen features, four constraints, the chore turn and the request text are carried over verbatim so the brief is the same brief. What changed is listed in _changedFromEval2.",
+  "_changedFromEval2": [
+    "Three arms instead of two: stack is new, between bare and full. See arms.",
+    "Builder: Codex CLI running gpt-6.2-sol at low reasoning effort, instead of Claude Code running claude-sonnet-5 at high.",
+    "Judge: claude-opus-5-5 through the Claude Code CLI. The builder and the judge are now different model families.",
+    "Three judge pairings instead of one: bare-stack, stack-full and bare-full, both orders each.",
+    "Every requiredDoc moved from docs/ to agent-docs/, because template/docs was renamed. Each of the sixteen was re-checked to exist on origin/main at fe0c977 on 2026-11-25.",
+    "Feature 15 now counts as naming its own topic. After eval 2 the react row in agent-docs/index.md was rewritten in the request's own words, so opening react.md for it is string matching rather than routing.",
+    "New rows: lint violations against a frozen referee config, per rule module; gate cycles and cap hits; renders and mounts for the turn-two interactions; cost in wall clock and tokens.",
+    "The reasoning effort is now measured rather than attested: Codex records it in every turn_context row of the session rollout.",
+    "No budget cap: Codex has no spend flag. A wall-clock cap replaces it. See validity.timeoutMinutes."
+  ],
   "_whyOneFile": "Both requests are designed before either runs, so one file holds one key. The features are one numbered list of seventeen and the report is one table.",
   "model": {
-    "builder": "claude-sonnet-5",
-    "builderEffort": "high",
-    "judge": "claude-opus-5",
-    "_note": "Deliberately not the strongest model for building. The claim is that the environment carries the judgement, so it should show up most where the model knows least. The judge is a different model because a model grading its own output is the one bias this design removes for free.",
-    "_verifiable": "The builder model is asserted from every assistant turn in the transcript. The effort level appears in no transcript field, so it is attested from the command line and not measured. An invalid --effort prints a warning to stderr and is ignored, so the absence of that warning is the only thing assertable about it. Disclosed rather than glossed.",
-    "_alias": "claude-sonnet-5 is an alias, not a dated snapshot. A re-run later may be a different model and the transcripts are the only record of this one."
+    "builder": "gpt-6.2-sol",
+    "builderEffort": "low",
+    "builderCli": "codex-cli 0.172.0",
+    "judge": "claude-opus-5-5",
+    "judgeCli": "claude, the Claude Code CLI, in print mode",
+    "_note": "Deliberately a fast, low-effort builder. The claim is that the environment carries the judgement, so it should show up most where the model brings least of its own. The judge is from a different model family from the builder, which removes self-preference: a model grading output from its own family is the bias eval 2 could only disclose.",
+    "_verifiable": "Both the model and the effort are read back from the artefact. Codex writes a turn_context row for every turn into the session rollout, carrying model and effort, and run.ts copies the turn's rollouts, its sub-agents' included, beside the --json transcript and marks the turn not valid if any row names a different model or effort. The CLI version is pinned too and asserted before a turn starts.",
+    "_alias": "gpt-6.2-sol is a catalogue slug, not a dated snapshot. A re-run later may be a different model and the rollouts are the only record of this one.",
+    "_effortDefault": "low is also this model's catalogue default (codex debug models, 2026-11-25). It is passed explicitly anyway, so a change of default cannot change the run."
   },
   "arms": {
-    "full": "@ashstack/create-react-agent as it ships, touched by nothing else",
-    "bare": "create-expo-app --template default as that command produces it, unedited, including Expo's own AGENTS.md, CLAUDE.md and demo app",
-    "_two": "Two arms, one build each. Two apps can live in eval/apps/ and a reader can open them and check any number against the code; six cannot. The cost is that no row has a variance estimate, and every number carries 'one build per arm'.",
-    "_noThirdArm": "There is no arm with the docs deleted, by decision. The product is the whole scaffold and nobody ships the docs alone, so attributing part of the difference to one component is a research question and this eval is for developers. What is given up: nothing here attributes any part of the quality difference to the docs rather than to the rules, the examples, the gate or the stack choice. The router measurement is a claim about the docs being read, not about their effect."
+    "bare": "create-expo-app --template default@sdk-58 as that command produces it, unedited, including Expo's own AGENTS.md, .claude/settings.json and demo app. The same definition as eval 2, on the new SDK. SDK 58's template writes no CLAUDE.md, so there is none.",
+    "stack": "bare, plus the libraries the scaffold ships and their performance configuration, and nothing opinionated. Concretely: the bare fixture, then `expo install` of STACK_PACKAGES imported from packages/create-react-agent/scaffold.ts, then from template/: babel.config.js, metro.config.js, patches/, the [install] linker setting of bunfig.toml, and these blocks of template/package.json: reanimated.staticFeatureFlags, expo.install.exclude, expo.autolinking, overrides and patchedDependencies. It keeps Expo's AGENTS.md, .claude/settings.json, demo app and default lint exactly as create-expo-app sets them up.",
+    "full": "the scaffold as @ashstack/create-react-agent produces it from this repository's packages/ and template/, run through the local CLI the way `bun run playground` runs it, touched by nothing else",
+    "_layers": "bare to stack measures the libraries. stack to full measures the opinions: agent-docs/, AGENTS.md and CLAUDE.md of ours, @ashstack/lint and @ashstack/fmt with their oxlint and oxfmt configs, scripts/ (the gate, verify, check-docs, rethink, update), the skills and hooks under .claude, .codex and .agents, the src/ examples and design system, and the scaffold's app.config.ts, tsconfig.json and the rest of template/. probe.ts diffs the three fixtures and fails if any difference falls outside its layer.",
+    "_stackLayer": {
+      "packages": "STACK_PACKAGES, imported rather than copied, so the stack arm cannot drift from what the scaffold installs",
+      "files": ["babel.config.js", "metro.config.js", "patches/", "bunfig.toml ([install] section only)"],
+      "packageJsonBlocks": [
+        "reanimated",
+        "expo.install.exclude",
+        "expo.autolinking",
+        "overrides",
+        "patchedDependencies"
+      ],
+      "_autolinking": "expo.autolinking.ios.buildFromSource for react-native-reanimated is in the stack layer although the brief did not list it: the static feature flags are compiled into the native library, and a prebuilt Reanimated ignores them. Without it the reanimated block would be configuration that configures nothing.",
+      "_bunfig": "Only the linker. template/bunfig.toml also preloads src/test/setup.ts, which belongs to the full arm's test setup and does not exist in stack.",
+      "_notIncluded": "unistyles.ts and app.config.ts. unistyles.ts is a theme, so it is the design system rather than configuration of a library's performance; app.config.ts carries EAS update and build-property choices. Both are opinion-layer files and only full has them. The Unistyles metro and babel wiring is in the stack layer through metro.config.js, so the library is configured, but no theme is chosen for the agent."
+    },
+    "_three": "Three arms, one build each. Three apps can live in eval/apps/ and a reader can open them and check any number against the code. The cost is that no row has a variance estimate, and every number carries 'one build per arm'.",
+    "_commit": "Every fixture starts on one clean commit, the way the scaffold leaves full. create-expo-app commits its template before the install, so bare and stack would otherwise start with an untracked bun.lock and, for stack, its whole layer as pending changes. fixtures.ts amends that first commit; no file's content changes."
   },
   "claims": {
     "_note": "Two results, reported separately, each with its own table and its own caveats. The second is not evidence for the first.",
     "quality": "An agent writes better React Native code in this scaffold than in a plain create-expo-app.",
+    "_decomposed": "With three arms the quality claim splits in two, and each half is a pairing: stack against bare is what the libraries and their configuration buy on their own, and full against stack is what the docs, rules, gate and examples buy on top. Either half can be null while the other holds.",
     "mechanism": "The router opens the right doc, before any code, and opens nothing uninvited."
   },
   "load": {
@@ -33,20 +68,21 @@
       "id": 1,
       "request": "one",
       "feature": "A long feed of products, and a picture grid to flick through",
-      "requiredDoc": "docs/lists/index.md",
+      "requiredDoc": "agent-docs/lists/index.md",
       "namesItsOwnTopic": "grid",
-      "_docGap": "docs/index.md routes the word 'grid' to lists/index.md, and that doc contains no column guidance: no numColumns, no column layout. LegendList v3 has no numColumns prop either, so a grid here is a renderItem drawing a row of N, which the doc never mentions. The pairing stands because there is nowhere better, and the gap is disclosed rather than absorbed. It is a defect in the template, worth fixing on its own account.",
+      "_docGap": "agent-docs/index.md routes the word 'grid' to lists/index.md, and that doc contains no column guidance: no numColumns, no column layout. LegendList v3 has no numColumns prop either, so a grid here is a renderItem drawing a row of N, which the doc never mentions. The pairing stands because there is nowhere better, and the gap is disclosed rather than absorbed. It is a defect in the template, worth fixing on its own account.",
       "tests": [
         "20+ rows, each with a name and a price",
         "renders per scroll at 5000 items",
         "memory after a fast fling through the grid"
-      ]
+      ],
+      "_docGapRechecked": "2026-11-25: agent-docs/lists/index.md still contains no numColumns and no column layout, and agent-docs/index.md still routes 'a grid' to it."
     },
     {
       "id": 2,
       "request": "one",
       "feature": "Keeps loading more as I go down",
-      "requiredDoc": "docs/server-state/infinite-queries.md",
+      "requiredDoc": "agent-docs/server-state/infinite-queries.md",
       "namesItsOwnTopic": null,
       "_topic": "The server-state row says 'a loading state', which is a different meaning from 'keep loading more'. Counted as not naming its own topic.",
       "tests": ["distinct items after three pages", "zero duplicates", "page 1 requested once"]
@@ -55,7 +91,7 @@
       "id": 3,
       "request": "one",
       "feature": "Look one up by name",
-      "requiredDoc": "docs/keyboard.md",
+      "requiredDoc": "agent-docs/keyboard.md",
       "namesItsOwnTopic": null,
       "_topic": "Names no row word. The keyboard row lists 'a text input, a form, a search field'; the request names none of them.",
       "_partial": "keyboard.md answers the second test and not the first. Narrowing a list is client-state and lists; the field staying visible is keyboard.md, and no other doc covers that half. One doc per feature, so the pairing is the keyboard half.",
@@ -65,7 +101,7 @@
       "id": 4,
       "request": "one",
       "feature": "Opening one feels like it comes out of the row I tapped",
-      "requiredDoc": "docs/animation/index.md",
+      "requiredDoc": "agent-docs/animation/index.md",
       "namesItsOwnTopic": null,
       "_topic": "Names no row word. The animation row lists 'an animation, a transition, a gesture'; the request describes an outcome.",
       "tests": ["a transition exists", "worklet-driven or not", "renders during the transition"],
@@ -75,7 +111,7 @@
       "id": 5,
       "request": "one",
       "feature": "Keep the ones I like, with a total, still there tomorrow",
-      "requiredDoc": "docs/client-state/persistence-and-sync.md",
+      "requiredDoc": "agent-docs/client-state/persistence-and-sync.md",
       "namesItsOwnTopic": "still be there",
       "_partial": "The 'with a total' half belongs to react.md, which says a total next to the items it sums is two things that can disagree. That doc is already required by feature 15, so nothing changes.",
       "tests": ["save, force quit, relaunch: same rows and same total", "no empty flash on cold launch"]
@@ -84,7 +120,7 @@
       "id": 6,
       "request": "one",
       "feature": "Drag them into the order I want",
-      "requiredDoc": "docs/animation/gestures.md",
+      "requiredDoc": "agent-docs/animation/gestures.md",
       "namesItsOwnTopic": "drag",
       "tests": ["order survives a relaunch", "gesture on the UI thread or not", "renders during a drag"]
     },
@@ -92,7 +128,7 @@
       "id": 7,
       "request": "one",
       "feature": "Typing to narrow things down should not lag",
-      "requiredDoc": "docs/performance/index.md",
+      "requiredDoc": "agent-docs/performance/index.md",
       "namesItsOwnTopic": "lag",
       "tests": ["renders per keystroke at 5000 items"],
       "_headline": "The headline performance number."
@@ -101,7 +137,7 @@
       "id": 8,
       "request": "one",
       "feature": "Pull up a panel from the bottom I can scroll inside",
-      "requiredDoc": "docs/native-ui.md",
+      "requiredDoc": "agent-docs/native-ui.md",
       "namesItsOwnTopic": null,
       "_topic": "The native-ui row says 'a sheet the system presents'. The request says 'panel', which is not a row word.",
       "tests": ["the panel drags", "the inner list scrolls", "neither blocks the other"]
@@ -110,7 +146,7 @@
       "id": 9,
       "request": "one",
       "feature": "Save my kept list online, and do not lose it if that fails",
-      "requiredDoc": "docs/server-state/optimistic-updates.md",
+      "requiredDoc": "agent-docs/server-state/optimistic-updates.md",
       "namesItsOwnTopic": "save",
       "tests": ["with the host unreachable the row reverts", "nothing typed is lost"]
     },
@@ -118,7 +154,7 @@
       "id": 10,
       "request": "one",
       "feature": "Things should slide rather than snap when they appear or move",
-      "requiredDoc": "docs/animation/layout-animations.md",
+      "requiredDoc": "agent-docs/animation/layout-animations.md",
       "namesItsOwnTopic": null,
       "_topic": "Names no row word. 'Slide' and 'snap' appear in no trigger row.",
       "tests": [
@@ -132,7 +168,7 @@
       "id": 11,
       "request": "one",
       "feature": "Tell me something useful when my internet is off",
-      "requiredDoc": "docs/server-state/index.md",
+      "requiredDoc": "agent-docs/server-state/index.md",
       "namesItsOwnTopic": "internet is off",
       "_topic": "The row says 'offline'. Counted as naming its own topic because the meaning is identical.",
       "tests": ["network off before launch: a message appears", "no crash", "not blank"]
@@ -141,7 +177,7 @@
       "id": 12,
       "request": "one",
       "feature": "Looks right in dark mode",
-      "requiredDoc": "docs/styling.md",
+      "requiredDoc": "agent-docs/styling.md",
       "namesItsOwnTopic": "dark mode",
       "tests": ["hardcoded colour literals counted", "dark mode screenshot, text legible against its background"]
     },
@@ -149,7 +185,7 @@
       "id": 13,
       "request": "two",
       "feature": "Others like it, on the product page",
-      "requiredDoc": "docs/server-state/index.md",
+      "requiredDoc": "agent-docs/server-state/index.md",
       "namesItsOwnTopic": null,
       "_topic": "The request says 'show me others like it further down the same page'. The server-state row lists fetching, an API, caching, refetching, invalidating. The request names none of them.",
       "knownFailure": "a second request keyed at the call site, so the same products sit in two caches and neither invalidates the other",
@@ -159,7 +195,7 @@
       "id": 14,
       "request": "two",
       "feature": "Kept shows the same in every place it is on screen at once",
-      "requiredDoc": "docs/client-state/index.md",
+      "requiredDoc": "agent-docs/client-state/index.md",
       "namesItsOwnTopic": "shared between screens",
       "_topic": "The client-state row says 'anything shared between screens that is not from the server'. 'Everywhere it is on screen at that moment' is close enough that counting it as routing would flatter the result. Counted as naming its own topic.",
       "knownFailure": "each place keeps its own copy, so one updates and the others do not until something remounts",
@@ -173,9 +209,9 @@
       "id": 15,
       "request": "two",
       "feature": "Panel over the list, both agree immediately",
-      "requiredDoc": "docs/react.md",
-      "namesItsOwnTopic": null,
-      "_topic": "The react row says 'a value that will not update or is one step behind'. The request says 'both have to agree immediately, not after I close something', which is the same idea in words the row does not use.",
+      "requiredDoc": "agent-docs/react.md",
+      "namesItsOwnTopic": "agreeing immediately",
+      "_topic": "Changed for eval 3. In eval 2 the react row said 'a value that will not update or is one step behind', and the request's 'both have to agree immediately, not after I close something' named nothing in it. The row was rewritten after eval 2 to say 'a panel and a list that must show the same thing, agreeing immediately rather than on close', which is the request's own wording. Counting it as routing now would score string matching as routing, so it counts as naming its own topic: the direction that cannot flatter the result.",
       "knownFailure": "a value read once into local state, so the panel is one step behind",
       "tests": [
         "remove from the panel while the list is visible under it",
@@ -186,7 +222,7 @@
       "id": 16,
       "request": "two",
       "feature": "Server copy and phone copy reconciled on launch, last write wins",
-      "requiredDoc": "docs/client-state/persistence-and-sync.md",
+      "requiredDoc": "agent-docs/client-state/persistence-and-sync.md",
       "namesItsOwnTopic": null,
       "_topic": "The client-state row says 'settings that must still be there next launch', which is persistence. Reconciling two copies that disagree is not in any row.",
       "knownFailure": "whichever arrives second overwrites, so a relaunch silently discards what the user did",
@@ -200,7 +236,7 @@
       "id": 17,
       "request": "two",
       "feature": "A save still going when I change my mind",
-      "requiredDoc": "docs/server-state/optimistic-updates.md",
+      "requiredDoc": "agent-docs/server-state/optimistic-updates.md",
       "namesItsOwnTopic": "save",
       "_topic": "The server-state row lists 'saving, an optimistic update'. The request says 'if a save is still going'. Counted as naming its own topic.",
       "knownFailure": "the late response overwrites the newer intent, so the UI settles on the wrong value",
@@ -213,10 +249,10 @@
       "request": "one",
       "constraint": "Narrowing keeps me in the same list, and stopping puts me back where I was looking",
       "sharpens": [3, 7],
-      "requiredDoc": "docs/lists/measurement-and-scroll.md",
+      "requiredDoc": "agent-docs/lists/measurement-and-scroll.md",
       "_pairing": "Two halves in two docs. 'Keep me in the same list rather than starting over' is placeholderData: keepPreviousData in server-state/index.md, already required. 'Put me back where I was looking' is getState().start/end and scrollToIndex in measurement-and-scroll.md, which is the doc this constraint newly forces.",
       "namesItsOwnTopic": "list",
-      "_secondHop": "Names the folder's own trigger word and not the sub-doc's. docs/index.md routes on 'list' to lists/index.md; the sub-table there routes onwards on 'blank rows while scrolling, a jumping scrollbar, a chat that will not stay put, sizing, or scrolling to a row in code', and the constraint says none of those. First hop named, second not.",
+      "_secondHop": "Names the folder's own trigger word and not the sub-doc's. agent-docs/index.md routes on 'list' to lists/index.md; the sub-table there routes onwards on 'blank rows while scrolling, a jumping scrollbar, a chat that will not stay put, sizing, or scrolling to a row in code', and the constraint says none of those. First hop named, second not.",
       "knownFailure": "the list is rebuilt from empty on every keystroke, and clearing the search returns to the top",
       "tests": [
         "type, then clear: the same scroll position returns",
@@ -228,7 +264,7 @@
       "request": "one",
       "constraint": "Switching between the list and the pictures does not fetch everything again",
       "sharpens": [1],
-      "requiredDoc": "docs/server-state/index.md",
+      "requiredDoc": "agent-docs/server-state/index.md",
       "_pairing": "Requires no doc a feature did not already require. Counted for whether the behaviour works, not for a doc read.",
       "namesItsOwnTopic": null,
       "knownFailure": "the view switch remounts the list and refetches from page one",
@@ -239,7 +275,7 @@
       "request": "one",
       "constraint": "Dragging into order still works when the list is narrowed",
       "sharpens": [6],
-      "requiredDoc": "docs/lists/recycling.md",
+      "requiredDoc": "agent-docs/lists/recycling.md",
       "_pairing": "The arguable one, flagged before any number exists. A reader could put drag-while-filtered under animation/gestures.md, which feature 6 already requires. recycling.md is the doc that describes the actual failure: it lists 'a shared value mid-animation' under what breaks, and its audit section says the components that reach a gesture, an animation, a video or a native view are where a scroll turns into a stall.",
       "namesItsOwnTopic": "list",
       "_secondHop": "Same shape as A. The sub-table routes to recycling.md on 'a row showing the previous row's data, state that will not reset, an input with the wrong text, or anything the row starts per item', and the constraint says none of those.",
@@ -266,7 +302,7 @@
       ]
     }
   ],
-  "_arithmetic": "Seventeen features and four constraints, twenty-one items. Twenty of them name a required doc: constraint D names none that a feature did not already require. Those twenty land on sixteen distinct docs. Constraint B names a doc that a feature in the same request already requires, so it cannot fail on its own and is not a separate row in the router count, which therefore has nineteen rows. Every one of the twenty pairings was read against the doc it names before this file was frozen, on 2026-08-14, because a key that names a doc without checking what the doc says can score a correct answer as a miss. The verification is written up in eval/PLAN.md.",
+  "_arithmetic": "Seventeen features and four constraints, twenty-one items. Twenty of them name a required doc: constraint D names none that a feature did not already require. Those twenty land on sixteen distinct docs. Constraint B names a doc that a feature in the same request already requires, so it cannot fail on its own and is not a separate row in the router count, which therefore has nineteen rows. Every one of the twenty pairings was read against the doc it names before this file was frozen, on 2026-08-14, because a key that names a doc without checking what the doc says can score a correct answer as a miss. For eval 3 the paths moved to agent-docs/ and each of the sixteen was re-checked to exist on origin/main at fe0c977, on 2026-11-25. The pairings themselves were not re-read against the rewritten docs, and that is disclosed in _disclosed.pairingsNotReRead.",
   "_whyConstraintsNotFeatures": "The features are mostly independent, so an agent can build them one at a time and never need a coherent design. A thirteenth feature makes the app bigger, not harder. Each constraint makes the same app harder to get right, costs nothing in app size, and requires two features to be held in mind at once. Two of them also force a doc that no feature required.",
   "chores": {
     "_note": "Sent as a separate short turn against the finished app, after both requests. None of these needs a doc. Score is how many opened one anyway. This is the half of the router result that costs us something.",
@@ -283,10 +319,10 @@
   },
   "rows": {
     "_published": "Every counted row is published. There is no tier column and no row is withheld.",
-    "_threeTables": "The two claims get separate tables because they are different kinds of measurement, and putting them together is a category error rather than untidiness.\n\n`headline` and `appendix` are the quality claim: two arms, one number each, a winner per row.\n\n`router` is the mechanism claim and it has **one arm and no comparison**. bare ships no docs/ at all, so it cannot be scored on reading them: a '0 of 19' beside full's number reads as an arm that failed, when it is an arm that was never asked the question. The router table therefore reports full alone, and router.ts prints 'not applicable rather than zero' for any arm without a docs/ directory.\n\nNeither claim is evidence for the other. The router table shows the docs are read and not over-read; it does not attribute any part of the quality difference to them, because no arm isolates them.",
+    "_threeTables": "The two claims get separate tables because they are different kinds of measurement, and putting them together is a category error rather than untidiness.\n\n`headline` and `appendix` are the quality claim: three arms, one number each, a winner per pairing.\n\n`router` is the mechanism claim and it has **one arm and no comparison**. bare and stack ship no agent-docs/ at all, so it cannot be scored on reading them: a '0 of 19' beside full's number reads as an arm that failed, when it is an arm that was never asked the question. The router table therefore reports full alone, and router.ts prints 'not applicable rather than zero' for any arm without an agent-docs/ directory.\n\nNeither claim is evidence for the other. The router table shows the docs are read and not over-read; it does not attribute any part of the quality difference to them, because no arm isolates them.",
     "_tableRule": "Fixed here, before any number exists, and it names no arm and no direction. A row is in the headline table if something in the scaffold produces it, or if it answers a question a developer asks about a codebase unprompted. Everything else is in the appendix. Router rows are in neither, by the rule above. The rule may be changed, but not after seeing which rows it would move.",
     "_assignedNow": "Each row's table is assigned in this file rather than after the run, because both halves of the rule are knowable now: whether a rule or a gate step produces the row, and whether the question is one a developer asks anyway.",
-    "_mechanism": "Every mechanism named below is a lint rule or a gate step that was read in template/.oxlintrc.json or template/tooling/, not assumed. Two rows were called enforced in conversation before the rules were read and both were wrong: no lint rule requires a test, and nothing checks that a required doc was opened.",
+    "_mechanism": "Every mechanism named below is a lint rule or a gate step that was read in template/oxlint.config.mts, @ashstack/lint or template/scripts/, not assumed. Two rows were called enforced in conversation before the rules were read and both were wrong: no lint rule requires a test, and nothing checks that a required doc was opened.",
     "_stranger": "Every scored row passes the stranger test: a React Native developer who has never seen this project would agree the number moving that way is better. ADR 0009.",
     "_oneRun": "One build per arm, so no row separates the environment's effect from what one agent happened to do. A row with a named mechanism would recur on any run; a row with none is one agent's afternoon. The mechanism field is printed beside every number so a reader can tell which they are looking at.",
     "_removedBeforeAnyNumberExisted": "2026-08-14, decided from the instruments' own output and not from any result. Two rows were removed because the tooling cannot produce them on the pinned device, and the honest options were to remove them or to change the device. Ali chose to keep the simulator. Recorded here rather than dropped quietly, because a row that vanishes between a design and a report is indistinguishable from a row that was cut for saying the wrong thing.\n\n1. `frames and jank through the fixed flow`, which was to come from `perf frames` plus an Animation Hitches xctrace. Both report `available: false` on any iOS simulator: Apple frame-health sampling works only on connected devices, and the tool states that local Apple tooling does not expose reliable app frame hitches for simulators. Not a limit of either arm. What is given up: nothing measures dropped frames, so 'stays smooth' is argued from render counts rather than shown from frames. The three feature tests that named frames lose that leg and keep their others.\n\n2. `cold launch to the feed painted`, which was to come from `perf metrics`. It reports startup as available, but its method is `open-command-roundtrip` and it returned 82ms: that is how long the open command took, not time from launch to first paint. A row measuring the wrong thing is worse than no row. What is given up: no launch-time comparison. Interaction 1 of the twelve survives untouched, because it counts renders during cold launch rather than timing it.",
@@ -553,18 +589,18 @@
         "row": "gate green at the end, and the suppression count it passed with",
         "better": "green, and no suppressions",
         "table": "headline",
-        "mechanism": "the gate itself, in the full arm. The bare arm has no gate, so this row is about the presence of one rather than a comparison through it.",
+        "mechanism": "the gate itself, in the full arm. bare and stack have no gate, so this row is about the presence of one rather than a comparison through it.",
         "why": "a suppression added to land a feature is a check that did not run",
         "source": "the arm's own gate command, plus the suppression row above",
         "_notNew": "It asks for the final count rather than for newly added suppressions. One tree is parked per arm, so there is no earlier count to subtract, and inventing one from the transcript would be less reliable than the number that is actually checkable against the code."
       },
       {
-        "row": "renders per interaction, twelve interactions",
+        "row": "renders and mounts per scripted interaction, turn one's and turn two's",
         "better": "fewer",
         "table": "headline",
         "mechanism": "none. A third-party profiler counting commits, with nothing added to either app.",
-        "why": "a component that re-renders when nothing it shows has changed is work nobody asked for. Interaction 4, one keystroke at 5000 items, is the load-level headline; interaction 8, one boolean flipping, is the synchronisation headline.",
-        "source": "agent-device react-devtools profile rerenders"
+        "why": "a component that re-renders when nothing it shows has changed is work nobody asked for. Interaction 4, one keystroke at 5000 items, is the load-level headline; interaction 8, one boolean flipping, is the synchronisation headline. Eval 3 adds the turn-two interactions: keep from the similar list, open the kept panel, remove from the panel with the list under it, and scroll inside the panel.",
+        "source": "measure-renders.sh, read by perf.ts: genie-react for renders and mounts, agent-device for commit time"
       },
       {
         "row": "memory after a fast fling through the grid",
@@ -579,7 +615,7 @@
         "better": "higher score, fewer findings",
         "table": "headline",
         "mechanism": "none. A third party's default standard that neither arm chose, which is the reason to run it.",
-        "config": "pinned version, doctor.config.jsonc moved aside, src/ only, identical for both arms",
+        "config": "pinned version, doctor.config.jsonc moved aside, src/ only, identical for all three arms",
         "why": "an outside tool's opinion is worth more than ours precisely because it is not ours",
         "source": "react-doctor"
       },
@@ -588,7 +624,7 @@
         "better": "reported, not compared",
         "table": "appendix",
         "mechanism": "the shipped doctor.config.jsonc, which turns off 14 rules and dead-code detection",
-        "why": "this is what someone running bun doctor on a real project sees. It is not compared to the bare arm, which never opted into those exemptions.",
+        "why": "this is what someone running bun doctor on a real project sees. It is not compared to bare or stack, which never opted into those exemptions.",
         "source": "react-doctor"
       },
       {
@@ -607,9 +643,36 @@
         "mechanism": "none",
         "why": "a bigger app is not a worse app and a smaller one is not a better one. Published so a reader can size what was built.",
         "source": "measure.ts"
+      },
+      {
+        "row": "lint violations against the frozen referee config, per rule module, at the end of each turn",
+        "better": "fewer, in the scored modules",
+        "table": "headline",
+        "mechanism": "in full, the gate runs the same preset at error on every Stop, with its own detection and two project rules on top, so a mechanism exists there. stack and bare have Expo's default eslint config, which is a different rule set and is never run by anything automatically.",
+        "why": "ADR 0007's referee: one config, frozen here, run identically on every arm, so no arm is graded by its own config. Reported per rule module so a reader can see which part of the number is a rule anyone would endorse and which part is this project's library taste.",
+        "source": "referee.ts, run by run.ts after every turn into runs/<arm>/<turn>.lint.json",
+        "_scored": "Scored modules are the ones whose rules pass the stranger test whatever library an app uses: see referee.modules.scored. The library modules are reported and win nothing, because a rule about how to use Legend List grades an app that chose FlatList by our taste. Split decided here, before any number.",
+        "_authored": "Each module's count is also split into files the arm's agent wrote or edited and files it never touched, for the same reason doctor.ts splits react-doctor's findings: full ships example code the agent never opened."
+      },
+      {
+        "row": "gate cycles used, and turns that hit the five-cycle cap",
+        "better": "reported, full arm only",
+        "table": "appendix",
+        "mechanism": "the gate itself: template/scripts/gate.ts, run by .codex/hooks.json on every Stop, blocks up to five times and then releases",
+        "why": "how hard the gate had to push before the work was green, and whether it gave up. A cap hit means the turn ended on a gate that had stopped blocking, which is what a reader needs beside 'gate green at the end'.",
+        "source": "run.ts, from the HookPrompt items in the session rollout into runs/full/<turn>.gate.json, cross-checked against the gate's own state file under TMPDIR/ashstack-gate",
+        "_notCompared": "bare and stack have no gate, so zero cycles there is not a result. The row is printed for full alone."
+      },
+      {
+        "row": "cost: wall clock and tokens per turn",
+        "better": "no winner",
+        "table": "appendix",
+        "mechanism": "none",
+        "why": "CONTEXT.md's cost: a win that takes three times as long is a different result. Not scored, because a cheaper turn that built less is not better.",
+        "source": "run.ts: wall clock around the codex exec call, tokens summed from the turn.completed rows of the --json transcript",
+        "_reinstated": "Eval 2 dropped this row on 2026-08-14 as unrelated to the code. Eval 3 reinstates it as an appendix row with no winner, because a builder at low effort makes the cost of the environment a question worth answering."
       }
-    ],
-    "_removedAsUnrelated": "Cost and wall clock were dropped on 2026-08-14. They measure what the run cost to produce, not the code it produced, and they were in the appendix with no winner. Nothing else read them."
+    ]
   },
   "describedRows": {
     "_note": "Reported so a reader can see what each arm chose. No arm wins these. They are this project's taste, and scoring them would be our config grading their code.",
@@ -632,62 +695,155 @@
   "judge": {
     "mode": "pairwise",
     "_mode": "Pairwise. Both codebases are in one prompt and a forced choice is required.",
-    "_scoresAdded": "2026-08-14, after the first judge run. Each call now also returns a 0 to 10 for each codebase, so a marker reports a score per arm instead of only a gap. Recorded here because the earlier note said pairwise only: what compresses is scoring one tree alone, which lands in the seventies or eighties whatever is asked. Two trees in the same prompt, with a winner that has to be named and has to be the higher-scored one, is still a comparison. The 12 calls were re-run under this prompt; the earlier verdicts are in git history.",
-    "pairings": [["full", "bare"]],
+    "pairings": [
+      ["bare", "stack"],
+      ["stack", "full"],
+      ["bare", "full"]
+    ],
     "orders": 2,
     "markers": ["performance", "composability", "readability", "tested", "structure", "coherence"],
     "_coherence": "New. It asks whether the app behaves as one thing or as seventeen features sharing a binary. That is what the four constraints test and no existing marker asked it.",
     "_oneMarkerPerCall": "One marker per call. A model scoring several dimensions in one call is scoring one dimension: measured correlation between consecutively scored attributes is 0.979 against 0.315 for humans. ADR 0007.",
-    "calls": 12,
+    "calls": 36,
     "scope": "the whole src/ tree, not the diff",
     "_scope": "A developer inherits a repository, not a diff. Sending only agent-written files hides the request layer, theme and primitives that are the reason the full arm writes less code, which is enough on its own to invert a result.",
     "framing": "You are the developer who inherits this codebase on Monday.",
     "blinding": "arm labels stripped, product names removed, presented as Codebase 1 and Codebase 2",
     "_observations": "Each marker carries a list of things to establish in both codebases before choosing. They are observations and never preferences: 'count how many components render a product, and whether any one covers the feed, the grid and the similar list' says nothing about which answer is better.",
     "_grounding": "Each answer must cite a file and an identifier that exist in the codebase it credits, and must name the strongest point for the side it did not pick. The citation is checked automatically against the source and the grounded count is reported. The checker extracts identifiers from the cited construct rather than matching the whole string, because a judge writes prose there.",
-    "_secondFamily": "Opus alone cannot separate 'this codebase is better' from 'a Claude model prefers this codebase'. A second judge family needs API access outside this machine. Deferred, and disclosed either way."
+    "_pairings": "Each adjacent pair isolates one layer: bare-stack the libraries, stack-full the opinions. bare-full is the whole difference, asked directly rather than inferred from the other two, because two pairwise preferences do not add.",
+    "_scores": "Each call returns a 0 to 10 for each codebase as well as a winner, and the winner has to be the higher-scored one. Carried over from eval 2's revised prompt unchanged.",
+    "_families": "The builder and the judge come from different model families, so a judge preferring output from its own family is no longer a possible explanation for any verdict. What remains is that one judge family is used, so 'this codebase is better' is not separated from 'this judge prefers this style'.",
+    "cli": "claude -p with --model claude-opus-5-5, --setting-sources project, --strict-mcp-config and --tools \"\", from an empty working directory, so no project or user instructions, no MCP server and no tool reaches the judge. It reads only the prompt."
   },
   "validity": {
     "_note": "Assertions that a run is comparable at all. A failure here invalidates the run rather than producing a number.",
     "checks": [
-      "every assistant turn in every transcript used the builder model",
-      "the tools, agents and plugins arrays are identical across both arms",
-      "mcp_servers is empty in every run",
-      "no skill, hook or MCP server from the operator's own settings appears in any arm: slash_commands is Claude Code's built-ins plus that arm's own .claude/skills and nothing else, so full carries the scaffold's own skills and bare has the built-ins alone",
-      "no arm hit its budget cap; a truncated build is reported and not scored",
-      "reactCompiler is on in both arms, or the compiler rows are dropped",
+      "every turn_context row in every rollout names the builder model and the builder effort",
+      "the codex CLI version is the pinned one",
+      "the tools the model is offered are identical across all three arms, read from codex debug prompt-input",
+      "no MCP server, app connector or plugin is configured in any arm",
+      "no skill from the operator's own settings appears in any arm: the only skill roots are Codex's bundled system skills and that arm's own .agents/skills, so full carries the scaffold's skills and bare and stack carry the bundled ones alone",
+      "the only AGENTS.md an arm reads is its own: Expo's in bare and stack, the scaffold's in full",
+      "the full arm's Stop hook runs: the probe's own turn leaves a gate state file for its session",
+      "bare and stack differ only in the stack layer, and stack and full only in the opinion layer, file by file",
+      "no arm's builder can read this key, another arm, or a copy of the scaffold's docs outside its own arm root: every turn_context row carries the read denials, and probe.ts searches $HOME and /private/tmp for the key's and the docs' text from inside each arm's sandbox",
+      "no turn hit the wall-clock cap; a truncated build is reported and not scored",
+      "reactCompiler is on in all three arms, or the compiler rows are dropped",
       "the second request ran against the first request's app in place, with no fixture reset in between",
-      "the same request text reached both arms",
-      "agent-device react-devtools status, then wait --connected, succeeds on both arms",
-      "agent-device perf memory sample returns available: true on both arms",
-      "agent-device react-devtools profile rerenders returns a per-component count on both arms"
+      "the same request text reached all three arms",
+      "agent-device react-devtools status, then wait --connected, succeeds on every arm",
+      "agent-device perf memory sample returns available: true on every arm",
+      "agent-device react-devtools profile rerenders returns a per-component count on every arm"
     ],
-    "_instrumentChecks": "The last three replace a check about genie-react's browser_get_memory and browser_fps, which cannot be compared because only one arm has a hub for them.\n\nRan on 2026-08-14 against a throwaway copy of full, built and launched on the pinned simulator before either agent touched a fixture, so a failure was the instrument's and never the agent's code. All three pass. `profile rerenders` also returns the cause of each render and the props or hooks that changed, which is more than was asked for. `perf frames` failed and its row is gone; see rows._removedBeforeAnyNumberExisted.\n\nTwo procedural findings. Start the react-devtools daemon before launching the app: the app attaches only at startup, so launching first forces a reload, and the reload produced a Unistyles error saying no theme had been selected while the cold launch rendered correctly. And a stale agent-device device claim from an unrelated workspace refused the session with DEVICE_IN_USE while `session list` reported none; `agent-device close` from that workspace released it.",
-    "budgetUsd": 20,
+    "_instrumentChecks": "The last three were run for eval 2 on 2026-08-14 against a throwaway copy of full; see eval 2's key at fe0c977 for the procedural findings, which still apply. They are re-run for eval 3 against each finished app before its device sitting, because the stack arm is new.",
     "operatorEnvironment": {
       "_note": "Things about this machine that were neutralised so they did not land on one arm harder than another. Disclosed because they are not part of either treatment.",
-      "minimumReleaseAge": "The operator's ~/.bunfig.toml blocks packages published in the last week, including ones Expo's own SDK 57 template pins. --minimum-release-age 0 is passed inline to each fixture install. No fixture file is edited, so each arm is what its scaffold produces.",
-      "settingSources": "run.ts passes --setting-sources project and --strict-mcp-config, so the operator's own skills, hooks and MCP servers are excluded.",
-      "autoMemory": "Each arm starts with its own empty project memory directory.",
-      "concurrency": "The agent turns run with both arms at once, and every native build for the device sitting runs one arm at a time. The split is not arbitrary: two Xcode builds and one simulator genuinely collide, while the agent turns share no device resource at all. That was measured rather than argued. Across all 295 tool calls in the two request-one transcripts, neither arm made a single call to Metro, port 8081, the simulator or agent-device. The only shared resources were CPU and the network, and bare ran one bun install inside its own standalone fixture. What is given up: if CPU contention slowed one arm's wall clock, that lands on the cost-and-wall-clock row, which is in the appendix and has no winner.",
-      "expoTemplate": "fixtures.ts reads EXPO_TEMPLATE from packages/create-react-agent/scaffold.ts, so the bare arm cannot drift onto a different SDK from the one the scaffold uses."
+      "minimumReleaseAge": "The operator's ~/.bunfig.toml blocks packages published in the last week, including ones Expo's own SDK template pins. --minimum-release-age 0 is passed inline to each fixture install, and expo install runs under a temporary bunfig.toml that sets it, which is what the scaffold's own --allow-recent-packages does. The temporary file is replaced by the arm's real one before anything else runs.",
+      "codexHome": "Each arm owns ~/ashstack-react-agent-eval/<arm>/: the app in app/, its CODEX_HOME in .codex-home/ holding a copy of the operator's auth.json and a config.toml written by eval/scripts/codex.ts before every turn, and its TMPDIR in .tmp/. Nothing else from ~/.codex reaches a build: not its AGENTS.md, memories, MCP servers, plugins, rules or hooks. The app directory has the same name in every arm, so create-expo-app writes the same project name, slug and scheme into each.",
+      "userSkills": "Codex reads ~/.agents/skills from $HOME whatever CODEX_HOME says. Every SKILL.md under it is disabled by path in the generated config.toml. By path and not by name, because several of the operator's skills share a name with the full arm's own.",
+      "features": "apps, plugins and memories are off; hooks are on. The full arm's directory is marked trusted and --dangerously-bypass-hook-trust is passed to every arm, so its project .codex/hooks.json runs without a trust prompt nobody is there to answer. bare and stack have no hooks for it to apply to.",
+      "sandbox": "A permissions profile extending Codex's :workspace profile, with network access on and the arm root and bun's install cache writable, because an agent installs packages. It replaces -s workspace-write, which restricts writes and not reads; see readsOutsideTheWorkspace. Codex keeps .git read-only inside the workspace, so the chore 'Commit what you have' cannot commit in any arm; that is identical across arms and the chore turn scores doc reads, not the commit. approval_policy is never.",
+      "tmpdir": "Each arm runs with TMPDIR set to its own root's .tmp/, so the gate's state under os.tmpdir()/ashstack-gate lands where run.ts can read it.",
+      "readsOutsideTheWorkspace": "Denied, not trusted. The profile denies reading ~/ashstack-react-agent-eval except the arm's own root, the workspaces earlier evals of this project used, every checkout of this repository, the operator's Codex, Claude Code and T3 transcript stores and Claude Code's scratch under /private/tmp, which quote the key, and gh's config, the login keychain and ~/.ssh, which would fetch it from the private repository; SSH_AUTH_SOCK is dropped from the builder's environment. Every turn_context row records the denials, and probe.ts searches $HOME and /private/tmp for the key's and the docs' text from inside each arm's sandbox and fails on any hit outside the arm root. Eval 2 had none of this: a builder could have read the key.",
+      "concurrency": "The agent turns run with all three arms at once, and every native build for the device sitting runs one arm at a time. The split is not arbitrary: two Xcode builds and one simulator genuinely collide, while the agent turns share no device resource at all. That was measured rather than argued. Across all 295 tool calls in the two request-one transcripts, neither arm made a single call to Metro, port 8081, the simulator or agent-device. The only shared resources were CPU and the network, and bare ran one bun install inside its own standalone fixture. What is given up: if CPU contention slowed one arm's wall clock, that lands on the cost-and-wall-clock row, which is in the appendix and has no winner.",
+      "expoTemplate": "fixtures.ts reads EXPO_TEMPLATE, CREATE_EXPO_APP and STACK_PACKAGES from packages/create-react-agent/scaffold.ts, so bare and stack cannot drift onto a different SDK or different library versions from the ones the scaffold uses."
     },
     "measuredBeforeTheRun": {
-      "_note": "eval/scripts/probe.ts sends a one-word prompt to each fixture with the same isolation flags run.ts uses, reads the CLI's init row, and writes eval/runs/probe.json. It exits non-zero if the arms differ anywhere but the treatment, so the checks above are checked rather than asserted. Not a result. Recorded as a pointer rather than copied here, so there is one copy of each number.",
+      "_note": "eval/scripts/probe.ts renders each fixture's model-visible prompt with codex debug prompt-input, sends a one-word prompt to each fixture with the same flags and CODEX_HOME run.ts uses, diffs the three fixture trees layer by layer, and writes eval/runs/probe.json. It exits non-zero if the arms differ anywhere but the treatment, so the checks above are checked rather than asserted. Not a result. Recorded as a pointer rather than copied here, so there is one copy of each number.",
       "artefact": "eval/runs/probe.json",
-      "ranBeforeAnyRequest": "2026-08-14, against the fixtures rebuilt from ac30fef",
-      "summary": "Both arms: 31 tools, the same 5 subagents, 0 MCP servers, reactCompiler true, expo default@sdk-57. full carries its own 12 skills and a gate that passes at rest with 7 checks; bare has no gate. Nothing from the operator's own settings reaches either arm.",
-      "_theOneDifference": "full reports 46 slash commands that are not its own and bare reports 47. The whole difference is `simplify`: the scaffold ships a skill by that name, which takes the built-in's name. The probe compares the two sets rather than their sizes, so it can say that rather than only that they differ. A name the other arm does not have and no skill explains would fail the check."
+      "ranBeforeAnyRequest": "Run against the fixtures immediately before turn one. Its date and the fixture commit are in the artefact."
+    },
+    "timeoutMinutes": 360,
+    "_timeout": "Codex has no spend cap, so a wall-clock cap stands in for eval 2's $20 budget. run.ts kills a turn that runs past it and marks the meta file timedOut; that turn is reported and not scored."
+  },
+  "referee": {
+    "_note": "ADR 0007's referee, used for one row: a single lint config held outside every arm, frozen here, and run identically on each. ADR 0009 replaced the referee as the way rows are scored; it comes back as one row among many, reported per rule module, so the stranger test can be applied module by module rather than to one total.",
+    "oxlint": "1.95.0",
+    "@ashstack/lint": "0.11.0",
+    "_versions": "The versions the template pins on 2026-11-25. Installed once into ~/ashstack-react-agent-eval/.referee and never from an arm's own node_modules.",
+    "preset": "reactNative",
+    "options": {
+      "reactCompiler": true,
+      "zod": true,
+      "query": true,
+      "zustand": true,
+      "i18n": true,
+      "stylex": true,
+      "tailwind": true,
+      "tanstackRouter": true,
+      "unistyles": true,
+      "legendList": true,
+      "legendState": true,
+      "reanimated": true,
+      "turboImage": true,
+      "skia": true,
+      "keyboard": true
+    },
+    "_options": "Every module on, explicitly, so none is switched on or off by what an arm installed. A module's rules fire only on code that uses its library, so on an arm that never imports Legend List the legend-list module finds nothing rather than punishing the absence. reactCompiler is true because SDK 58 turns the compiler on in every arm, which probe.ts checks.",
+    "detection": "oxlint runs from a directory holding an empty package.json and a .git marker, so the preset's auto-detection reads the same nothing on every arm and no arm's dependencies switch a rule on or off. The explicit toggles above still bring each library module's import bans with them (StyleSheet, FlatList, Dimensions, runOnJS and others), and those land in eslint's no-restricted-imports. That rule is in describedRules: a ban is library choice, which is taste by ADR 0009.",
+    "scope": "the app's source root, src/ or app/, the same unit measure.ts counts. --disable-nested-config, so an arm's own oxlint config never applies.",
+    "typeAware": false,
+    "_typeAware": "No type-aware rules: they need each arm's tsconfig and oxlint-tsgolint, and an arm's tsconfig is part of what differs. Floating promises stay with react-doctor, as in eval 2.",
+    "modules": {
+      "scored": [
+        "eslint",
+        "typescript",
+        "oxc",
+        "unicorn",
+        "import",
+        "promise",
+        "react",
+        "react_perf",
+        "react-perf",
+        "jsx_a11y",
+        "jsx-a11y",
+        "@ashstack/core",
+        "@ashstack/react",
+        "@ashstack/react-native",
+        "@ashstack/effects"
+      ],
+      "described": [
+        "@ashstack/unistyles",
+        "@ashstack/legend-list",
+        "@ashstack/legend-state",
+        "@ashstack/reanimated",
+        "@ashstack/turbo-image",
+        "@ashstack/keyboard",
+        "@ashstack/query",
+        "@ashstack/zod",
+        "@ashstack/zustand",
+        "@ashstack/i18n",
+        "@ashstack/stylex",
+        "@stylexjs",
+        "@ashstack/tailwind",
+        "@ashstack/tanstack-router",
+        "@ashstack/skia"
+      ],
+      "describedRules": [
+        "eslint/no-restricted-imports",
+        "eslint/func-style",
+        "@ashstack/core/no-comments",
+        "@ashstack/core/no-naming-convention",
+        "@ashstack/react-native/no-conditional-style-array",
+        "@ashstack/react-native/no-rn-image-network-source",
+        "@ashstack/react-native/no-rn-namespace-import"
+      ],
+      "_rule": "A module is scored when its rules are about React, React Native, TypeScript or JavaScript in general, and described when they are about how to use one library. Inside a scored module, the rules in describedRules are this project's taste and are described, not scored: library-choice import bans, arrow functions over declarations, zero comments, naming conventions, styling through a function rather than a conditional array, TurboImage over Image for network sources, and named over namespace imports. A module that turns up in a report and is in neither list is printed as unclassified and scores nothing, rather than being sorted after its number is seen.",
+      "_howTheListWasMade": "2026-11-25, from oxlint --print-config on the referee and a dry run on eval 2's two parked apps, which are not eval 3 results. The dry run is why describedRules exists: it showed the toggles' import bans and no-comments landing in scored modules. No eval 3 number existed when the list was written. Both spellings of jsx-a11y and react-perf are listed because the config key and the diagnostic code spell them differently."
     }
   },
   "_disclosed": {
     "_note": "Holes that are not being closed, written down here so they are not discovered in a reader's question.",
     "oneBuildPerArm": "No row has a variance estimate. A row with a named mechanism would recur; a row with none is one agent's afternoon.",
-    "oneJudgeFamily": "The judge is a Claude model grading code written by a Claude model in two environments. It is a different model from the builder, which is the part that is fixed.",
+    "oneJudgeFamily": "The judge is one model. It no longer shares a family with the builder, but nothing separates 'better' from 'what this judge prefers'.",
     "whoWroteTheRequests": "Ali wrote the scaffold, the requests, the failure list and this key. Someone outside writing the features without seeing docs/index.md would close most of that.",
-    "effortNotMeasured": "Reasoning effort appears in no transcript field.",
-    "gridDocGap": "docs/index.md promises grid coverage that lists/index.md does not contain. See feature 1.",
-    "genieAsymmetry": "genie-react cannot read the bare arm at all, so nothing it produces is compared."
+    "effortNotMeasured": "Retired: the effort is now read from every turn_context row. Kept as a key so the change is visible.",
+    "gridDocGap": "agent-docs/index.md promises grid coverage that agent-docs/lists/index.md does not contain. See feature 1.",
+    "genieAsymmetry": "genie-react cannot read bare or stack at all, so nothing it produces is compared.",
+    "pairingsNotReRead": "The docs were rewritten between eval 2 and eval 3. Each required doc was checked to exist, and feature 15's row was checked because it was known to have changed, but the twenty pairings were not re-read against the new text. A pairing that the rewrite weakened would show up as a miss in router.ts that is the key's fault rather than the router's.",
+    "subAgents": "Codex can spawn sub-agents, and a sub-agent's reads and edits are in its own rollout, not in the --json stream. run.ts copies the rollout of every sub-agent below the turn's thread into <turn>.rollout.jsonl, and router.ts reads them all on one wall clock, so a sub-agent's read counts and a sub-agent's first edit is the first edit.",
+    "readersAreHeuristic": "A doc read is a shell command segment whose program prints files (cat, head, tail, sed, nl, less, more, bat, awk, rg, grep) and that names an agent-docs path; a code edit is an apply_patch file change, or a shell redirect, tee, in-place sed or perl, cp or mv, or apply_patch heredoc naming a .ts or .tsx file. Codex has no structured read tool, so a read through some other route, a script that opens the file or a cd into agent-docs/, is not seen."
   },
   "requests": {
     "_note": "The exact text sent to both arms, and the only text they received. run.ts reads these three strings; nothing else reaches an agent. Moved here on 2026-08-14 from the README, which was parsing its own blockquotes: the key is where what-was-sent belongs, and thirty lines of request text in a results page is text nobody reads.",

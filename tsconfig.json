@@ -26,10 +26,10 @@
   // copied into generated apps, and it has its own tsconfig which is the one that
   // has to be right. It resolves imports through a node_modules symlink into
   // .playground/demo, so it typechecks in an editor without being compiled here.
-  // The scaffold and the eval scripts. `eval/*.ts` is single-level on purpose:
-  // eval/apps/ holds three agent-written apps whose dependencies are not
+  // The scaffold and the eval scripts. Both eval globs are single-level on
+  // purpose: eval/apps/ holds agent-written apps whose dependencies are not
   // installed here, and typechecking them would fail on imports that are not
   // this project's problem.
-  "include": ["packages/*/*.ts", "eval/*.ts"],
+  "include": ["packages/*/*.ts", "eval/*.ts", "eval/scripts/*.ts"],
   "exclude": ["node_modules", "template", ".playground", "eval/apps", "eval/runs"]
 }

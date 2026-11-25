@@ -2,7 +2,12 @@
 // call, both presentation orders.
 //
 //   bun run eval/scripts/judge.ts
-//   bun run eval/scripts/judge.ts --pairing=full,bare --marker=structure
+//   bun run eval/scripts/judge.ts --pairing=stack,full --marker=structure
+//   bun run eval/scripts/judge.ts --apps=<dir> --out=<file> --once   # one call, a smoke
+//
+// Three pairings: bare-stack is what the libraries buy, stack-full what the opinions
+// buy, and bare-full the whole difference, asked directly because two pairwise
+// preferences do not add. Both orders each, six markers: 36 calls.
 //
 // Both codebases are in one prompt, so the two 0-to-10 scores are given side by
 // side and a forced choice is still required. Scoring one codebase alone is what
@@ -15,21 +20,29 @@
 // scoring one dimension: measured correlation between consecutively scored
 // attributes is 0.979, against 0.315 for humans. ADR 0007.
 //
-// The judge is a different model from the builder. A model grading its own
-// output is the one bias this design removes for free.
+// The judge is from a different model family from the builder: claude-opus-5-5 judging code
+// gpt-6.2-sol wrote. Self-preference, a model favouring output from its own family, is
+// not a possible explanation for any verdict here.
+//
+// The CLI runs from an empty directory with no tools, no MCP server and project
+// settings only, so nothing but the prompt reaches the judge: not this repository's
+// instructions, not the operator's, and not the parked apps on disk, which would
+// give away which arm is which.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, relative, resolve } from "node:path";
 
-type Checks = {
-  model: { judge: string };
-  judge: { pairings: string[][]; markers: string[]; framing: string };
-};
+import { APPS as PARKED, ARMS, CHECKS, PAIRS, RUNS, writeJson } from "./arms.ts";
 
-const checks: Checks = JSON.parse(readFileSync(join(import.meta.dir, "..", "checks.json"), "utf8")) as Checks;
-const JUDGE = checks.model.judge;
-const APPS = join(import.meta.dir, "..", "apps");
-const OUT = join(import.meta.dir, "..", "runs", "judge.json");
+const JUDGE = CHECKS.model.judge;
+const option = (name: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
+const APPS = resolve(option("apps") ?? PARKED);
+const OUT = resolve(option("out") ?? join(RUNS, "judge.json"));
+// One order of the first pairing and marker only. For proving the invocation works,
+// never for a verdict.
+const ONCE = process.argv.includes("--once");
+if (!Bun.deepEquals(CHECKS.judge.pairings, PAIRS)) throw new Error("checks.json judge.pairings is not arms.ts PAIRS");
 
 // Everything that would let the judge recognise an arm rather than read its
 // code. Without this the judge is scoring "can I tell which one is the scaffold".
@@ -39,11 +52,13 @@ const TELLS = new Set([
   "DECISIONS.md",
   "README.md",
   "docs",
+  "agent-docs",
   ".claude",
   ".agents",
   ".cursor",
   ".codex",
   "tooling",
+  "scripts",
   "doctor.config.jsonc",
   "skills-lock.json",
   "node_modules",
@@ -54,11 +69,12 @@ const TELLS = new Set([
   "assets",
 ]);
 
-// Both the current name and every name this project has had. The parked apps were
-// built when it was called rn-agent-stack, and a judge that can see the brand is
-// scoring "can I tell which one is the scaffold".
+// Every name this project has had, and the build directory, whose path names the arm.
+// Replaced with a word every codebase could contain.
+const BUILD_PATH = new RegExp(`[\\w./~-]*ashstack-react-agent-eval/(?:${ARMS.join("|")})(?:/app)?`, "g");
 const NAMES =
   /@ashstack\/create-react-agent|create-react-agent-stack|ashstack-react-agent|react-agent-stack|create-react-agent|ashstack|create-rn-agent-stack|rn-agent-stack|create-strict-native|strict-native|React Agent Stack|RN Agent Stack|Strict Native/gi;
+const blind = (text: string) => text.replace(BUILD_PATH, ".").replace(NAMES, "app");
 
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {
@@ -77,10 +93,11 @@ const walk = (dir: string, out: string[] = []): string[] => {
 const sourceOf = (arm: string) => {
   const dir = join(APPS, arm);
   if (!existsSync(dir)) throw new Error(`no parked app at ${dir}. Run: bun run eval/scripts/run.ts --park`);
-  return walk(dir)
-    .map(p => `----- ${relative(dir, p)}\n${readFileSync(p, "utf8")}`)
-    .join("\n\n")
-    .replace(NAMES, "the template");
+  return blind(
+    walk(dir)
+      .map(p => `----- ${relative(dir, p)}\n${readFileSync(p, "utf8")}`)
+      .join("\n\n")
+  );
 };
 
 const MARKER_QUESTION: Record<string, string> = {
@@ -154,10 +171,10 @@ const MARKER_OBSERVATIONS: Record<string, string[]> = {
 };
 
 // The codebases come first and the question last, so repeated calls over the same
-// pairing share a cacheable prefix. 14 calls over two large trees is most of the
+// pairing share a cacheable prefix. 36 calls over three large trees is most of the
 // cost of this eval: seven markers in both presentation orders.
 const promptFor = (first: string, second: string, marker: string) =>
-  `${checks.judge.framing}
+  `${CHECKS.judge.framing}
 
 You are shown two React Native codebases that were built from the same request. You do not know which is which and
 that is deliberate. Read both.
@@ -194,27 +211,45 @@ Answer with JSON and nothing else:
  "citation": {"codebase": 1 or 2, "file": "<path exactly as shown in the tree>", "construct": "<one identifier that appears in that file, nothing else: no prose, no parentheses, no description>"},
  "strongestPointForTheOther": "one sentence"}`;
 
+// The prompt goes in on stdin: two whole source trees are far past what an argument
+// can carry.
 const callOnce = async (prompt: string) => {
+  const cwd = mkdtempSync(join(tmpdir(), "judge-"));
   const proc = Bun.spawn(
     [
       "claude",
       "-p",
-      prompt,
       "--model",
       JUDGE,
       "--setting-sources",
       "project",
       "--strict-mcp-config",
+      "--tools",
+      "",
+      "--no-session-persistence",
       "--output-format",
       "json",
     ],
-    { stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" } }
+    {
+      cwd,
+      stdin: new Blob([prompt]),
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...process.env, CLAUDE_CODE_DISABLE_TELEMETRY: "1" },
+    }
   );
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   const code = await proc.exited;
+  rmSync(cwd, { recursive: true, force: true });
   if (code !== 0) throw new Error(`the CLI exited ${code}: ${stderr.slice(0, 300)}`);
 
-  const outer = JSON.parse(stdout) as { result?: string };
+  const outer = JSON.parse(stdout) as { result?: string; modelUsage?: Record<string, unknown> };
+  // The CLI reports which models answered. A judge that silently fell back to another
+  // model is not the pinned judge, and its verdict is not recorded.
+  const models = Object.keys(outer.modelUsage ?? {});
+  if (models.length > 0 && !models.some(m => m.startsWith(JUDGE))) {
+    throw new Error(`the answer came from ${models.join(", ")}, not ${JUDGE}`);
+  }
   const text = outer.result ?? "";
   const open = text.indexOf("{");
   const close = text.lastIndexOf("}");
@@ -371,16 +406,16 @@ const grounded = (answer: Answer, first: string, second: string) => {
   return { ok: true, why: "" };
 };
 
-const only = (name: string) => {
-  const hit = process.argv.find(a => a.startsWith(`--${name}=`));
-  return hit === undefined ? null : hit.slice(name.length + 3);
-};
+const pairingFilter = option("pairing");
+const markerFilter = option("marker");
 
-const pairingFilter = only("pairing");
-const markerFilter = only("marker");
-
-const pairings = checks.judge.pairings.filter(p => pairingFilter === null || p.join(",") === pairingFilter);
-const markers = checks.judge.markers.filter(m => markerFilter === null || m === markerFilter);
+const pairings = PAIRS.filter(p => pairingFilter === null || p.join(",") === pairingFilter).slice(
+  0,
+  ONCE ? 1 : undefined
+);
+const markers = CHECKS.judge.markers
+  .filter(m => markerFilter === null || m === markerFilter)
+  .slice(0, ONCE ? 1 : undefined);
 
 type Verdict = {
   pairing: string;
@@ -398,41 +433,43 @@ type Verdict = {
   foundInCodebase2: string;
 };
 const verdicts: Verdict[] = [];
-const failures: { marker: string; order: string; why: string }[] = [];
-const cache = new Map<string, string>();
-const source = (arm: string) => {
-  const hit = cache.get(arm);
-  if (hit !== undefined) return hit;
-  const text = sourceOf(arm);
-  cache.set(arm, text);
-  return text;
-};
+const failures: { pairing: string; marker: string; order: string; why: string }[] = [];
+const sources = new Map<string, string>();
+const source = (arm: string) => sources.get(arm) ?? sources.set(arm, sourceOf(arm)).get(arm) ?? "";
 
-for (const pair of pairings) {
-  const [left, right] = pair;
-  if (left === undefined || right === undefined) continue;
-  // Both orders, so a preference for whichever came first cancels out.
-  for (const [a, b] of [
-    [left, right],
-    [right, left],
-  ] as const) {
+// Both orders, so a preference for whichever came first cancels out. Each order of each
+// pairing runs on its own, and its markers run one after another so they share a
+// cached prefix.
+const runs = pairings.flatMap(([left, right]) =>
+  (
+    [
+      [left, right],
+      [right, left],
+    ] as const
+  )
+    .slice(0, ONCE ? 1 : 2)
+    .map(([a, b]) => ({ pairing: `${left} vs ${right}`, a, b }))
+);
+const attempted = runs.length * markers.length;
+
+await Promise.all(
+  runs.map(async ({ pairing, a, b }) => {
     for (const marker of markers) {
-      const label = `${marker}, ${a} first`;
+      const order = `${a} first`;
       let answer: Answer;
       try {
-        answer = await ask(promptFor(source(a), source(b), marker), label);
+        answer = await ask(promptFor(source(a), source(b), marker), `${pairing}, ${marker}, ${order}`);
       } catch (error) {
-        // Recorded as a failed call, and the run continues. A marker missing one of
-        // its two orders is reported as such rather than averaged over one answer.
-        failures.push({ marker, order: `${a} first`, why: error instanceof Error ? error.message : String(error) });
-        console.log(`${left} vs ${right} | ${a} first | ${marker.padEnd(14)} -> FAILED, no verdict`);
+        // A marker missing one of its orders is reported as such, not averaged over one.
+        failures.push({ pairing, marker, order, why: error instanceof Error ? error.message : String(error) });
+        console.log(`${pairing} | ${order} | ${marker.padEnd(14)} -> FAILED, no verdict`);
         continue;
       }
       const winner = answer.winner === 1 ? a : b;
       const check = grounded(answer, a, b);
       verdicts.push({
-        pairing: `${left} vs ${right}`,
-        order: `${a} first`,
+        pairing,
+        order,
         marker,
         winner,
         scores: { [a]: answer.scoreCodebase1, [b]: answer.scoreCodebase2 },
@@ -447,77 +484,69 @@ for (const pair of pairings) {
       });
       const mark = check.ok ? "" : `  UNGROUNDED: ${check.why}`;
       console.log(
-        `${left} vs ${right} | ${a} first | ${marker.padEnd(14)} -> ${winner} (${a} ${answer.scoreCodebase1}, ${b} ${answer.scoreCodebase2})${mark}`
+        `${pairing} | ${order} | ${marker.padEnd(14)} -> ${winner} (${a} ${answer.scoreCodebase1}, ${b} ${answer.scoreCodebase2})${mark}`
       );
     }
-  }
-}
-
-mkdirSync(join(import.meta.dir, "..", "runs"), { recursive: true });
-const groundedCount = verdicts.filter(v => v.grounded).length;
-writeFileSync(
-  OUT,
-  JSON.stringify(
-    {
-      judge: JUDGE,
-      callsAttempted: pairings.length * 2 * markers.length,
-      callsAnswered: verdicts.length,
-      callsFailed: failures,
-      _failures:
-        "A call that would not parse after three attempts. Reported rather than hidden, because a marker that lost one of its two presentation orders is not the same as a marker that was measured both ways, and averaging over one answer would conceal that.",
-      grounding: `${groundedCount} of ${verdicts.length} verdicts cite a file and construct that exist in the codebase they credit`,
-      _grounding:
-        "Not a check on the opinion. A verdict citing a file that is not there, or a construct not in that file, did not come from reading the tree, so it is not evidence about either codebase. Reported rather than dropped: the rate is what says whether the judge can be trusted.",
-      verdicts,
-    },
-    null,
-    2
-  ) + "\n"
+  })
 );
 
-const attempted = pairings.length * 2 * markers.length;
-console.log(`\n${verdicts.length} of ${attempted} calls answered, written to ${relative(process.cwd(), OUT)}`);
+const position = (v: { pairing: string; order: string; marker: string }) =>
+  [runs.findIndex(r => r.pairing === v.pairing && `${r.a} first` === v.order), markers.indexOf(v.marker)] as const;
+verdicts.sort((x, y) => position(x)[0] - position(y)[0] || position(x)[1] - position(y)[1]);
+
+const groundedCount = verdicts.filter(v => v.grounded).length;
+console.log(`\n${verdicts.length} of ${attempted} calls answered`);
 console.log(`grounded: ${groundedCount} of ${verdicts.length}\n`);
 for (const bad of verdicts.filter(v => !v.grounded)) {
-  console.log(`  ungrounded: ${bad.marker}, ${bad.order} — ${bad.groundingProblem}`);
+  console.log(`  ungrounded: ${bad.pairing}, ${bad.marker}, ${bad.order} — ${bad.groundingProblem}`);
 }
 for (const bad of failures) {
-  console.log(`  no verdict: ${bad.marker}, ${bad.order} — ${bad.why.split("\n")[0]}`);
+  console.log(`  no verdict: ${bad.pairing}, ${bad.marker}, ${bad.order} — ${bad.why.split("\n")[0]}`);
 }
 
-// Median rather than mean, over the two presentation orders per marker and over
-// every call per arm. Two orders means one disagreement moves a mean and cannot move
-// a median past the other answer.
+// Median rather than mean: with two orders per marker, one disagreement moves a mean
+// and cannot move a median past the other answer.
 const median = (values: number[]) => {
-  if (values.length === 0) return 0;
   const sorted = [...values].sort((x, y) => x - y);
   const mid = Math.floor(sorted.length / 2);
-  const low = sorted[mid - 1];
-  const high = sorted[mid];
-  if (high === undefined) return 0;
-  return sorted.length % 2 === 1 ? high : ((low ?? high) + high) / 2;
+  if (sorted.length === 0) return 0;
+  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 };
 
-const summary: Record<string, unknown>[] = [];
-for (const pair of pairings) {
-  const [left, right] = pair;
-  if (left === undefined || right === undefined) continue;
+const summary = pairings.flatMap(([left, right]) => {
   const mine = verdicts.filter(v => v.pairing === `${left} vs ${right}`);
   console.log(`\n${left} vs ${right}, score out of 10, median of both orders\n`);
   console.log(`  ${"question".padEnd(14)} ${left.padEnd(6)} ${right.padEnd(6)} winner`);
-  for (const marker of markers) {
-    const rows = mine.filter(v => v.marker === marker);
-    const l = median(rows.map(v => v.scores[left] ?? 0));
-    const r = median(rows.map(v => v.scores[right] ?? 0));
-    const wins = rows.filter(v => v.winner === left).length;
+  const rows = markers.map(marker => {
+    const calls = mine.filter(v => v.marker === marker);
+    const [l, r] = [left, right].map(arm => median(calls.map(v => v.scores[arm] ?? 0)));
+    const wins = calls.filter(v => v.winner === left).length;
     console.log(
-      `  ${marker.padEnd(14)} ${String(l).padEnd(6)} ${String(r).padEnd(6)} ${wins} of ${rows.length} to ${left}`
+      `  ${marker.padEnd(14)} ${String(l).padEnd(6)} ${String(r).padEnd(6)} ${wins} of ${calls.length} to ${left}`
     );
-    summary.push({ marker, [left]: l, [right]: r, [`${left}Wins`]: wins, calls: rows.length });
-  }
-  const all = (arm: string) => median(mine.map(v => v.scores[arm] ?? 0));
-  console.log(`  ${"OVERALL".padEnd(14)} ${String(all(left)).padEnd(6)} ${String(all(right)).padEnd(6)}`);
-  summary.push({ marker: "overall", [left]: all(left), [right]: all(right), calls: mine.length });
-}
+    return {
+      pairing: `${left} vs ${right}`,
+      marker,
+      [left]: l,
+      [right]: r,
+      [`${left}Wins`]: wins,
+      calls: calls.length,
+    };
+  });
+  const [l, r] = [left, right].map(arm => median(mine.map(v => v.scores[arm] ?? 0)));
+  console.log(`  ${"OVERALL".padEnd(14)} ${String(l).padEnd(6)} ${String(r).padEnd(6)}`);
+  return [...rows, { pairing: `${left} vs ${right}`, marker: "overall", [left]: l, [right]: r, calls: mine.length }];
+});
 
-writeFileSync(OUT, JSON.stringify({ ...(JSON.parse(readFileSync(OUT, "utf8")) as object), summary }, null, 2) + "\n");
+writeJson(OUT, {
+  judge: JUDGE,
+  callsAttempted: attempted,
+  callsAnswered: verdicts.length,
+  callsFailed: failures,
+  grounding: `${groundedCount} of ${verdicts.length} verdicts cite a file and construct that exist in the codebase they credit`,
+  _grounding:
+    "Not a check on the opinion. A verdict citing a file that is not there, or a construct not in that file, did not come from reading the tree. Reported rather than dropped: the rate is what says whether the judge can be trusted.",
+  verdicts,
+  summary,
+});
+console.log(`\nwritten to ${relative(process.cwd(), OUT)}`);
