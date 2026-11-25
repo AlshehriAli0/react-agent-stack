@@ -71,7 +71,8 @@ const styles = StyleSheet.create(theme => ({
 }));
 ```
 
-`styles.useVariants({ size, tone })` must be called before reading a variant-dependent style, like a hook.
+`const variantStyles = styles.useVariants({ size, tone })` returns the styles with those variants applied; read
+from what it returns, because `styles` itself ignores variants, defaults included.
 `UnistylesVariants<typeof styles>` extracts `{ size?: "sm" | "lg"; tone?: ... }` so the component's props and
 its stylesheet cannot drift apart. A branch keyed `true`/`false` makes a boolean variant, and a branch named
 `default` is what applies when the prop is undefined. In a list row use a dynamic function instead: every row

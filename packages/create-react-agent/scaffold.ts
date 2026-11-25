@@ -18,29 +18,29 @@ import { mergeOverlay, renderPackageJson, type ExpoPackageJson, type Overlay } f
 
 // Pinned, not `latest`. Without a template argument `create-expo-app` follows a
 // moving default, so the SDK you get would depend on the day you ran this.
-export const EXPO_TEMPLATE = "default@sdk-57";
+export const EXPO_TEMPLATE = "default@sdk-58";
 export const CREATE_EXPO_APP = "create-expo-app@5.0.0";
 
-// Reviewed releases for Expo 57 / React Native 0.86. Expo checks the native
+// Reviewed releases for Expo 58 / React Native 0.88. Expo checks the native
 // packages and registers their config plugins; the versions do not float.
 const STACK_PACKAGES = [
-  "react-native-unistyles@3.5.3",
-  "react-native-nitro-modules@0.37.1",
-  "react-native-edge-to-edge@1.8.2",
-  "@legendapp/state@3.0.0-beta.48",
-  "@legendapp/list@3.6.0",
-  "@tanstack/react-query@5.104.2",
-  "@tanstack/react-query-persist-client@5.104.2",
+  "react-native-unistyles@3.9.0",
+  "react-native-nitro-modules@0.37.2",
+  "@legendapp/state@3.0.0-next.1",
+  "@legendapp/list@3.9.1",
+  "@tanstack/react-query@5.108.4",
+  "@tanstack/react-query-persist-client@5.108.4",
   "react-native-mmkv@4.3.2",
-  "react-native-nitro-fetch@1.8.0",
-  "react-native-plain-text@0.9.3",
-  "react-native-turbo-image@1.24.3",
-  "react-native-keyboard-controller@1.22.7",
-  "react-native-reanimated@4.7.1",
-  "react-native-worklets@0.13.0",
-  "expo-build-properties@57.0.22",
-  "expo-dev-client@57.0.20",
-  "expo-updates@57.0.26",
+  "react-native-nitro-fetch@1.11.0",
+  "react-native-plain-text@0.9.4",
+  "react-native-turbo-image@1.24.4",
+  "react-native-keyboard-controller@1.24.0",
+  "react-native-reanimated@4.8.0",
+  "react-native-worklets@0.14.0",
+  "react-native-gesture-handler@3.5.0",
+  "expo-build-properties@58.0.12",
+  "expo-dev-client@58.0.21",
+  "expo-updates@58.0.22",
 ];
 
 // Everything the default template ships to demonstrate itself. All of it is

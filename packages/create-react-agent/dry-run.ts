@@ -12,7 +12,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { scaffold, type Reporter, type Runner } from "./scaffold.ts";
+import { CREATE_EXPO_APP, scaffold, type Reporter, type Runner } from "./scaffold.ts";
 
 // Long enough to read. The real commands take between two seconds and two
 // minutes, so any single number here is a lie; this one is honest about being a
@@ -27,7 +27,7 @@ const simulate =
   (target: string): Runner =>
   async cmd => {
     await pause();
-    if (!cmd.includes("create-expo-app@5.0.0")) return "";
+    if (!cmd.includes(CREATE_EXPO_APP)) return "";
 
     await mkdir(join(target, "src", "app"), { recursive: true });
     await writeFile(
@@ -35,8 +35,8 @@ const simulate =
       JSON.stringify({
         name: "dry-run",
         version: "1.0.0",
-        dependencies: { expo: "~57.0.0", react: "19.2.0" },
-        devDependencies: { "@types/react": "~19.2.0" },
+        dependencies: { expo: "~58.0.0", react: "19.3.0" },
+        devDependencies: { "@types/react": "~19.3.0" },
       })
     );
     await writeFile(join(target, "tsconfig.json"), "{}");

@@ -6,6 +6,7 @@ const STEPS = [
   { name: "types", cmd: ["tsc", "--noEmit", "--incremental", "false"] },
   ...(hasTests ? [{ name: "tests", cmd: ["bun", "test", "src/"] }] : []),
   { name: "config", cmd: ["expo", "config", "--type", "prebuild"] },
+  { name: "patches", cmd: ["bun", "run", "scripts/check-patches.ts"] },
   { name: "docs", cmd: ["bun", "run", "scripts/check-docs.ts"] },
   { name: "legend", cmd: ["legend-doctor", "src", "--actionable", "--fail-on", "change"] },
   {
