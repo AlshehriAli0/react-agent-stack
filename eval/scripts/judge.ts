@@ -20,8 +20,8 @@
 // scoring one dimension: measured correlation between consecutively scored
 // attributes is 0.979, against 0.315 for humans. ADR 0007.
 //
-// The judge is from a different model family from the builder: Claude judging code
-// a GPT model wrote. Self-preference, a model favouring output from its own family, is
+// The judge is from a different model family from the builder: claude-opus-5-5 judging code
+// gpt-6.2-sol wrote. Self-preference, a model favouring output from its own family, is
 // not a possible explanation for any verdict here.
 //
 // The CLI runs from an empty directory with no tools, no MCP server and project

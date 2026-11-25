@@ -50,7 +50,7 @@ date and the reason.
 
 **The judge** is `claude-opus-5-5` through the Claude Code CLI, from an empty directory with no tools, no MCP server
 and project settings only. Three pairings, `bare`-`stack`, `stack`-`full` and `bare`-`full`, six questions each, both
-presentation orders: 36 calls. The builder is an OpenAI model and the judge an Anthropic one, so a judge preferring
+presentation orders: 36 calls. The builder and the judge come from different model families, so a judge preferring
 code from its own model family is no longer a possible explanation for any verdict. Eval 2 could only disclose that.
 
 **Runtime numbers** come from `genie-react` and `agent-device` driving each app on an iPhone 17 Pro simulator, now

@@ -710,7 +710,7 @@
     "_grounding": "Each answer must cite a file and an identifier that exist in the codebase it credits, and must name the strongest point for the side it did not pick. The citation is checked automatically against the source and the grounded count is reported. The checker extracts identifiers from the cited construct rather than matching the whole string, because a judge writes prose there.",
     "_pairings": "Each adjacent pair isolates one layer: bare-stack the libraries, stack-full the opinions. bare-full is the whole difference, asked directly rather than inferred from the other two, because two pairwise preferences do not add.",
     "_scores": "Each call returns a 0 to 10 for each codebase as well as a winner, and the winner has to be the higher-scored one. Carried over from eval 2's revised prompt unchanged.",
-    "_families": "The builder is an OpenAI model and the judge an Anthropic one, so a judge preferring output from its own family is no longer a possible explanation for any verdict. What remains is that one judge family is used, so 'this codebase is better' is not separated from 'this judge prefers this style'.",
+    "_families": "The builder and the judge come from different model families, so a judge preferring output from its own family is no longer a possible explanation for any verdict. What remains is that one judge family is used, so 'this codebase is better' is not separated from 'this judge prefers this style'.",
     "cli": "claude -p with --model claude-opus-5-5, --setting-sources project, --strict-mcp-config and --tools \"\", from an empty working directory, so no project or user instructions, no MCP server and no tool reaches the judge. It reads only the prompt."
   },
   "validity": {
@@ -832,7 +832,7 @@
   "_disclosed": {
     "_note": "Holes that are not being closed, written down here so they are not discovered in a reader's question.",
     "oneBuildPerArm": "No row has a variance estimate. A row with a named mechanism would recur; a row with none is one agent's afternoon.",
-    "oneJudgeFamily": "The judge is one Claude model. It no longer shares a family with the builder, but nothing separates 'better' from 'what this judge prefers'.",
+    "oneJudgeFamily": "The judge is one model. It no longer shares a family with the builder, but nothing separates 'better' from 'what this judge prefers'.",
     "whoWroteTheRequests": "Ali wrote the scaffold, the requests, the failure list and this key. Someone outside writing the features without seeing docs/index.md would close most of that.",
     "effortNotMeasured": "Retired: the effort is now read from every turn_context row. Kept as a key so the change is visible.",
     "gridDocGap": "agent-docs/index.md promises grid coverage that agent-docs/lists/index.md does not contain. See feature 1.",

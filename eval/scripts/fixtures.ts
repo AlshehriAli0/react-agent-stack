@@ -53,7 +53,7 @@ const commitFixture = async (dir: string) => {
 };
 
 const createExpoApp = async (arm: Arm) => {
-  // No --no-agents-md. Expo's own AGENTS.md, CLAUDE.md and demo app are part of what
+  // No --no-agents-md. Expo's own AGENTS.md and demo app are part of what
   // a plain create-expo-app gives you, and that is the arm.
   await run(["bunx", CREATE_EXPO_APP, arm, "--template", EXPO_TEMPLATE, "--no-install", "--yes"], WORK);
 };
