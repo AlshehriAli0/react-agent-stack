@@ -6,7 +6,7 @@
   <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/%40ashstack%2Fcreate-react-agent" alt="license" /></a>
 </p>
 
-<img width="422" height="353" alt="image" src="https://github.com/user-attachments/assets/a9ab26c3-9ca4-41a1-80df-286f93917ce0" />
+<img src=".github/assets/header.svg" alt="React Agent Stack: an Expo app your agent cannot quietly break" width="100%" />
 
 The React template that makes coding agents write production-grade React Native.
 
@@ -83,7 +83,7 @@ the agent reads the matching topic before it writes.
 ```
 src/app/            expo-router screens
 src/components/     themed primitives, the examples the agent copies
-docs/               13 topics, routed by docs/index.md
+agent-docs/               13 topics, routed by agent-docs/index.md
 oxlint.config.mts   shared ashStack rules and app-specific UI enforcement
 oxfmt.config.mts    shared ashStack formatting
 scripts/verify.ts   the gate
