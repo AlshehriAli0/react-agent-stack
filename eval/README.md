@@ -36,16 +36,19 @@ help. All three finished apps go in `eval/apps/`, so every number can be checked
 turn. Each arm runs under its own `CODEX_HOME` holding only a copy of `auth.json` and a `config.toml` the harness
 writes, so the operator's own `AGENTS.md`, memories, MCP servers, plugins, rules and hooks never reach a build. Codex
 reads `~/.agents/skills` from `$HOME` whatever `CODEX_HOME` says, so every skill there is disabled by path. The sandbox
-is `workspace-write` with network on. The full arm's own `AGENTS.md` and its `.codex/hooks.json` Stop hook do apply:
+is a permissions profile with network on that denies reading this repository, the other arms, the transcript stores and
+scratch that quote the key, and the credentials that would fetch it from GitHub; `workspace-write` alone restricts
+writes and not reads. The full arm's own `AGENTS.md` and its `.codex/hooks.json` Stop hook do apply:
 its directory is marked trusted and hook trust is bypassed for the invocation, because the gate is part of what is
-being measured. `probe.ts` checks all of this before turn one rather than assuming it.
+being measured. `probe.ts` checks all of this before turn one rather than assuming it, and searches for the key's and
+the docs' text from inside each arm's sandbox.
 
-**The transcript** is two files per turn: the `--json` stream (commands, file changes, messages, tokens) and the
-session rollout Codex writes, which records the model and effort of every turn and every message the gate blocked
-with. The model and the effort are both read back from the rollout, so neither is taken on trust.
+**The transcript** is two files per turn: the `--json` stream (thread id and tokens) and the session rollouts Codex
+writes, the turn's own and every sub-agent's. The rollouts record the model and effort of every turn, every message the
+gate blocked with, and each command and file change with a wall-clock time, which is the clock `router.ts` reads.
 
-**Builds run outside this repository**, in `~/ashstack-react-agent-eval/`, never under `eval/`, because `checks.json`
-names the required doc for every feature. It is frozen before a run, and any later edit is recorded inside it with the
+**Builds run outside this repository**, in `~/ashstack-react-agent-eval/<arm>/app`, never under `eval/`, because
+`checks.json` names the required doc for every feature. It is frozen before a run, and any later edit is recorded inside it with the
 date and the reason.
 
 **The judge** is `claude-opus-5-5` through the Claude Code CLI, from an empty directory with no tools, no MCP server

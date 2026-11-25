@@ -27,7 +27,7 @@ import { join, relative } from "node:path";
 
 import { ARMS, type Arm, RUNS, runFile } from "./arms.ts";
 import { authoredBy } from "./codex.ts";
-import { templatePackage } from "./layers.ts";
+import { TEMPLATE_PACKAGE } from "./layers.ts";
 
 // Every file this arm's agent wrote or edited, across every turn it ran.
 const authored = (arm: Arm) => {
@@ -72,7 +72,7 @@ const CONFIGS = [
 
 const hasRun = (arm: Arm, name: string) => existsSync(reportPath(name)) && existsSync(runFile(arm, "one.meta.json"));
 
-const pinned = (templatePackage().devDependencies as Record<string, string> | undefined)?.["react-doctor"] ?? "?";
+const pinned = (TEMPLATE_PACKAGE.devDependencies as Record<string, string> | undefined)?.["react-doctor"] ?? "?";
 console.log(`react-doctor ${pinned}, supply-chain scan off, no telemetry. Same version and flags for every arm.\n`);
 
 for (const config of CONFIGS) {

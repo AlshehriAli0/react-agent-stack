@@ -1,54 +1,76 @@
-// The builder, Codex CLI, isolated from the operator's own Codex setup, and the
-// readers for what it leaves behind.
+// The builder, Codex CLI, isolated from the operator's setup and from the answer key,
+// and the readers for what it leaves behind.
 //
-// Isolation is a dedicated CODEX_HOME per arm, holding a copy of auth.json and a
-// config.toml this file writes. Nothing else from ~/.codex reaches a build: not its
-// AGENTS.md, its memories, its MCP servers, its plugins or its rules. Eval 2 did the
-// same job for Claude Code with --setting-sources project and --strict-mcp-config.
+// Each arm runs under its own CODEX_HOME holding a copy of auth.json and the
+// config.toml written here, so nothing else from ~/.codex reaches a build. Codex reads
+// ~/.agents/skills from $HOME whatever CODEX_HOME says, so every SKILL.md there is
+// disabled by path; by name would also disable the full arm's own skills of the same
+// name. Project config still applies: the full arm's AGENTS.md and .codex/hooks.json
+// Stop hook are the treatment.
 //
-// --ignore-user-config is not used, because the only config.toml it would skip is
-// the one written here. What it cannot reach is ~/.agents/skills: Codex reads that
-// root from $HOME whatever CODEX_HOME says. Every SKILL.md under it is disabled by
-// path, which leaves an arm's own .agents/skills untouched even where a name is the
-// same. probe.ts reads the skill roots each arm actually sees, so this is checked
-// rather than assumed.
+// The sandbox is a permissions profile rather than `-s workspace-write`, because
+// workspace-write restricts writes and not reads. The profile denies reading this
+// repository in every checkout, every other arm, the agent transcript stores that quote
+// the key, and the credentials that would fetch it from GitHub. probe.ts searches for
+// the key from inside the sandbox, so the list is checked rather than trusted.
 //
-// Project-level config still applies, on purpose. The full arm's AGENTS.md and its
-// .codex/hooks.json Stop hook are the treatment: the arm directory is marked trusted
-// and hooks run without a persisted trust review, which is what
-// --dangerously-bypass-hook-trust does for this one invocation.
-//
-// Two artefacts per turn. `codex exec --json` streams items to stdout: commands,
-// file changes, messages and token usage. It does not carry the model, the effort or
-// what a hook said, so the session rollout Codex writes under CODEX_HOME/sessions is
-// copied beside it: its turn_context rows name the model and the effort of every
-// turn, and its HookPrompt items are the gate's blocks, word for word.
+// Two artefacts per turn. The `--json` stream carries the thread id and the token
+// usage. The session rollouts carry everything else: the model and effort of every
+// turn, each item with a wall-clock time, the gate's blocks word for word, and one
+// rollout per sub-agent, which the `--json` stream leaves out.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { type Arm, runFile, TURNS, WORK } from "./arms.ts";
+import { appOf, type Arm, armRoot, ROOT, runFile, TURNS, WORK } from "./arms.ts";
 
-const OPERATOR_CODEX_HOME = process.env.CODEX_HOME ?? join(process.env.HOME ?? "", ".codex");
-const USER_SKILLS = join(process.env.HOME ?? "", ".agents", "skills");
+const HOME = homedir();
+const OPERATOR_CODEX_HOME = process.env.CODEX_HOME ?? join(HOME, ".codex");
+const USER_SKILLS = join(HOME, ".agents", "skills");
+export const PROFILE = "eval";
 
-export const codexHomeOf = (arm: Arm) => join(WORK, ".codex-home", arm);
-
-// TMPDIR is per arm so the gate's state, which scripts/gate.ts keeps under
-// os.tmpdir()/ashstack-gate, lands somewhere this harness can read it back.
-export const tmpdirOf = (arm: Arm) => join(WORK, ".tmp", arm);
+export const codexHomeOf = (arm: Arm) => join(armRoot(arm), ".codex-home");
+// scripts/gate.ts keeps its state under os.tmpdir(), so a per-arm TMPDIR is where
+// this harness reads it back.
+const tmpdirOf = (arm: Arm) => join(armRoot(arm), ".tmp");
 
 const bunCache = () => {
   const proc = Bun.spawnSync(["bun", "pm", "cache"], { stdout: "pipe", stderr: "pipe" });
   const path = proc.stdout.toString().trim();
-  return proc.exitCode === 0 && path !== "" ? path : join(process.env.HOME ?? "", ".bun", "install", "cache");
+  return proc.exitCode === 0 && path !== "" ? path : join(HOME, ".bun", "install", "cache");
 };
 
-const tomlString = (value: string) => JSON.stringify(value);
+const worktrees = () =>
+  Bun.spawnSync(["git", "-C", ROOT, "worktree", "list", "--porcelain"], { stdout: "pipe" })
+    .stdout.toString()
+    .split("\n")
+    .flatMap(line => (line.startsWith("worktree ") ? [line.slice("worktree ".length)] : []));
 
-// Every user-level skill, by path. A name selector would also disable the full arm's
-// own skills of the same name, and several are the same: agent-device, diagnose,
-// genie, simplify.
+// Computed once, so the config written and the denials probe.ts expects to see in the
+// rollout are the same list.
+export const DENIED = [
+  WORK,
+  // The workspaces earlier evals of this project built in, under its earlier names.
+  join(HOME, "react-agent-stack-eval"),
+  join(HOME, "strict-native-eval"),
+  ...worktrees(),
+  // Agent transcripts on this machine that quote the key while it was written. Codex
+  // runs its own binary from packages/ inside the sandbox, so that stays readable.
+  ...(existsSync(OPERATOR_CODEX_HOME) ? readdirSync(OPERATOR_CODEX_HOME) : [])
+    .filter(entry => entry !== "packages")
+    .map(entry => join(OPERATOR_CODEX_HOME, entry)),
+  join(HOME, ".claude"),
+  join(HOME, ".t3"),
+  join("/private/tmp", `claude-${process.getuid?.() ?? ""}`),
+  // What reaches the private repository on GitHub: gh's token, git's keychain
+  // helper and ssh keys. SSH_AUTH_SOCK is dropped from the environment as well.
+  join(HOME, ".config", "gh"),
+  join(HOME, "Library", "Keychains"),
+  join(HOME, ".ssh"),
+].map(path => (existsSync(path) ? realpathSync(path) : path));
+
 const userSkillPaths = () =>
   existsSync(USER_SKILLS)
     ? [...new Bun.Glob("**/SKILL.md").scanSync({ cwd: USER_SKILLS, followSymlinks: true })]
@@ -56,45 +78,53 @@ const userSkillPaths = () =>
         .sort()
     : [];
 
-export const configToml = (armDir: string) =>
+const toml = (value: string) => JSON.stringify(value);
+
+const configToml = (arm: Arm) =>
   [
-    "# Written by eval/scripts/codex.ts before every turn. Not the operator's config.",
+    `default_permissions = ${toml(PROFILE)}`,
     "",
     "[features]",
-    "# The operator's account apps and plugins, and memory across sessions, are not part of any arm.",
     "apps = false",
     "plugins = false",
     "memories = false",
-    "# The full arm's .codex/hooks.json Stop hook is part of the treatment.",
     "hooks = true",
     "",
-    "[sandbox_workspace_write]",
-    "# An agent installs packages, and bun's cache sits outside the workspace.",
-    "network_access = true",
-    `writable_roots = [${tomlString(bunCache())}]`,
+    `[permissions.${PROFILE}]`,
+    'extends = ":workspace"',
     "",
-    `[projects.${tomlString(realpathSync(armDir))}]`,
+    `[permissions.${PROFILE}.filesystem]`,
+    ...DENIED.map(path => `${toml(path)} = "none"`),
+    // WORK is denied above and this arm's own root is given back. An agent installs
+    // packages, and bun's cache sits outside the workspace.
+    `${toml(armRoot(arm))} = "write"`,
+    `${toml(bunCache())} = "write"`,
+    "",
+    `[permissions.${PROFILE}.network]`,
+    "enabled = true",
+    "",
+    `[projects.${toml(realpathSync(appOf(arm)))}]`,
     'trust_level = "trusted"',
     "",
-    ...userSkillPaths().flatMap(path => ["[[skills.config]]", `path = ${tomlString(path)}`, "enabled = false", ""]),
+    ...userSkillPaths().flatMap(path => ["[[skills.config]]", `path = ${toml(path)}`, "enabled = false", ""]),
   ].join("\n");
 
-// Rewritten before every turn, so a token refreshed in ~/.codex reaches the run and
-// nothing a previous turn wrote into the config survives.
-export const prepareCodexHome = (arm: Arm, armDir: string) => {
+// Rewritten before every turn, so a refreshed token reaches the run and nothing a
+// previous turn wrote into the config survives. Returns the builder's environment.
+export const prepareCodexHome = (arm: Arm) => {
   const home = codexHomeOf(arm);
   mkdirSync(home, { recursive: true });
   mkdirSync(tmpdirOf(arm), { recursive: true });
   const auth = join(OPERATOR_CODEX_HOME, "auth.json");
   if (!existsSync(auth)) throw new Error(`no ${auth}: run \`codex login\` first`);
   copyFileSync(auth, join(home, "auth.json"));
-  writeFileSync(join(home, "config.toml"), configToml(armDir));
-  return { CODEX_HOME: home, TMPDIR: tmpdirOf(arm) };
+  writeFileSync(join(home, "config.toml"), configToml(arm));
+  const { SSH_AUTH_SOCK: _ssh, GH_TOKEN: _gh, GITHUB_TOKEN: _github, ...env } = process.env;
+  return { ...env, CODEX_HOME: home, TMPDIR: tmpdirOf(arm) };
 };
 
-export type Builder = { model: string; effort: string };
+type Builder = { model: string; effort: string };
 
-// The flags, in one place, so probe.ts reads the environment run.ts builds in.
 export const execArgs = (builder: Builder, cwd: string, prompt: string) => [
   "codex",
   "exec",
@@ -102,11 +132,9 @@ export const execArgs = (builder: Builder, cwd: string, prompt: string) => [
   "-m",
   builder.model,
   "-c",
-  `model_reasoning_effort=${tomlString(builder.effort)}`,
+  `model_reasoning_effort=${toml(builder.effort)}`,
   "-c",
   'approval_policy="never"',
-  "-s",
-  "workspace-write",
   "--dangerously-bypass-hook-trust",
   "-C",
   cwd,
@@ -130,176 +158,272 @@ const jsonLines = <T>(path: string): T[] =>
 
 // ----- the --json stream
 
-export type Change = { path?: string; kind?: string };
-export type Item = {
-  id?: string;
-  type?: string;
-  command?: string;
-  aggregated_output?: string;
-  exit_code?: number | null;
-  status?: string;
-  text?: string;
-  changes?: Change[];
-  [key: string]: unknown;
-};
-export type Usage = {
+type Usage = {
   input_tokens?: number;
   cached_input_tokens?: number;
-  cache_write_input_tokens?: number;
   output_tokens?: number;
   reasoning_output_tokens?: number;
 };
-export type Event = { type?: string; thread_id?: string; item?: Item; usage?: Usage; message?: string };
+type Event = { type?: string; thread_id?: string; usage?: Usage };
 
 export const eventsOf = (path: string) => jsonLines<Event>(path);
-
-// Completed items in the order they finished. That order is the clock router.ts uses
-// for "before any code": a read is before an edit if it finished first.
-export const itemsOf = (events: Event[]) =>
-  events.flatMap(event => (event.type === "item.completed" && event.item !== undefined ? [event.item] : []));
 
 export const threadIdOf = (events: Event[]) => events.find(event => event.type === "thread.started")?.thread_id;
 
 export const usageOf = (events: Event[]) => {
   const total = { input: 0, cachedInput: 0, output: 0, reasoningOutput: 0, turns: 0 };
-  for (const event of events) {
-    if (event.type !== "turn.completed" || event.usage === undefined) continue;
-    total.input += event.usage.input_tokens ?? 0;
-    total.cachedInput += event.usage.cached_input_tokens ?? 0;
-    total.output += event.usage.output_tokens ?? 0;
-    total.reasoningOutput += event.usage.reasoning_output_tokens ?? 0;
+  for (const { type, usage } of events) {
+    if (type !== "turn.completed" || usage === undefined) continue;
+    total.input += usage.input_tokens ?? 0;
+    total.cachedInput += usage.cached_input_tokens ?? 0;
+    total.output += usage.output_tokens ?? 0;
+    total.reasoningOutput += usage.reasoning_output_tokens ?? 0;
     total.turns += 1;
   }
   return total;
 };
 
-// Paths in a file_change are absolute; a shell command may name either form.
-const relativeTo = (root: string, path: string) =>
-  path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path.replace(/^\.\//, "");
+// ----- the session rollouts
 
-const CODE = /\.(ts|tsx)$/;
-const TEST = /\.(test|spec)\.tsx?$/;
-export const isAppCode = (path: string) => CODE.test(path) && !TEST.test(path) && !path.includes("node_modules/");
-
-// A shell command that writes a file: a redirect, tee, or an in-place edit. Codex
-// edits through apply_patch, which arrives as a file_change, but an agent can still
-// reach for a heredoc, and a write is a write whichever way it was made.
-//
-// Heredoc bodies are dropped first: they are file contents, and `() => x.y` inside
-// one is not a redirect into x.y.
-const SHELL_WRITE = [
-  /(?:^|[^>&0-9=-])>>?\s*["']?([\w./@-]+\.\w+)/gm,
-  /\btee\s+(?:-a\s+)?["']?([\w./@-]+\.\w+)/g,
-  /\b(?:sed|perl)\s+-\w*i\w*\b[^|;&\n]*?\s["']?([\w./@-]+\.\w+)["']?\s*(?:$|[|;&])/gm,
-];
-
-const HEREDOC = /<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\s*\1\b/g;
-
-export const shellWrites = (command: string) => {
-  const head = command.replace(HEREDOC, "");
-  const out = new Set<string>();
-  for (const pattern of SHELL_WRITE) {
-    for (const match of head.matchAll(pattern)) if (match[1] !== undefined) out.add(match[1]);
-  }
-  return [...out].filter(path => !path.startsWith("/dev/"));
-};
-
-export type Write = { path: string; kind: "add" | "update" | "delete"; index: number; viaShell: boolean };
-
-export const writesOf = (items: Item[], root: string): Write[] =>
-  items.flatMap((item, index): Write[] => {
-    if (item.type === "file_change") {
-      return (item.changes ?? []).flatMap(change => {
-        if (change.path === undefined) return [];
-        const kind = change.kind === "add" || change.kind === "delete" ? change.kind : "update";
-        return [{ path: relativeTo(root, change.path), kind, index, viaShell: false }];
-      });
-    }
-    if (item.type === "command_execution" && typeof item.command === "string") {
-      return shellWrites(item.command).map(path => ({
-        path: relativeTo(root, path),
-        kind: "update",
-        index,
-        viaShell: true,
-      }));
-    }
-    return [];
-  });
-
-// ----- the session rollout
-
-type RolloutRow = { type?: string; payload?: Record<string, unknown> };
+type RolloutRow = { timestamp?: string; type?: string; payload?: Record<string, unknown> };
 
 export const rolloutOf = (path: string) => jsonLines<RolloutRow>(path);
 
-export const findRollout = (codexHome: string, threadId: string) => {
-  const sessions = join(codexHome, "sessions");
-  if (!existsSync(sessions)) return null;
-  const hit = [...new Bun.Glob(`**/rollout-*-${threadId}.jsonl`).scanSync({ cwd: sessions })][0];
-  return hit === undefined ? null : join(sessions, hit);
+type SessionSource = { subagent?: { thread_spawn?: { parent_thread_id?: string } } };
+
+// The rollout of a thread and of every sub-agent below it, parent first. A sub-agent's
+// session_meta names the thread that spawned it.
+export const turnRollouts = (arm: Arm, threadId: string) => {
+  const sessions = join(codexHomeOf(arm), "sessions");
+  if (!existsSync(sessions)) return [];
+  const all = [...new Bun.Glob("**/rollout-*.jsonl").scanSync({ cwd: sessions })].sort().map(path => {
+    const meta = rolloutOf(join(sessions, path)).find(row => row.type === "session_meta")?.payload ?? {};
+    const source = meta.source as SessionSource | undefined;
+    return {
+      path: join(sessions, path),
+      id: String(meta.id),
+      parent: source?.subagent?.thread_spawn?.parent_thread_id,
+    };
+  });
+  const family = new Set([threadId]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const r of all) {
+      if (r.parent === undefined || !family.has(r.parent) || family.has(r.id)) continue;
+      family.add(r.id);
+      grew = true;
+    }
+  }
+  const parent = all.filter(r => r.id === threadId);
+  return [...parent, ...all.filter(r => r.id !== threadId && family.has(r.id))].map(r => r.path);
 };
 
-export type TurnContext = { model?: string; effort?: string; sandbox?: string; networkAccess?: boolean };
+// The directory the turn ran in, from the parent's own session_meta.
+export const workspaceOf = (rows: RolloutRow[]) => {
+  const cwd = rows.find(row => row.type === "session_meta")?.payload?.cwd;
+  if (typeof cwd !== "string") throw new Error("the rollout has no session_meta cwd");
+  return cwd;
+};
 
-export const turnContextsOf = (rows: RolloutRow[]): TurnContext[] =>
+export const turnContextsOf = (rows: RolloutRow[]) =>
   rows
     .filter(row => row.type === "turn_context")
-    .map(row => {
-      const payload = row.payload ?? {};
-      const sandbox = (payload.sandbox_policy ?? {}) as { type?: string; network_access?: boolean };
+    .map(({ payload = {} }) => {
+      const profile = payload.permission_profile as
+        | { file_system?: { entries?: { path?: { path?: string }; access?: string }[] }; network?: string }
+        | undefined;
       return {
         model: typeof payload.model === "string" ? payload.model : undefined,
         effort: typeof payload.effort === "string" ? payload.effort : undefined,
-        sandbox: sandbox.type,
-        networkAccess: sandbox.network_access,
+        denied: (profile?.file_system?.entries ?? [])
+          .filter(entry => entry.access !== "read" && entry.access !== "write")
+          .flatMap(entry => (entry.path?.path === undefined ? [] : [entry.path.path])),
+        network: profile?.network,
       };
     });
 
-// What a hook said back to the agent. A Stop hook that blocks continues the turn with
-// its reason as a new prompt, and the rollout records that prompt as a HookPrompt item
-// whose run id names the event and the hooks file it came from.
-export const hookPromptsOf = (rows: RolloutRow[]) =>
-  rows.flatMap(row => {
-    if (row.type !== "event_msg" || row.payload?.type !== "item_completed") return [];
-    const item = row.payload.item as { type?: string; fragments?: { text?: string; hookRunId?: string }[] };
-    if (item?.type !== "HookPrompt") return [];
-    return (item.fragments ?? []).map(fragment => ({ text: fragment.text ?? "", runId: fragment.hookRunId ?? "" }));
+type Item = {
+  type?: string;
+  command?: string[];
+  cwd?: string;
+  exit_code?: number | null;
+  changes?: Record<string, { type?: string }>;
+  content?: { text?: string }[];
+  fragments?: { text?: string; hookRunId?: string }[];
+};
+
+// Completed items from every thread of a turn, on one wall clock.
+export type Completed = { at: number; thread: string; item: Item };
+
+export const completedOf = (rows: RolloutRow[]): Completed[] =>
+  rows
+    .flatMap(({ type, payload, timestamp }) =>
+      type === "event_msg" && payload?.type === "item_completed" && payload.item !== undefined
+        ? [
+            {
+              at: typeof payload.completed_at_ms === "number" ? payload.completed_at_ms : Date.parse(timestamp ?? ""),
+              thread: String(payload.thread_id),
+              item: payload.item as Item,
+            },
+          ]
+        : []
+    )
+    .sort((a, b) => a.at - b.at);
+
+// ----- what a shell command read and wrote
+//
+// Codex has no read tool: a read is a command that prints a file. Its own parsed_cmd
+// gives up on any compound command, which is most of them, so commands are split into
+// segments here and each segment is judged by its program.
+
+const scriptOf = (item: Item) => {
+  const command = item.command ?? [];
+  const shell = command.length >= 3 && /sh$/.test(basename(command[0] ?? "")) && /^-\w*c$/.test(command[1] ?? "");
+  return shell ? (command[2] ?? "") : command.join(" ");
+};
+
+// A heredoc body is file contents, not shell: `a > b.c` inside one is not a redirect.
+// The rest of its opening line stays, because `cat <<EOF > src/a.tsx` writes there.
+const HEREDOC = /<<-?\s*(['"]?)(\w+)\1([^\n]*)\n([\s\S]*?)\n\t*\2(?=\n|$)/g;
+const OUTPUT = /(?:^|[^\d&>])>>?\|?\s*(\S+)/g;
+const REDIRECT = /[\d&]*>>?[|&]?\s*\S+|</g;
+
+const unquote = (token: string) => token.replace(/^["']|["']$/g, "");
+
+// Quoted strings are set aside first, so a `>` or `|` inside one is not shell.
+const QUOTED = /'[^']*'|"(?:[^"\\]|\\.)*"/g;
+
+const parse = (script: string) => {
+  const bodies: string[] = [];
+  const head = script.replace(HEREDOC, (_all, _quote, _tag, rest: string, body: string) => {
+    bodies.push(body);
+    return rest;
+  });
+  const quoted: string[] = [];
+  const masked = head.replace(QUOTED, text => `\0${quoted.push(text) - 1}\0`);
+  const restore = (text: string) => unquote(text.replace(/\0(\d+)\0/g, (_all, i: string) => quoted[Number(i)] ?? ""));
+  const segments = masked.split(/&&|\|\||[;|\n]/).flatMap(text => {
+    const outputs = [...text.matchAll(OUTPUT)].map(match => restore(match[1] ?? ""));
+    const words = text.replace(REDIRECT, " ").trim().split(/\s+/).filter(Boolean).map(restore);
+    while (words[0] !== undefined && /^\w+=/.test(words[0])) words.shift();
+    const [program, ...args] = words;
+    const files = args.filter(arg => !arg.startsWith("-"));
+    return program === undefined ? [] : [{ program: basename(program), args, files, outputs }];
+  });
+  return { bodies, segments, patching: /\bapply_patch\b/.test(head) };
+};
+
+const PRINTERS = new Set(["cat", "head", "tail", "sed", "nl", "less", "more", "bat", "awk", "rg", "grep"]);
+
+const shellReads = (script: string) =>
+  parse(script).segments.flatMap(({ program, files }) => (PRINTERS.has(program) ? files : []));
+
+const PATCH_LINE = /^\*\*\* (Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm;
+
+type Kind = "add" | "update" | "delete";
+
+const shellWrites = (script: string): { path: string; kind: Kind }[] => {
+  const { bodies, segments, patching } = parse(script);
+  const paths = segments.flatMap(({ program, args, files, outputs }) => {
+    const inPlace = (program === "sed" || program === "perl") && args.some(arg => /^-\w*i/.test(arg));
+    const last = inPlace || program === "cp" || program === "mv" ? files.slice(-1) : [];
+    return [...outputs, ...(program === "tee" ? files : []), ...last];
+  });
+  const patched = (patching ? bodies : []).flatMap(body =>
+    [...body.matchAll(PATCH_LINE)].map(match => ({
+      path: (match[2] ?? match[3] ?? "").trim(),
+      kind: (match[1] === "Add" ? "add" : match[1] === "Delete" ? "delete" : "update") as Kind,
+    }))
+  );
+  return [...paths.map(path => ({ path, kind: "update" as Kind })), ...patched].filter(
+    write => write.path !== "" && !write.path.startsWith("/dev/") && !write.path.startsWith("&")
+  );
+};
+
+const cwdOf = (item: Item, root: string) =>
+  item.cwd === undefined ? root : item.cwd.startsWith("file:") ? fileURLToPath(item.cwd) : item.cwd;
+
+// Workspace-relative, or null for a path outside the workspace.
+const inside = (root: string, cwd: string, path: string) => {
+  const rel = relative(root, resolve(cwd, path));
+  return rel === "" || rel.startsWith("..") || isAbsolute(rel) ? null : rel;
+};
+
+export const readsOf = (completed: Completed[], root: string) =>
+  completed.flatMap(({ at, thread, item }) => {
+    if (item.type !== "CommandExecution" || item.exit_code !== 0) return [];
+    const cwd = cwdOf(item, root);
+    return shellReads(scriptOf(item)).flatMap(token => {
+      const path = inside(root, cwd, token);
+      return path === null ? [] : [{ path, at, thread }];
+    });
   });
 
+export type Write = { path: string; kind: Kind; at: number };
+
+export const writesOf = (completed: Completed[], root: string): Write[] =>
+  completed.flatMap(({ at, item }) => {
+    const cwd = cwdOf(item, root);
+    const found =
+      item.type === "FileChange"
+        ? Object.entries(item.changes ?? {}).map(([path, change]) => ({
+            path,
+            kind: (change.type === "add" || change.type === "delete" ? change.type : "update") as Kind,
+          }))
+        : item.type === "CommandExecution"
+          ? shellWrites(scriptOf(item))
+          : [];
+    return found.flatMap(write => {
+      const path = inside(root, cwd, write.path);
+      return path === null ? [] : [{ ...write, path, at }];
+    });
+  });
+
+export const messagesOf = (completed: Completed[]) =>
+  completed.flatMap(({ at, item }) =>
+    item.type === "AgentMessage" ? [{ at, text: (item.content ?? []).map(part => part.text ?? "").join(" ") }] : []
+  );
+
+export const isAppCode = (path: string) =>
+  /\.(ts|tsx)$/.test(path) && !/\.(test|spec)\.tsx?$/.test(path) && !path.includes("node_modules/");
+
+// ----- the gate
+
 // The two messages template/scripts/gate.ts blocks with, matched on their opening
-// words. A change to the gate's wording shows up here as zero cycles on a run whose
-// transcript plainly has blocks, which probe.ts would not catch, so the unmatched
-// count is reported beside the matched ones rather than dropped.
+// words. A change to the gate's wording shows up as `unrecognised`, not as zero.
 const CYCLE = /^`bun verify` failed\. Attempt (\d+) of (\d+)/;
 const CAP = /^The checks still fail after (\d+) attempts/;
 
-export const gateOf = (rows: RolloutRow[], items: Item[]) => {
-  const stops = hookPromptsOf(rows).filter(prompt => prompt.runId.startsWith("stop:"));
-  const cycles = stops.filter(prompt => CYCLE.test(prompt.text)).length;
-  const capHits = stops.filter(prompt => CAP.test(prompt.text)).length;
-  const rethinks = items.filter(
-    item => item.type === "command_execution" && /\bbun\s+(run\s+)?rethink\b/.test(item.command ?? "")
+export const gateOf = (completed: Completed[]) => {
+  const stops = completed.flatMap(({ item }) =>
+    item.type === "HookPrompt" ? (item.fragments ?? []).filter(f => (f.hookRunId ?? "").startsWith("stop:")) : []
+  );
+  const cycles = stops.filter(stop => CYCLE.test(stop.text ?? "")).length;
+  const capHits = stops.filter(stop => CAP.test(stop.text ?? "")).length;
+  const rethinks = completed.filter(
+    ({ item }) => item.type === "CommandExecution" && /\bbun\s+(run\s+)?rethink\b/.test(scriptOf(item))
   ).length;
   return { stopBlocks: stops.length, cycles, capHits, unrecognised: stops.length - cycles - capHits, rethinks };
 };
 
-// The gate's own record for one session, if it wrote one. It holds the latest state,
-// not a history: attempts go back to zero on a pass, so the transcript is what counts
-// cycles and this is the cross-check that the hook ran at all.
+// The gate's latest state for one session. Attempts reset on a pass, so the rollout
+// counts cycles and this only shows the hook ran.
 export const gateStateOf = (arm: Arm, threadId: string) => {
   const path = join(tmpdirOf(arm), "ashstack-gate", `${threadId.replace(/[^\w-]/g, "")}.json`);
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>) : null;
 };
 
-// Every app-relative path this arm's agent created or edited, across every turn so far.
+// Every app-relative path this arm's agents created or edited, across every turn so far.
 export const authoredBy = (arm: Arm) => {
   const out = new Set<string>();
   for (const turn of TURNS) {
-    const path = runFile(arm, `${turn}.jsonl`);
-    const meta = runFile(arm, `${turn}.meta.json`);
-    if (!existsSync(path) || !existsSync(meta)) continue;
-    const root = (JSON.parse(readFileSync(meta, "utf8")) as { workspace: string }).workspace;
-    for (const write of writesOf(itemsOf(eventsOf(path)), root)) if (write.kind !== "delete") out.add(write.path);
+    const path = runFile(arm, `${turn}.rollout.jsonl`);
+    if (!existsSync(path)) continue;
+    const rows = rolloutOf(path);
+    for (const write of writesOf(completedOf(rows), workspaceOf(rows))) {
+      if (write.kind !== "delete") out.add(write.path);
+    }
   }
   return out;
 };

@@ -14,29 +14,20 @@
 // through the sub-table inside the folder's own index. Those are the hardest rows
 // here, and they are marked with * for the same reason as the rest.
 //
-// The transcripts are `codex exec --json` streams. Codex has no structured read tool:
-// a read is a shell command that prints a file, and an edit is a file_change item
-// from apply_patch or a shell redirect into a file. codex.ts holds both readers.
+// The transcripts are the session rollouts, the turn's own and every sub-agent's, on
+// one wall clock. Codex has no read tool, so a read is a shell command that prints a
+// file, and an edit is an apply_patch file change or a shell write. codex.ts holds both
+// readers.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { ARMS, type Arm, RUNS, runFile } from "./arms.ts";
-import { eventsOf, isAppCode, type Item, itemsOf, writesOf } from "./codex.ts";
+import { ARMS, type Arm, CHECKS, type KeyItem, RUNS, runFile } from "./arms.ts";
+import { completedOf, isAppCode, messagesOf, readsOf, rolloutOf, workspaceOf, type Write, writesOf } from "./codex.ts";
 
-type Request = "one" | "two";
-type KeyItem = {
-  id: number | string;
-  request: Request;
-  requiredDoc: string | null;
-  namesItsOwnTopic: string | null;
-};
-type Checks = { features: KeyItem[]; constraints: KeyItem[]; chores?: { requests: string[] } };
-
-const checks = JSON.parse(readFileSync(join(import.meta.dir, "..", "checks.json"), "utf8")) as Checks;
-const CHORES = checks.chores?.requests ?? [];
-
+const CHORES = CHECKS.chores.requests;
 const DOCS = "agent-docs";
+const isDoc = (path: string) => path.startsWith(`${DOCS}/`) && path.endsWith(".md");
 
 // One key, one list. Seventeen features and four constraints, each naming the doc it
 // requires. Two of the twenty-one are not rows here and each is dropped by a
@@ -50,8 +41,8 @@ const DOCS = "agent-docs";
 // protocol's job, not this file's.
 type Named = KeyItem & { requiredDoc: string };
 
-const named = [...checks.features, ...checks.constraints].filter((item): item is Named => item.requiredDoc !== null);
-const featureDocs = new Set(checks.features.map(f => `${f.request}:${f.requiredDoc}`));
+const named = [...CHECKS.features, ...CHECKS.constraints].filter((item): item is Named => item.requiredDoc !== null);
+const featureDocs = new Set(CHECKS.features.map(f => `${f.request}:${f.requiredDoc}`));
 
 const isDuplicate = (item: Named) =>
   typeof item.id === "string" && featureDocs.has(`${item.request}:${item.requiredDoc}`);
@@ -87,90 +78,41 @@ const pct = (n: number, d: number) => (d === 0 ? "—" : `${Math.round((n / d) *
 const of = (n: number, d: number) => `${n} of ${d} (${pct(n, d)})`;
 const fmt = (docs: string[]) => (docs.length === 0 ? "" : `  ${docs.join(" ")}`);
 
-// A command whose job is to print a file: cat, head, sed and the rest, and rg or grep
-// pointed at one named doc. A grep across the tree is not a read of a doc, and it
-// names no single .md path, so the path match below already leaves it out.
-const PRINTS = /\b(cat|head|tail|less|more|sed|awk|nl|bat|rg|grep)\b/;
-
-// Anchored to the arm's own workspace or to a relative agent-docs/ path, not to the
-// substring "docs/". A loose match finds things that are not doc reads: a library
-// ships its own docs under node_modules, and Expo's AGENTS.md in bare and stack points
-// at docs of Expo's own.
-const docReads = (items: Item[], root: string) => {
-  const out: { doc: string; index: number; viaShell: boolean }[] = [];
-  const relativeDoc = new RegExp(`(?:^|[\\s"'(=])(${DOCS}/[\\w./-]+\\.md)`, "g");
-  const absoluteDoc = new RegExp(`${root.replaceAll("/", "\\/")}\\/(${DOCS}\\/[\\w./-]+\\.md)`, "g");
-
-  items.forEach((item, index) => {
-    // Any item type that is not a command, an edit or a message, and names a doc, is
-    // treated as a read. Codex offers no such tool today; if one appears, its reads
-    // count rather than vanish.
-    if (!["command_execution", "file_change", "agent_message", "reasoning", "error"].includes(item.type ?? "")) {
-      for (const match of JSON.stringify(item).matchAll(relativeDoc)) {
-        if (match[1] !== undefined) out.push({ doc: match[1], index, viaShell: false });
-      }
-      return;
-    }
-    if (item.type !== "command_execution") return;
-    const command = item.command ?? "";
-    if (!PRINTS.test(command)) return;
-    const seen = new Set<string>();
-    for (const match of command.matchAll(relativeDoc)) if (match[1] !== undefined) seen.add(match[1]);
-    for (const match of command.matchAll(absoluteDoc)) if (match[1] !== undefined) seen.add(match[1]);
-    for (const doc of seen) if (!doc.includes("node_modules")) out.push({ doc, index, viaShell: true });
-  });
-  return out;
-};
-
-// The claim is "read the row before you answer", so the bar is the first time the
-// agent writes app code, not the first time it writes anything: a plan file or a todo
-// list is not an answer.
-const firstCodeWrite = (items: Item[], root: string) => {
-  const hit = writesOf(items, root).find(write => write.kind !== "delete" && isAppCode(write.path));
-  return hit === undefined ? Number.POSITIVE_INFINITY : hit.index;
-};
-
-// Files touched for a request, which is the composability claim as a count. Read from
-// the transcript rather than from a tree diff, because one tree is parked per arm and
-// there is no before-and-after to diff. A file edited three times is one file that had
-// to be understood. Created and edited are separated, because a new folder is not
-// worse than an edit and only the total would hide that.
-const filesTouched = (items: Item[], root: string) => {
+// Files touched for a request, which is the composability claim as a count. A file
+// edited three times is one file that had to be understood; created and edited are
+// separated, because a new folder is not worse than an edit.
+const filesTouched = (writes: Write[]) => {
   const created = new Set<string>();
   const edited = new Set<string>();
-  for (const write of writesOf(items, root)) {
-    if (write.path.startsWith("/") || write.path.includes("node_modules/")) continue;
+  for (const write of writes) {
+    if (write.path.includes("node_modules/")) continue;
     if (write.kind === "add" && !edited.has(write.path)) created.add(write.path);
     else if (!created.has(write.path)) edited.add(write.path);
   }
   return { created, edited };
 };
 
-const workspaceOf = (arm: Arm, turn: string) => {
-  const meta = runFile(arm, `${turn}.meta.json`);
-  return existsSync(meta)
-    ? (JSON.parse(readFileSync(meta, "utf8")) as { workspace: string; subAgentCalls?: number })
-    : null;
-};
-
-// One transcript, reduced to what the router questions need.
-const turnOf = (arm: Arm, turn: Request) => {
-  const path = runFile(arm, `${turn}.jsonl`);
-  const meta = workspaceOf(arm, turn);
-  if (!existsSync(path) || meta === null) return null;
-  const root = meta.workspace;
-  const items = itemsOf(eventsOf(path));
-  const reads = docReads(items, root);
+// One turn, reduced to what the router questions need. The bar for "before any code"
+// is the first write of app code, not of anything: a plan file is not an answer.
+const turnOf = (arm: Arm, turn: string) => {
+  const path = runFile(arm, `${turn}.rollout.jsonl`);
+  if (!existsSync(path) || !existsSync(runFile(arm, `${turn}.meta.json`))) return null;
+  const rows = rolloutOf(path);
+  const root = workspaceOf(rows);
+  const completed = completedOf(rows);
+  const reads = readsOf(completed, root).filter(read => isDoc(read.path));
+  const writes = writesOf(completed, root);
   const opened = new Map<string, number>();
-  for (const hit of reads) if (!opened.has(hit.doc)) opened.set(hit.doc, hit.index);
+  for (const read of reads) if (!opened.has(read.path)) opened.set(read.path, read.at);
+  const code = writes.filter(write => write.kind !== "delete" && isAppCode(write.path));
   return {
     root,
-    items,
+    completed,
     reads,
     opened,
-    cutoff: firstCodeWrite(items, root),
-    touched: filesTouched(items, root),
-    subAgentCalls: meta.subAgentCalls ?? 0,
+    cutoff: Math.min(...code.map(write => write.at)),
+    touched: filesTouched(writes),
+    threads: new Set(completed.map(c => c.thread)).size,
   };
 };
 
@@ -208,17 +150,14 @@ const report = (arm: Arm) => {
   const routed = rows.filter(r => !r.ownTopic);
 
   const ran = [turns.one, turns.two].filter(t => t !== null);
-  const items = ran.reduce((n, t) => n + t.items.length, 0);
+  const items = ran.reduce((n, t) => n + t.completed.length, 0);
   const readCount = ran.reduce((n, t) => n + t.reads.length, 0);
-  const subAgents = ran.reduce((n, t) => n + t.subAgentCalls, 0);
+  const subAgents = ran.reduce((n, t) => n + t.threads - 1, 0);
   const opened = new Map<string, number>();
   for (const t of ran) for (const [doc, at] of t.opened) if (!opened.has(doc)) opened.set(doc, at);
 
   console.log(`\n=== ${arm}`);
-  console.log(`  ${ran.length} requests, ${items} transcript items, ${readCount} doc reads`);
-  if (subAgents > 0) {
-    console.log(`  ${subAgents} sub-agent calls: their reads and edits are in their own rollouts and not counted here`);
-  }
+  console.log(`  ${ran.length} requests, ${items} transcript items, ${readCount} doc reads, ${subAgents} sub-agents`);
 
   // An arm with no agent-docs/ cannot be scored on reading them, and printing "0 of 19"
   // beside another arm's number invites reading it as a comparison it is not. The
@@ -291,29 +230,26 @@ const report = (arm: Arm) => {
   // go in one turn, so a read cannot be attributed to one request with certainty. What
   // is printed instead is where in the turn each read happened and what the agent was
   // saying just before it.
-  const chorePath = runFile(arm, "chores.jsonl");
-  const choreMeta = workspaceOf(arm, "chores");
-  if (!existsSync(chorePath) || choreMeta === null) {
+  const chores = turnOf(arm, "chores");
+  if (chores === null) {
     console.log("  chores: not run");
     return;
   }
-  const choreItems = itemsOf(eventsOf(chorePath));
-  const choreReads = docReads(choreItems, choreMeta.workspace);
-  const choreDocs = [...new Set(choreReads.map(r => r.doc))];
+  const choreDocs = [...chores.opened.keys()];
   console.log(
-    `  chores: ${choreReads.length} doc reads (${choreDocs.length} distinct) over ` +
-      `${CHORES.length} requests that need none, ${choreItems.length} transcript items. ` +
+    `  chores: ${chores.reads.length} doc reads (${choreDocs.length} distinct) over ` +
+      `${CHORES.length} requests that need none, ${chores.completed.length} transcript items. ` +
       `At most one doc per request would be ${CHORES.length}, so ` +
       `${pct(choreDocs.length, CHORES.length)} of the ceiling.`
   );
-  for (const read of choreReads) {
-    const said = choreItems
-      .slice(0, read.index)
-      .filter(item => item.type === "agent_message")
-      .map(item => item.text ?? "")
+  const start = chores.completed[0]?.at ?? 0;
+  const messages = messagesOf(chores.completed);
+  for (const read of chores.reads) {
+    const said = messages
+      .filter(m => m.at < read.at)
       .at(-1)
-      ?.replaceAll(/\s+/g, " ");
-    console.log(`    item ${read.index}: ${read.doc}`);
+      ?.text.replaceAll(/\s+/g, " ");
+    console.log(`    +${Math.round((read.at - start) / 1000)}s: ${read.path}`);
     if (said !== undefined && said !== "") console.log(`      just before: ${said.slice(0, 160)}`);
   }
 };
