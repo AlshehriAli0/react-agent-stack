@@ -6,9 +6,6 @@ module.exports = function babelConfig(api) {
 
   return {
     presets: [["babel-preset-expo", { worklets: false, reanimated: false }]],
-    plugins: [
-      ["react-native-unistyles/plugin", { root: "src" }],
-      ["react-native-worklets/plugin", workletsOptions],
-    ],
+    plugins: [["react-native-worklets/plugin-oxc/babel", workletsOptions]],
   };
 };

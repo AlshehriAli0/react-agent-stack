@@ -23,7 +23,7 @@ a concept the next reader learns for nothing.
 `bun` only — the lockfile is `bun.lock`, and a second package manager's lockfile changes what actually
 installs.
 
-- `bun verify` — the gate: lint, format, types, tests, config, docs, Legend Doctor proven changes, compiler bailouts. It runs automatically when a turn
+- `bun verify` — the gate: lint, format, types, tests, config, patches, docs, Legend Doctor proven changes, compiler bailouts. It runs automatically when a turn
   ends. Run it yourself when you want to check early.
 - `bun legend:doctor` — inspect state/effect findings before and after state changes. The gate blocks only
   `change` findings. Read the named source for `candidate` findings; do not convert them without proof.
@@ -43,7 +43,7 @@ never yours — `build-new`, `new-feature`, `fix` — each ending in a spec unde
 nine you call: `agent-device` and `genie` drive and read a running app, `diagnose` and `diagnose-fix-loop`
 loop until a proven cause is fixed, `grilling` and `domain-modeling` turn a request into a spec, `simplify`,
 `improve-animations` and `thermo-nuclear-code-quality-review` review it. Codex loads none of them; open the
-`SKILL.md` yourself. Legend Doctor’s maintained guide is installed at
+`SKILL.md` yourself. Run `agent-device` with `bunx agent-device`, never a global install, whatever a skill says. Legend Doctor’s maintained guide is installed at
 `node_modules/legend-doctor/skills/legend-doctor/SKILL.md`; read it before acting on state/effect findings.
 
 ## Read `docs/index.md` before you answer

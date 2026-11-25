@@ -152,7 +152,7 @@ has a symbol. Without one of those two, an Android build shows a gap where every
 
 ## Safe areas and edge to edge
 
-`react-native-edge-to-edge` is installed, so content goes under the system bars and the app looks like a
+Every Android build is edge-to-edge, so content goes under the system bars and the app looks like a
 modern Android app rather than one with grey letterboxes. On a scrolling screen,
 `contentInsetAdjustmentBehavior="automatic"` lets the platform apply the insets — content scrolls behind the
 status bar, the bar stays legible, and the inset updates itself when the keyboard or a toolbar appears. For a

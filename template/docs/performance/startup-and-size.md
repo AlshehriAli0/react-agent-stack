@@ -73,10 +73,9 @@ worst case, because it also defeats the lazy initialisation of that Turbo Module
 
 Metro can rewrite a top-level `require` down to its first use, which turns a module's top level from startup
 work into first-use work. It is the transform behind the largest published startup wins in React Native:
-Bluesky went 14s to 9s on mid-range Android, Shopify reported 17% off launch. Expo disables it by default.
-**Bundle Mode turns it back on and you do not get a say** — `getBundleModeMetroConfig` in `metro.config.js`
-overrides `getTransformOptions` to force `inlineRequires: true`, because compiling worklets in the bundler
-needs it.
+Bluesky went 14s to 9s on mid-range Android, Shopify reported 17% off launch. Expo disables it by default, and
+`metro.config.js` turns it back on with `getTransformOptions`. Do not remove that line to fix an import-order
+bug; fix the import order.
 
 So you already have the win, and you already have its three consequences.
 

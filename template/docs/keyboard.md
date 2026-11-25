@@ -33,8 +33,8 @@ React Native's `KeyboardAvoidingView` waits for `keyboardDidShow`, which Android
 has already finished, and it never subscribes to the per-frame inset callback. On iOS that is close enough
 to look right. On Android it is a frame late at best.
 
-The part that actually breaks is edge-to-edge. This app ships `react-native-edge-to-edge`, and Android 15
-forces edge-to-edge regardless, so the window no longer resizes itself when the IME appears. The built-in
+The part that actually breaks is edge-to-edge. Expo makes every Android build edge-to-edge, and Android 16
+mandates it, so the window no longer resizes itself when the IME appears. The built-in
 component is still waiting for a resize that the OS has stopped doing, and the input stays under the
 keyboard. The linter rejects the import and names the replacement.
 

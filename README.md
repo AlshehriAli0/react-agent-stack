@@ -43,7 +43,7 @@ command can check is a rule, and everything else is a doc.
 | **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                               |
 | **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
-`bun verify` checks lint, formatting, types, tests when present, Expo config, doc links, Legend Doctor and React Compiler.
+`bun verify` checks lint, formatting, types, tests when present, Expo config, dependency patches, doc links, Legend Doctor and React Compiler.
 Claude Code's Stop hook runs it automatically at the end of a turn. Codex and Cursor are instructed through `AGENTS.md`
 to run it before finishing work. The Stop hook blocks failed checks for five attempts, then requires an explanation
 of what remains broken.
@@ -71,7 +71,7 @@ produced it.
 
 ## The stack
 
-Bun · Expo SDK 57 · React Native 0.86 · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
+Bun · Expo SDK 58 · React Native 0.88 · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
 Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Worklets · Gesture Handler · @ashstack/lint · @ashstack/fmt · React Doctor · Legend Doctor · Genie
 
 The stack uses native modules and narrow state subscriptions. An agent has barely seen some of these libraries, though familiarity is not the deciding

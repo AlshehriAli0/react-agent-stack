@@ -42,7 +42,7 @@ const canUsePlainText = (rest: Record<string, unknown>) => {
 
 const ThemedText = withUnistyles(({ style, children, deopt, ...rest }: TextProps) => {
   const flatStyle = StyleSheet.flatten(style);
-  const unsupportedDecoration = flatStyle.textDecorationColor != null || flatStyle.textDecorationStyle != null;
+  const unsupportedDecoration = flatStyle?.textDecorationColor != null || flatStyle?.textDecorationStyle != null;
 
   return (
     <PlainText deopt={deopt === true || unsupportedDecoration || !canUsePlainText(rest)} style={style} {...rest}>

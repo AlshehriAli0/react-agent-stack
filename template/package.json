@@ -1,4 +1,5 @@
 {
+  "_comment:reanimated": "IOS_CSS_CORE_ANIMATION and ANDROID_CSS_PLATFORM_TRANSITIONS are experimental in Reanimated 4.8: CSS transitions run on Core Animation and the Android platform animator instead of per-frame on the UI thread. USE_ANIMATION_BACKEND stays off: Reanimated aborts at launch unless React Native runs at its Experimental release level. Turn a flag off if a device run shows a regression from it.",
   "_comment": "An overlay merged onto create-expo-app's package.json. Expo owns React/RN versions; scaffold.ts pins reviewed stack packages installed through expo install. Tooling is pinned; ashStack configs use caret ranges so compatible fixes can reach projects without a template release.",
   "main": "index.ts",
   "scripts": {
@@ -23,27 +24,34 @@
   "devDependencies": {
     "@ashstack/fmt": "^0.4.0",
     "@ashstack/lint": "^0.11.0",
-    "@genie-react/cli": "0.15.0",
-    "@types/bun": "1.4.3",
-    "genie-react": "0.15.0",
+    "@genie-react/cli": "1.1.1",
+    "@types/bun": "1.4.5",
+    "genie-react": "1.1.1",
     "legend-doctor": "0.6.4",
-    "oxfmt": "0.72.0",
-    "oxlint": "1.87.0",
-    "oxlint-tsgolint": "7.0.2004",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
     "react-compiler-marker": "0.2.0",
-    "react-doctor": "0.9.18",
+    "react-doctor": "0.9.23",
     "typescript": "7.0.2"
   },
   "reanimated": {
     "staticFeatureFlags": {
+      "ANDROID_CSS_PLATFORM_TRANSITIONS": true,
       "ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true,
-      "FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS": true,
+      "IOS_CSS_CORE_ANIMATION": true,
       "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
     }
   },
   "expo": {
     "install": {
-      "exclude": ["react-native-reanimated", "react-native-worklets", "react-native-keyboard-controller", "typescript"]
+      "exclude": [
+        "react-native-reanimated",
+        "react-native-worklets",
+        "react-native-keyboard-controller",
+        "react-native-gesture-handler",
+        "typescript"
+      ]
     },
     "autolinking": {
       "ios": {
@@ -64,7 +72,7 @@
     }
   },
   "patchedDependencies": {
-    "metro@0.84.5": "patches/metro@0.84.5.patch",
-    "metro-runtime@0.84.5": "patches/metro-runtime@0.84.5.patch"
+    "metro@0.87.1": "patches/metro@0.87.1.patch",
+    "metro-runtime@0.87.1": "patches/metro-runtime@0.87.1.patch"
   }
 }

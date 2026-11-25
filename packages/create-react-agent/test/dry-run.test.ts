@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { dryRun } from "../dry-run.ts";
+import { EXPO_TEMPLATE } from "../scaffold.ts";
 import { cleanUp, makeTemplate } from "./fixtures.ts";
 
 afterEach(cleanUp);
@@ -23,7 +24,7 @@ test("a dry run reports every step the real run has", async () => {
   });
 
   expect(labels).toEqual([
-    "Creating demo from Expo default@sdk-57",
+    `Creating demo from Expo ${EXPO_TEMPLATE}`,
     "Merging package.json",
     "Installing packages",
     "Adding the stack",
