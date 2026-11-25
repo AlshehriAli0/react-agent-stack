@@ -50,7 +50,8 @@ of what remains broken.
 
 ## Results
 
-These numbers measure the committed eval apps. They have not been rerun against the current template.
+These are eval 2's numbers, measured on its two finished apps. They have not been rerun against the current template.
+Eval 3, which adds a third arm with the same libraries and none of the opinions, is set up and not yet run.
 
 The same app, built twice by the same model from the same prompt. Once here, once in a plain `create-expo-app`.
 
@@ -65,9 +66,9 @@ The same app, built twice by the same model from the same prompt. Once here, onc
 This is not a library comparison. The apps differ in patterns too, and the last row is where those come from: the
 agent opened the right doc before writing code, every time.
 
-[Read the eval](https://github.com/AlshehriAli0/react-agent-stack/blob/main/eval/README.md). Both finished apps, both
-request texts, the frozen key and every script are committed, so each number can be checked against the code that
-produced it.
+[Read eval 2](https://github.com/AlshehriAli0/react-agent-stack/blob/fe0c977c1ab7b23d7a35bdbcd75334f24ae22f2e/eval/README.md).
+Both finished apps, both request texts, the frozen key and every script are at that commit, so each number can be
+checked against the code that produced it. [Eval 3](eval/README.md) is in `eval/`.
 
 ## The stack
 
@@ -108,7 +109,7 @@ bun genie:tools        # list available inspection tools
 ```
 template/     what lands in your project
 packages/     the @ashstack/create-react-agent CLI
-eval/         the eval: key, scripts, both finished apps
+eval/         the eval: key, scripts, and the finished apps once eval 3 runs
 ```
 
 Pre-1.0. Issues welcome. MIT.
