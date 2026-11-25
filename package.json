@@ -3,13 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "A harness for building Expo apps with an agent",
+  "description": "A scaffold for Expo apps that agents write good code in",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
     "test": "bun test packages/",
-    "playground": "rm -rf .playground/demo && cd .playground && bun run ../packages/create-react-agent/index.ts demo --allow-recent-packages",
+    "playground": "rm -rf .playground/demo && mkdir -p .playground && git -C .playground init -q && cd .playground && bun run ../packages/create-react-agent/index.ts demo --allow-recent-packages",
+    "_comment:playground": "`.playground` is its own repository because oxlint and oxfmt stop at the nearest `.git` when reading `.gitignore`. Without it they read this repository's, which ignores `.playground/`, and lint and format find no files.",
     "_comment:playground:sync": "app.json and assets/ are excluded for the same reason package.json is: the template does not contain them. create-expo-app writes both, and `expo install` registers config plugins into app.json, so they only exist in a generated project. Without these excludes, --delete removes them, and the next `expo prebuild` fails twice over: 'Cannot automatically write to dynamic config at: app.config.ts' because there is nowhere left to put ios.bundleIdentifier, then ENOENT on assets/images/splash-icon.png. Eval 2 lost two arm A prebuilds to exactly this.",
     "playground:sync": "rsync -a --delete --exclude node_modules --exclude bun.lock --exclude package.json --exclude app.json --exclude assets --exclude ios --exclude android --exclude .expo template/ .playground/demo/",
     "playground:verify": "bun run playground:sync && cd .playground/demo && bun run verify",
@@ -23,8 +24,8 @@
   },
   "devDependencies": {
     "@ashstack/fmt": "^0.4.0",
-    "@types/bun": "1.4.3",
-    "oxfmt": "0.72.0",
+    "@types/bun": "1.4.5",
+    "oxfmt": "0.80.0",
     "typescript": "7.0.2"
   }
 }
