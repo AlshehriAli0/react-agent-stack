@@ -24,32 +24,26 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { APPS, ARMS, type Arm, runFile, TURNS } from "./arms.ts";
+import { APPS, ARMS, type Arm, CHECKS, LAYERS, runFile, TURNS } from "./arms.ts";
 import type { LintReport } from "./referee.ts";
-
-type Table = "headline" | "appendix" | "router";
-type RowSpec = { row: string; table: Table; mechanism: string; better: string; source?: string };
-const spec = JSON.parse(readFileSync(join(import.meta.dir, "..", "checks.json"), "utf8")) as {
-  rows: { _tableRule: string; counted: RowSpec[] };
-};
 
 // measure.ts is the single source of every counted number. Run rather than
 // reimplemented, so the table and the per-arm output can never disagree.
-const measureOf = (arm: Arm) => {
+const measureOf = async (arm: Arm) => {
   const dir = join(APPS, arm);
   if (!existsSync(dir)) return null;
-  const proc = Bun.spawnSync(["bun", "run", join(import.meta.dir, "measure.ts"), dir, "--json"], {
+  const proc = Bun.spawn(["bun", "run", join(import.meta.dir, "measure.ts"), dir, "--json"], {
     stdout: "pipe",
     stderr: "pipe",
   });
-  if (proc.exitCode !== 0) throw new Error(`measure.ts failed for ${arm}\n${proc.stderr.toString()}`);
-  return JSON.parse(proc.stdout.toString()) as Record<string, unknown>;
+  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
+  if ((await proc.exited) !== 0) throw new Error(`measure.ts failed for ${arm}\n${stderr}`);
+  return JSON.parse(stdout) as Record<string, unknown>;
 };
 
-const measured = Object.fromEntries(ARMS.map(arm => [arm, measureOf(arm)])) as Record<
-  Arm,
-  Record<string, unknown> | null
->;
+const measured = Object.fromEntries(
+  await Promise.all(ARMS.map(async arm => [arm, await measureOf(arm)] as const))
+) as Record<Arm, Record<string, unknown> | null>;
 
 const field = (arm: Arm, key: string) => measured[arm]?.[key];
 const num = (arm: Arm, key: string) => {
@@ -161,14 +155,14 @@ const READERS: Reader[] = [
   },
 ];
 
-const specOf = (row: string) => spec.rows.counted.find(r => r.row === row);
+const specOf = (row: string) => CHECKS.rows.counted.find(r => r.row === row);
 
 // Rows the key says come from measure.ts. Anything here with no reader above is a row
 // nobody is counting, which is worse than a missing row: it reads as counted.
-const owed = spec.rows.counted.filter(r => r.source?.startsWith("measure.ts") === true);
+const owed = CHECKS.rows.counted.filter(r => r.source?.startsWith("measure.ts") === true);
 
-// Which of two arms the row favours, named, or level.
-const verdict = (from: Arm, to: Arm, read: Reader["read"], better: Reader["better"]) => {
+// Which arm of a layer the row favours, named, or level.
+const verdict = ([from, to]: readonly [Arm, Arm], read: Reader["read"], better: Reader["better"]) => {
   if (better === null) return "no winner";
   const [x, y] = [Number.parseFloat(read(from)), Number.parseFloat(read(to))];
   if (Number.isNaN(x) || Number.isNaN(y)) return "—";
@@ -218,15 +212,16 @@ const printRuns = () => {
     }
   }
 
-  console.log("\nGATE, full only (run.ts from the session rollout)\n");
-  for (const turn of TURNS) {
-    const gate = readJson<Gate>(runFile("full", `${turn}.gate.json`));
-    if (gate === null) continue;
-    console.log(
-      `  ${turn.padEnd(7)} ${gate.cycles} cycles, ${gate.capHits} cap hits, ${gate.rethinks} rethinks` +
-        (gate.unrecognised > 0 ? `, ${gate.unrecognised} blocks in a wording this script does not know` : "")
-    );
-  }
+  console.log("\nGATE (run.ts from the session rollouts); only full ships one\n");
+  for (const arm of ARMS)
+    for (const turn of TURNS) {
+      const gate = readJson<Gate>(runFile(arm, `${turn}.gate.json`));
+      if (gate === null) continue;
+      console.log(
+        `  ${arm.padEnd(6)} ${turn.padEnd(7)} ${gate.cycles} cycles, ${gate.capHits} cap hits, ${gate.rethinks} rethinks` +
+          (gate.unrecognised > 0 ? `, ${gate.unrecognised} blocks in a wording this script does not know` : "")
+      );
+    }
 
   console.log("\nCOST, no winner (run.ts meta)\n");
   for (const arm of ARMS) {
@@ -255,8 +250,8 @@ if (process.argv.includes("--json")) {
           table: specOf(r.row)?.table ?? "unlisted",
           mechanism: specOf(r.row)?.mechanism ?? "",
           ...Object.fromEntries(ARMS.map(arm => [arm, r.read(arm)])),
-          libraries: verdict("bare", "stack", r.read, r.better),
-          opinions: verdict("stack", "full", r.read, r.better),
+          libraries: verdict(LAYERS.libraries, r.read, r.better),
+          opinions: verdict(LAYERS.opinions, r.read, r.better),
         })),
         lint: lintRows(),
       },
@@ -279,7 +274,7 @@ if (process.argv.includes("--json")) {
       const short = mechanism.startsWith("none") ? "nothing, one agent's choice" : mechanism.split(",")[0];
       console.log(
         `${r.row.padEnd(width)}  ${ARMS.map(arm => col(r.read(arm))).join("  ")}  ` +
-          `${verdict("bare", "stack", r.read, r.better).padEnd(9)}  ${verdict("stack", "full", r.read, r.better).padEnd(9)}  ${short}`
+          `${verdict(LAYERS.libraries, r.read, r.better).padEnd(9)}  ${verdict(LAYERS.opinions, r.read, r.better).padEnd(9)}  ${short}`
       );
     }
   }
@@ -296,7 +291,7 @@ if (process.argv.includes("--json")) {
   console.log(
     "\nOne build per arm. A row produced by a rule would recur; a row produced by nothing is one agent's afternoon."
   );
-  const routerRows = spec.rows.counted.filter(r => r.table === "router").length;
+  const routerRows = CHECKS.rows.counted.filter(r => r.table === "router").length;
   console.log(
     `This is the quality claim. The mechanism claim is ${routerRows} rows in its own table, one arm and no ` +
       "comparison, from bun run eval/scripts/router.ts. Neither claim is evidence for the other."
