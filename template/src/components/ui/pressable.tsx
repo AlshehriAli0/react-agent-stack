@@ -1,27 +1,28 @@
-import type { PressableProps, StyleProp, ViewStyle } from "react-native";
-import { Pressable as RNPressable } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import type { StyleProp, ViewStyle } from "react-native";
+import { Touchable, type TouchableProps } from "react-native-gesture-handler";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 
 type Variant = "primary" | "surface" | "ghost";
 
-interface Props extends Omit<PressableProps, "style"> {
+interface Props extends Omit<TouchableProps, "style"> {
   variant?: Variant;
   style?: StyleProp<ViewStyle>;
 }
 
+const ThemedTouchable = withUnistyles(Touchable);
+
 export function Pressable({ variant = "primary", style, ...rest }: Props) {
-  return <RNPressable style={({ pressed }) => [styles.base(variant, pressed), style]} {...rest} />;
+  return <ThemedTouchable role="button" activeOpacity={0.7} style={[styles.base(variant), style]} {...rest} />;
 }
 
 const styles = StyleSheet.create(theme => ({
-  base: (variant: Variant, pressed: boolean) => ({
+  base: (variant: Variant) => ({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: theme.space.sm,
     paddingHorizontal: theme.space.lg,
     borderRadius: theme.radius.md,
     borderCurve: theme.curve,
-    opacity: pressed ? 0.7 : 1,
     backgroundColor: {
       primary: theme.colors.accent,
       surface: theme.colors.surface,

@@ -18,16 +18,16 @@ export default defineConfig({
             from: "react-native-gesture-handler",
             path: "@/components/ui/pressable",
           },
+          Touchable: {
+            replaces: "Touchable",
+            from: "react-native-gesture-handler",
+            path: "@/components/ui/pressable",
+          },
         },
       },
     ],
   },
   overrides: [
-    {
-      // what: Unistyles rewrites RN Pressable to track callback styles; Gesture Handler's Pressable is not rewritten.
-      files: ["src/components/ui/pressable.tsx"],
-      rules: { "no-restricted-imports": "off" },
-    },
     {
       files: ["src/api/lib/client.ts"],
       rules: { "typescript/no-unsafe-type-assertion": "off" },
