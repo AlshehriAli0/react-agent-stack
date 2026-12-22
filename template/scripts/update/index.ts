@@ -4,12 +4,20 @@ import { dirname, join } from "node:path";
 
 import { $ } from "bun";
 
-import { planFile } from "./plan";
+import { planFile, planPin } from "./plan";
 
 const PACKAGE = "@ashstack/create-react-agent";
-const SKILLS_CLI = "skills@1.9.0";
-const OWNED = ["agent-docs", ".claude/skills", ".agents/skills"];
-const CLIS = ["agent-device", "genie-react", "@genie-react/cli"];
+const SKILLS_CLI = "skills@1.12.2";
+const OWNED = [
+  "AGENTS.md",
+  "agent-docs/**/*",
+  ".claude/skills/**/*",
+  ".agents/skills/**/*",
+  "scripts/**/*",
+  ".claude/settings.json",
+  ".codex/hooks.json",
+  ".cursor/hooks.json",
+];
 
 const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
 
@@ -20,11 +28,9 @@ const isVendored = (file: string) => {
 };
 
 const listOwned = (root: string) =>
-  OWNED.flatMap(dir =>
-    existsSync(join(root, dir))
-      ? [...new Bun.Glob("**/*").scanSync({ cwd: join(root, dir), dot: true })].map(file => join(dir, file))
-      : []
-  ).filter(file => !isVendored(file));
+  OWNED.flatMap(pattern => Array.from(new Bun.Glob(pattern).scanSync({ cwd: root, dot: true }))).filter(
+    file => !isVendored(file)
+  );
 
 const fetchTemplate = async (version: string) => {
   const dir = mkdtempSync(join(tmpdir(), "agent-update-"));
@@ -61,20 +67,33 @@ for (const file of files) {
 
 await $`bunx ${SKILLS_CLI} update -p -y`;
 
-const pinsOf = async (template: string | undefined): Promise<Record<string, string>> =>
-  template === undefined ? {} : (await Bun.file(join(template, "package.json")).json()).devDependencies;
-const [latestPins, scaffoldedPins] = await Promise.all([pinsOf(latest), pinsOf(scaffolded)]);
+interface Manifest {
+  scripts: Record<string, string>;
+  devDependencies: Record<string, string>;
+}
+
+const manifestOf = async (template: string | undefined): Promise<Manifest> =>
+  template === undefined ? { scripts: {}, devDependencies: {} } : await Bun.file(join(template, "package.json")).json();
+const [latestManifest, scaffoldedManifest] = await Promise.all([manifestOf(latest), manifestOf(scaffolded)]);
+const latestPins = latestManifest.devDependencies;
+const scaffoldedPins = scaffoldedManifest.devDependencies;
 const myPins: Record<string, string> = packageJson.devDependencies ?? {};
 
-const cliSteps = CLIS.filter(cli => latestPins[cli] !== undefined).map(cli => ({
-  cli,
-  step: planFile(myPins[cli], scaffoldedPins[cli], latestPins[cli]),
+// what: the updated scripts call these tools, so every pin moves with them
+const toolSteps = Object.keys(latestPins).map(tool => ({
+  tool,
+  step: planPin(myPins[tool], scaffoldedPins[tool], latestPins[tool]),
 }));
-const bumps = cliSteps.filter(({ step }) => step === "replace").map(({ cli }) => `${cli}@${latestPins[cli]}`);
-kept.push(...cliSteps.filter(({ step }) => step === "keep").map(({ cli }) => cli));
+const bumps = toolSteps.filter(({ step }) => step === "replace").map(({ tool }) => `${tool}@${latestPins[tool]}`);
+kept.push(...toolSteps.filter(({ step }) => step === "keep").map(({ tool }) => tool));
 if (bumps.length > 0) await $`bun add -d ${bumps}`;
 
 const updated = await Bun.file("package.json").json();
+for (const [name, command] of Object.entries(latestManifest.scripts)) {
+  const step = planFile(updated.scripts[name], scaffoldedManifest.scripts[name], command);
+  if (step === "replace") updated.scripts[name] = command;
+  if (step === "keep") kept.push(`package.json script "${name}"`);
+}
 updated.ashstack = { version: latestVersion };
 await Bun.write("package.json", `${JSON.stringify(updated, null, 2)}\n`);
 

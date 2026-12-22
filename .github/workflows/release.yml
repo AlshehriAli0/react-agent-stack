@@ -6,12 +6,11 @@ name: Release
 # this filename registered as the package's trusted publisher on npmjs.com. Change
 # the filename and the publish stops working until npm is told the new one.
 #
-# The package was renamed from create-react-agent-stack to @ashstack/create-react-agent
-# while the GitHub repository remains react-agent-stack. Trusted
-# publishing is registered per package against a repository and a workflow filename,
-# so it must be re-registered on npmjs.com for @ashstack/create-react-agent with
-# AlshehriAli0/react-agent-stack and this file (release.yml) before the first
-# CI publish. Until then the publish step fails with an OIDC claim mismatch.
+# The trusted publisher must allow `npm publish`, not only `npm stage publish`, and
+# one that has not published within 48 hours of being created expires. Recreate it
+# shortly before the first release from here.
+#
+# npm attaches no provenance while the repository is private. The publish succeeds.
 
 on:
   workflow_dispatch:
@@ -38,7 +37,7 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -50,9 +49,9 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version: 1.5.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -93,6 +92,8 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # Committed and tagged here, pushed only once npm has the package: a refused
+      # publish then leaves main and the version number as they were.
       - name: commit and tag
         env:
           VERSION: ${{ steps.bump.outputs.version }}
@@ -104,13 +105,19 @@ jobs:
           # which is how the first successful publish ended with no tag on the remote
           # and no release: gh had nothing to attach one to.
           git tag -a "v${VERSION}" -m "@ashstack/create-react-agent v${VERSION}"
-          git push origin HEAD
-          git push origin "v${VERSION}"
 
-      # No NODE_AUTH_TOKEN. The OIDC claim is the credential, and npm attaches
-      # provenance to the published version because of it.
+      # No NODE_AUTH_TOKEN. The OIDC claim is the credential.
       - name: publish
         run: bun run cli:publish
+
+      - name: push the commit and tag
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          # The tag first: npm has this version now, and main may have moved meanwhile.
+          git push origin "v${VERSION}"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       # The tarball is attached, so the release page carries the exact bytes npm
       # served rather than only a pointer to the registry.

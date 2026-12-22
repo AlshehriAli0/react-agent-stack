@@ -37,6 +37,7 @@ yarn-error.*
 # or ships to the builder for no reason.
 .claude/
 .codex/
+.cursor/
 .agents/
 agent-docs/
 *.md

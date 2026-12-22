@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "bun run scripts/review-gate.ts",
+        "matcher": "\\b(git|gh)\\b.*\\b(commit|push|pr)\\b",
+        "timeout": 10
+      }
+    ]
+  }
+}

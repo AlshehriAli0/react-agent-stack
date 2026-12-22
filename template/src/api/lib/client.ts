@@ -34,19 +34,33 @@ export interface RequestOptions<T> {
   parse?: (data: unknown) => T;
 }
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
 
 const backoffDelay = (attempt: number) =>
   Math.min(2 ** attempt, 32) * BACKOFF_BASE_MS + Math.random() * BACKOFF_BASE_MS;
 
 const isWorthRetrying = (status: number) => status === 429 || (status >= 500 && status < 600);
 
+const isIdempotent = (method: string) => method !== "POST" && method !== "PATCH";
+
 const toUrl = (target: string) => {
   try {
     return new URL(target);
   } catch {
     throw new Error(
-      `"${target}" is not a URL a request can be sent to. Set EXPO_PUBLIC_API_URL in .env to your API's origin, then restart Metro with \`bun start:clear\`.`
+      `"${target}" is not a URL a request can be sent to. Set EXPO_PUBLIC_API_URL in .env to your API's origin, then restart Metro with \`bun start\`.`
     );
   }
 };
@@ -80,13 +94,18 @@ const messageFrom = (body: unknown, fallback: string) => {
   return fallback;
 };
 
-const sendWithRetry = async (url: string, init: RequestInit, retries: number, attempt = 0): Promise<unknown> => {
+const sendWithRetry = async (
+  url: string,
+  init: RequestInit & { signal: AbortSignal },
+  retries: number,
+  attempt = 0
+): Promise<unknown> => {
   const response = await fetch(url, init);
 
   if (response.ok) return readBody(response);
 
   if (isWorthRetrying(response.status) && attempt < retries) {
-    await sleep(backoffDelay(attempt));
+    await sleep(backoffDelay(attempt), init.signal);
     return sendWithRetry(url, init, retries, attempt + 1);
   }
 
@@ -95,7 +114,8 @@ const sendWithRetry = async (url: string, init: RequestInit, retries: number, at
 };
 
 const request = async <T>(method: string, path: string, options: RequestOptions<T> = {}): Promise<T> => {
-  const { body, query, headers, auth = true, timeoutMs = DEFAULT_TIMEOUT_MS, retries = MAX_RETRIES, signal } = options;
+  const { body, query, headers, auth = true, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+  const retries = options.retries ?? (isIdempotent(method) ? MAX_RETRIES : 0);
 
   const token = auth ? await readToken() : null;
 

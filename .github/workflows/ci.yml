@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A new project resolves against whatever Expo and npm serve that day, so it can
+  # break with no commit here. Daily, and by hand, to hear about it first.
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
 # A superseded run tells you nothing, and the scaffold job is the slow one.
 concurrency:
@@ -14,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  BUN_VERSION: 1.4.3
+  BUN_VERSION: 1.5.0
 
 jobs:
   checks:
@@ -22,13 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -73,13 +78,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -111,3 +116,21 @@ jobs:
           cd "$RUNNER_TEMP/scaffold/demo"
           test "$(git rev-list --count HEAD)" = "1" || { git log --oneline; exit 1; }
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+
+      # The gate never starts Metro, so it stays green on a Metro install that cannot
+      # bundle.
+      - name: the new project bundles for both platforms
+        run: bunx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
+        working-directory: ${{ runner.temp }}/scaffold/demo
+
+      # A cached transform names worklet files that a reinstall deletes.
+      - name: it still bundles after Worklets is reinstalled
+        run: |
+          rm -rf node_modules/react-native-worklets
+          bun install --frozen-lockfile
+          bunx expo export --platform ios --output-dir "$RUNNER_TEMP/export-again"
+        working-directory: ${{ runner.temp }}/scaffold/demo
+
+      - name: expo-doctor
+        run: bunx expo-doctor@latest
+        working-directory: ${{ runner.temp }}/scaffold/demo

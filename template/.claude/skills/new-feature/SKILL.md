@@ -5,16 +5,12 @@ disable-model-invocation: true
 ---
 
 A feature request names an **outcome** and leaves out every part. "Let people follow each other" is a list, a
-network call, a cached count and an optimistic update, and none of those four words appear in it. Most of the
-work below is finding the parts before building any of them.
+network call, a cached count and an optimistic update. Find the parts before building any of them.
 
 ## 1. Scope it
 
-Run `grilling`, down the branches this feature touches and no further — a full project interview for one
-screen teaches the person to stop asking you for things.
-
-The questions worth their time are the ones where two answers produce different code: empty state, offline,
-what shows while it loads, who can see it.
+Run `grilling`, only down the branches this feature touches. Ask the questions where two answers produce
+different code: empty state, offline, what shows while it loads, who can see it.
 
 **Done when** no remaining question would change what you write.
 
@@ -34,8 +30,8 @@ second pass is the one that finds the list doc and the server-state doc.
 
 ## 4. Build and verify
 
-**Done when** `bun verify` passes. It cannot see a layout, a dropped frame or a re-render storm, so once it
-is green and the feature works, offer a device run against the spec — `agent-docs/testing/agentic-testing.md`.
+**Done when** `bun verify` passes, everything the spec lists is built, and you have offered a device run against
+it (`agent-docs/testing/agentic-testing.md`). The gate cannot see a layout, a dropped frame or a re-render storm.
 
 ## 5. Report
 

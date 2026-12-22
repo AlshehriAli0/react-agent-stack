@@ -24,7 +24,7 @@ const light = {
     surfaceRaised: "#ffffff",
     border: "#e4e4e7",
     text: "#09090b",
-    textMuted: "#71717a",
+    textMuted: "#6b6b73",
     textInverted: "#ffffff",
     accent: "#2563eb",
     danger: "#dc2626",

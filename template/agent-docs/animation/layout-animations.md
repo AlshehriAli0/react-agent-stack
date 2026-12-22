@@ -1,10 +1,8 @@
 # Declare what entering and leaving look like; do not orchestrate it
 
-A component that fades in on mount needs one prop — no shared value, no effect, no state — and the same is
-true for a row leaving a list and for a card that moves because the card above it was deleted. Driving the
-motion yourself with a gesture or a scroll? [`animation/index.md`](index.md) is the file, not this one.
-
-Reach for these when the motion is driven by something _appearing_, _disappearing_, or _moving_.
+Reach for these when motion is driven by something _appearing_, _disappearing_ or _moving_: each is one
+prop, with no shared value, effect or state. Driving the motion yourself with a gesture or a scroll?
+[`animation/index.md`](index.md) is the file, not this one.
 
 ## Contents
 
@@ -26,26 +24,9 @@ Reach for these when the motion is driven by something _appearing_, _disappearin
 </Animated.View>
 ```
 
-The presets cover almost everything. Four of them are whole names — `FadeIn`/`FadeOut`, `ZoomIn`/`ZoomOut`,
-`BounceIn`/`BounceOut`, `PinwheelIn`/`PinwheelOut` — and the rest carry a direction in the name, because in
-4.5 there is no bare `RotateIn`, `RollIn`, `StretchIn` or `LightSpeedIn` to import:
-
-| Family     | What exists                                                                             |
-| ---------- | --------------------------------------------------------------------------------------- |
-| slide      | `SlideInLeft` / `Right` / `Up` / `Down` and the `SlideOut` pairs                        |
-| fade       | `FadeIn` plus `FadeInUp` / `Down` / `Left` / `Right`, same for `FadeOut`                |
-| zoom       | `ZoomIn` plus `ZoomInUp` / `Down` / `Left` / `Right` / `Rotate` / `EasyUp` / `EasyDown` |
-| flip       | `FlipInEasyX` / `EasyY`, `FlipInXUp` / `XDown` / `YLeft` / `YRight`, same for `FlipOut` |
-| stretch    | `StretchInX` / `StretchInY`, `StretchOutX` / `StretchOutY`                              |
-| roll       | `RollInLeft` / `RollInRight`, `RollOutLeft` / `RollOutRight`                            |
-| rotate     | `RotateInDownLeft` / `DownRight` / `UpLeft` / `UpRight`, same four for `RotateOut`      |
-| lightspeed | `LightSpeedInLeft` / `InRight`, `LightSpeedOutLeft` / `OutRight`                        |
-
-Pick the pair that mirrors: `SlideInRight` leaves with `SlideOutRight`, so the thing goes back where it came
-from. A panel that enters from the side and exits downwards reads as two unrelated events.
-
-`exiting` is the one you cannot build by hand without keeping the component mounted yourself. React removes
-the element; Reanimated holds the native view long enough to animate it out and then drops it.
+Only fade, zoom, bounce and pinwheel have bare names (`FadeIn`, `ZoomOut`). Slide, flip, stretch, roll,
+rotate and light-speed presets carry a direction in the name (`SlideInLeft`, `FlipInEasyX`,
+`RotateInDownLeft`). Pick the pair that mirrors: `SlideInRight` leaves with `SlideOutRight`.
 
 ## Modifiers
 
@@ -56,19 +37,11 @@ entering={FadeIn.duration(300).delay(80)}
 entering={SlideInDown.springify().dampingRatio(0.8)}
 ```
 
-`.duration(ms)`, `.delay(ms)`, `.easing(fn)`, `.springify(duration?)`, `.dampingRatio(n)`, `.damping(n)`,
-`.stiffness(n)`, `.mass(n)`, `.overshootClamping(n)`, `.energyThreshold(n)`, `.rotate(deg)`,
-`.reduceMotion(...)`, `.withCallback(finished => {})`.
-
 `.springify()` converts a preset from a timing curve to a spring, which is what you want for anything the
 user caused. `.duration()` on a spring becomes its perceived settle time rather than a hard stop, and
-`.easing()` is ignored once `.springify()` is on. `.dampingRatio(n)` is the one to reach for — it matches the
+`.easing()` is ignored once `.springify()` is on. `.dampingRatio(n)` is the one to reach for: it matches the
 `withSpring` config the rest of the app uses, so a preset and a hand-written spring can be tuned to the same
 number.
-
-`.reduceMotion(ReduceMotion.System)` makes the preset honour the accessibility setting.
-
-`.randomDelay()` still works but is deprecated in 4.5; write `.delay(Math.random() * 200)` instead.
 
 ## Layout transitions
 
@@ -79,9 +52,8 @@ filtered, text expanded — `layout` animates the difference:
 <Animated.View layout={LinearTransition.springify().dampingRatio(0.9)} />
 ```
 
-`LinearTransition` moves and resizes together, and it is the only transition that takes spring modifiers —
-the other five extend the base builder, which has `.duration`, `.delay`, `.withCallback` and `.reduceMotion`
-and nothing else, so `CurvedTransition.springify()` is a type error rather than a slower spring.
+`LinearTransition` moves and resizes together, and is the only transition that takes spring modifiers:
+`CurvedTransition.springify()` is a type error.
 
 `CurvedTransition` animates the axes on separate curves, with `.easingX()` / `.easingY()` / `.easingWidth()`
 / `.easingHeight()`, which reads better for a card moving diagonally. `SequencedTransition` moves then
@@ -89,9 +61,6 @@ resizes, and `.reverse()` swaps that order. `JumpingTransition` arcs the element
 sliding it. `FadingTransition` crossfades between the two positions, which is the safe choice when the
 content itself changed too. `EntryExitTransition.entering(X).exiting(Y)` runs an exit and an entrance instead
 of interpolating.
-
-This is the prop that makes a filtered list feel like the rows moved rather than like the screen was
-replaced.
 
 ## Lists
 
@@ -150,23 +119,21 @@ and animates `originX`, `originY`, `width` and `height` directly.
 
 ## CSS animations and transitions
 
-Reanimated v4 also accepts CSS-shaped animation properties directly in a style:
+Reanimated also accepts CSS-shaped animation properties directly in a style:
 
 ```tsx
 <Animated.View
   style={{
-    width: expanded ? 200 : 100,
-    transitionProperty: "width",
+    opacity: expanded ? 1 : 0.6,
+    transitionProperty: "opacity",
     transitionDuration: "300ms",
   }}
 />
 ```
 
-The value changes on a normal React render, and the transition animates it. This is the shortest way to
-animate something driven by state rather than by a gesture. It also animates whatever property you name,
-including layout properties, at a layout pass per frame — and because nothing here goes through
-`useAnimatedStyle`, the [GPU-properties rule](index.md#what-to-animate) is on you rather than on the linter.
-Name `transform` and `opacity` here for the same reason you name them there.
+The value changes on a normal React render, and the transition animates it: the shortest way to animate
+something driven by state rather than by a gesture. It animates whatever property you name, layout properties
+included, so the [GPU-properties rule](index.md#what-to-animate) is yours to hold here.
 
 `animationName` with `from`/`to` or percentage keys, plus `animationDuration`, `animationIterationCount:
 "infinite"` and `animationDirection: "alternate"`, covers looping and pulsing declaratively. A delayed
@@ -182,9 +149,6 @@ the parent mounted, or animate the parent instead.
 under a navigator that has already mounted it. `<LayoutAnimationConfig skipEntering>` around the subtree
 suppresses that first pass and lets every later mount animate normally; `skipExiting` does the same for a
 subtree being torn down.
-
-**Nothing runs on a plain `View`.** These are props on `Animated.*` components only, and there is no error
-if you put them elsewhere.
 
 **Layout does not animate a change to `position: absolute` offsets** the way it animates flex layout. Animate
 a transform instead.

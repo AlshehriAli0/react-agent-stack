@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { contentTree } from "./tree";
+
 const BLOCK_BUDGET = 5;
 const STATE_DIR = join(tmpdir(), "ashstack-gate");
 
@@ -30,26 +32,12 @@ const saveState = (id: string, state: State) => {
   writeFileSync(statePath(id), JSON.stringify(state));
 };
 
-const fileHash = (path: string) => {
-  try {
-    return Bun.hash(readFileSync(path)).toString(36);
-  } catch {
-    return "0";
-  }
-};
-
-const TOO_MANY_TO_HASH = 1000;
-
 const treeFingerprint = () => {
-  const proc = Bun.spawnSync(["git", "status", "--porcelain", "-z", "-uall"], { stdout: "pipe", stderr: "pipe" });
-  if (proc.exitCode !== 0) return null;
-
-  const entries = proc.stdout.toString().split("\0").filter(Boolean);
-  if (entries.length > TOO_MANY_TO_HASH) return null;
-
-  const detail = entries.map(entry => (entry[2] === " " ? `${entry}:${fileHash(entry.slice(3))}` : entry));
-
-  return Bun.hash(detail.join("\n")).toString(36);
+  try {
+    return contentTree(".");
+  } catch {
+    return null;
+  }
 };
 
 const allow = () => process.exit(0);
@@ -58,6 +46,8 @@ const block = (reason: string) => {
   console.log(JSON.stringify({ decision: "block", reason }));
   process.exit(0);
 };
+
+process.chdir(join(import.meta.dir, ".."));
 
 const id = await sessionId();
 const state = loadState(id);
@@ -83,7 +73,7 @@ if (attempts > state.budget) {
     [
       `The checks still fail after ${state.budget} attempts, so the gate has stopped blocking.`,
       "",
-      "Do not try another fix. Tell the person, in plain language they can act on:",
+      "Stop here and tell the person, in plain language they can act on:",
       "  1. what is broken, described by what they would see rather than by the error text",
       "  2. what you tried",
       "  3. what you would need in order to fix it",
@@ -104,9 +94,8 @@ block(
   [
     `\`bun verify\` failed. Attempt ${attempts} of ${state.budget}${remaining === 0 ? " — this was the last one" : ""}.`,
     "",
-    "Fix the cause, not the symptom. Never reach for `as any`, a non-null `!`, an empty",
-    "catch, or a suppression: those are themselves errors here, and a rule you cannot",
-    "satisfy honestly is one to report rather than dodge.",
+    "Fix the cause. A cast, a non-null `!`, an empty catch or a suppression fails the gate too, so a rule",
+    "you cannot satisfy honestly is one to report to the person.",
     "",
     output,
   ].join("\n")

@@ -1,11 +1,23 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR/scripts/review-gate.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "bun run scripts/gate.ts",
+            "command": "bun run \"$CLAUDE_PROJECT_DIR/scripts/gate.ts\"",
             "timeout": 120
           }
         ]

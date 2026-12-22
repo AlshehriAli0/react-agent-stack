@@ -18,6 +18,9 @@
     "react-doctor/rn-prefer-expo-image": "off", // network images use TurboImage
     "react-doctor/rn-bottom-sheet-prefer-native": "off", // deliberate JS sheet for custom snap points and gestures
     "react-doctor/rn-no-legacy-expo-packages": "off", // false positive: flags maintained packages, real scope is expo-av / expo-permissions
+    // The metro overrides are deliberate. Without them react-native's ^0.87.1 ranges install a second, unpatched
+    // Metro beside the one @expo/metro pins, and `bun verify patches` is what keeps the two versions in step.
+    "react-doctor/expo-no-conflicting-dependency-override": "off",
 
     // — Deliberate convention, see agent-docs/structure.md —
     "react-doctor/no-barrel-import": "off", // a barrel index.ts per folder IS the structure here

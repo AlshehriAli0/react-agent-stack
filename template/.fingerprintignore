@@ -24,6 +24,7 @@ eas.json
 # Agent configuration. Read by the agent, not by the bundler.
 .claude/**
 .codex/**
+.cursor/**
 .agents/**
 
 # CNG-generated native directories. EAS regenerates them with prebuild, so once

@@ -23,5 +23,8 @@ template/node_modules
 /packages/create-react-agent/README.md
 /packages/create-react-agent/LICENSE
 
+# Genie's hub writes its port and pid here.
+.genie/
+
 # Written by cli:pack for inspection before a publish.
 *.tgz

@@ -6,10 +6,13 @@
     "start": "expo start --clear",
     "ios": "expo run:ios --device",
     "android": "expo run:android --device",
-    "prebuild:ios": "expo prebuild -p ios --clean",
-    "prebuild:android": "expo prebuild -p android --clean",
+    "prebuild:ios": "expo prebuild -p ios",
+    "prebuild:android": "expo prebuild -p android",
     "verify": "bun run scripts/verify.ts",
     "rethink": "bun run scripts/rethink.ts",
+    "reviewed": "bun run scripts/reviewed.ts",
+    "hook:review": "bun run scripts/review-gate.ts",
+    "hook:stop": "bun run scripts/gate.ts",
     "check": "bun run scripts/verify.ts lint format",
     "fix": "oxlint --fix && oxfmt --write",
     "types:check": "bun run scripts/verify.ts types",
@@ -24,18 +27,18 @@
   },
   "devDependencies": {
     "@ashstack/fmt": "^0.4.0",
-    "@ashstack/lint": "^0.14.0",
+    "@ashstack/lint": "^0.18.0",
     "@genie-react/cli": "1.1.1",
-    "@types/bun": "1.4.5",
-    "agent-device": "0.21.43",
+    "@types/bun": "1.5.0",
+    "agent-device": "0.22.9",
     "genie-react": "1.1.1",
     "legend-doctor": "0.6.4",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "react-compiler-marker": "0.2.0",
     "react-doctor": "0.9.23",
-    "tsrs": "7.1.0-beta.tsrs5",
-    "typescript": "7.0.2"
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2"
   },
   "reanimated": {
     "staticFeatureFlags": {
@@ -75,11 +78,11 @@
   },
   "_comment:overrides": "Keeps one copy of metro and metro-runtime, at the version @expo/metro pins, so the Worklets patches apply to the copy Metro runs. react-native accepts any 0.87.x, and without this some installs hoist a newer, unpatched one. Move these with patchedDependencies on every Expo SDK bump.",
   "overrides": {
-    "metro": "0.87.1",
-    "metro-runtime": "0.87.1"
+    "metro": "0.88.2",
+    "metro-runtime": "0.88.2"
   },
   "patchedDependencies": {
-    "metro@0.87.1": "patches/metro@0.87.1.patch",
-    "metro-runtime@0.87.1": "patches/metro-runtime@0.87.1.patch"
+    "metro@0.88.2": "patches/metro@0.88.2.patch",
+    "metro-runtime@0.88.2": "patches/metro-runtime@0.88.2.patch"
   }
 }

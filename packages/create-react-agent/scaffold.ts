@@ -11,7 +11,7 @@
 // ordering constraints below are checkable without a network and a real build.
 
 import { existsSync } from "node:fs";
-import { cp, readdir, rm, writeFile } from "node:fs/promises";
+import { appendFile, cp, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { mergeOverlay, renderPackageJson, type ExpoPackageJson, type Overlay } from "./overlay.ts";
@@ -26,23 +26,23 @@ export const CREATE_EXPO_APP = "create-expo-app@5.0.0";
 // packages and registers their config plugins; the versions do not float.
 // Exported because the eval's stack arm installs exactly this list.
 export const STACK_PACKAGES = [
-  "react-native-unistyles@3.9.0",
+  "react-native-unistyles@3.9.1",
   "react-native-nitro-modules@0.37.2",
-  "@legendapp/state@3.0.0-next.1",
-  "@legendapp/list@3.9.1",
-  "@tanstack/react-query@5.108.4",
-  "@tanstack/react-query-persist-client@5.108.4",
+  "@legendapp/state@3.0.0-next.2",
+  "@legendapp/list@3.10.0",
+  "@tanstack/react-query@5.108.9",
+  "@tanstack/react-query-persist-client@5.108.9",
   "react-native-mmkv@4.3.2",
   "react-native-nitro-fetch@1.11.0",
-  "react-native-plain-text@0.9.4",
-  "react-native-turbo-image@1.24.4",
-  "react-native-keyboard-controller@1.24.0",
-  "react-native-reanimated@4.8.0",
-  "react-native-worklets@0.14.0",
-  "react-native-gesture-handler@3.5.0",
+  "react-native-plain-text@0.9.5",
+  "react-native-turbo-image@1.24.5",
+  "react-native-keyboard-controller@1.25.1",
+  "react-native-reanimated@4.8.1",
+  "react-native-worklets@0.14.2",
+  "react-native-gesture-handler@3.5.1",
   "expo-build-properties@58.0.12",
-  "expo-dev-client@58.0.21",
-  "expo-updates@58.0.22",
+  "expo-dev-client@58.0.23",
+  "expo-updates@58.0.24",
 ];
 
 // Everything the default template ships to demonstrate itself. All of it is
@@ -222,6 +222,10 @@ export const scaffold = async (options: ScaffoldOptions) => {
     await Promise.all(entries.map(entry => cp(join(templateDir, entry), join(target, entry), { recursive: true })));
 
     await assertTemplateApplied(target, templateDir, entries);
+
+    // Appended rather than shipped: npm leaves .gitignore out of a tarball, and Expo writes one anyway.
+    // Genie's hub keeps its port and pid under .genie/, which is true of one machine for one run.
+    await appendFile(join(target, ".gitignore"), "\n# Genie hub runtime state\n.genie/\n");
   });
 
   await report("Running the gate", () => run(["bun", "run", "verify"], target));

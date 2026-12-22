@@ -21,7 +21,7 @@ export function ThemeSwitcher() {
             settingsActions.setThemeMode(option);
           }}
         >
-          <Text variant="label" tone={option === mode ? "default" : "muted"}>
+          <Text variant="label" tone={option === mode ? "inverted" : "muted"}>
             {option}
           </Text>
         </Pressable>

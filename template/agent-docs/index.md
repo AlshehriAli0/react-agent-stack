@@ -1,24 +1,18 @@
 # Docs index
 
-One row per doc, naming the words that mean you should open it. Match it against the request **before you
-answer**, not only before you edit: most turns end in a plan or a question, and a plan made without the row
-is the same mistake. Nothing opens this for you, so a missed row is a bug `bun verify` cannot catch.
+One row per doc, naming the words that mean you should open it. Match before you answer, a plan and a question
+included.
 
-**Match twice.** First against the words in the request. Then again against your own plan, because most
-requests name none of these: the moment you decide the feature needs a scrolling collection, a network call,
-a value that survives a relaunch, a value two screens share, a new component, a picture, a field to type in,
-or something that moves, that decision is the trigger.
+**Match twice.** First against the words in the request, then against your own plan: the moment you decide the
+feature needs a scrolling collection, a network call, a value that survives a relaunch, a value two screens share, a
+new component, a picture, a field to type in, or something that moves, that decision is the trigger.
 
-Both passes end at the bottom of the table, not at the first row that matches: go down all fourteen and
-answer yes or no to each. "Show my saved recipes" names none of them, needs four, and the row you were going
-to skip is the fourth.
-
-**Most requests match no row, and looking is the whole job.**
+Both passes end at the bottom of the table, with a yes or no for every row. **Most requests match none, and looking is
+the whole job.**
 
 Adding one: one topic per file, a row here in the same change, and **When** written as words that appear in a
-request rather than an edit nobody has made yet. Depth beyond one file becomes a folder whose `index.md` is
-both the primary doc and the router, because a partial read already returns the top of a file. If a
-command could check it, it is a rule and does not belong here.
+request. Depth beyond one file becomes a folder whose `index.md` is both the primary doc and the router, because a
+partial read already returns the top of a file. A rule a command could check goes in the linter instead.
 
 | Open this                           | Open it when the request says                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
