@@ -169,7 +169,7 @@ the render entirely: [`animation/index.md`](animation/index.md#measuring-and-col
 
 Prefer the system font until a custom face has a reason: it already ships optical sizing, tracking tables and
 every weight the platform draws its own controls with. Registering a custom one through the `expo-font`
-config plugin is a config change, so it needs a rebuild with `bun prebuild:ios` then `bun ios`.
+config plugin is a config change, so it needs a rebuild with `bun prebuild:ios` then `bunx expo run:ios`.
 
 ## Going deeper
 

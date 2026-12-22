@@ -79,7 +79,7 @@ outliers rather than averaging them in.
 
 For when the UI thread drops frames and no JavaScript explains it: a native module, a heavy image decode, an
 over-deep view hierarchy. Both platforms profile the generated native project, so run `bun prebuild:ios` and
-`bun ios` first, or the Android pair.
+`bunx expo run:ios` first, or the Android pair.
 
 **iOS.** Xcode → Product → Profile: Time Profiler for CPU, Allocations and Leaks for memory, Hangs for main
 thread blocks, Core Animation for render-time hotspots. Hide system libraries and invert the call tree, or the
