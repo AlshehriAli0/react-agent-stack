@@ -14,8 +14,8 @@ const decision = async (root: string, command: string) =>
 
 const review = (root: string) => run(root, ["bun", "scripts/reviewed.ts"]);
 
-const merge = (root: string, from: string) =>
-  run(root, ["git", "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-edit", from]);
+const merge = (root: string, from: string, mode = "--no-edit") =>
+  run(root, ["git", "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", mode, from]);
 
 const edited = async () => {
   const root = await project();
@@ -133,7 +133,7 @@ test.concurrent("merging work a remote already has holds only what is new here",
   await run(root, ["git", "update-ref", "refs/remotes/origin/main", "teammate"]);
   await run(root, ["git", "switch", "-q", "-"]);
 
-  await run(root, ["git", "merge", "--no-commit", "origin/main"]);
+  await merge(root, "origin/main", "--no-commit");
   expect(await decision(root, "git commit -m merge")).toBe("allow");
   await commit(root);
   expect(await decision(root, "git push")).toBe("allow");
