@@ -7,7 +7,7 @@ import { useUnistyles } from "react-native-unistyles";
 import { useThemeSync } from "@/hooks/use-theme-sync";
 
 export function RootNavigator() {
-  const { theme } = useUnistyles();
+  const { theme, rt } = useUnistyles();
   const isRestoring = useIsRestoring();
 
   useThemeSync();
@@ -22,6 +22,7 @@ export function RootNavigator() {
     <Stack
       screenOptions={{
         headerShown: false,
+        statusBarStyle: rt.themeName === "dark" ? "light" : "dark",
         contentStyle: { backgroundColor: theme.colors.background },
       }}
     />

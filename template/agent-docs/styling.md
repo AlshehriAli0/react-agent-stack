@@ -182,7 +182,9 @@ wrapping one adds a level of nesting everywhere it is used and fixes nothing.
 `StyleSheet.configure` sets `adaptiveThemes: true`, so the app follows the system appearance with no code.
 Setting `initialTheme` as well is a type error, not an override. Anything a user can override goes through
 `settings$.themeMode` and `use-theme-sync.ts`, which calls `UnistylesRuntime.setAdaptiveThemes(false)` before
-`setTheme()` — in that order, because setting a theme while adaptive themes are on is ignored.
+`setTheme()` — in that order, because setting a theme while adaptive themes are on is ignored. The hook also
+passes the choice to `Appearance.setColorScheme`, which is what the keyboard, alerts and menus follow, and the
+root `Stack` sets `statusBarStyle` from `rt.themeName`; a nested navigator with its own value overrides it.
 `UnistylesRuntime` also reads back `themeName`, `colorScheme`, `breakpoint`, `orientation` and
 `contentSizeCategory`, and `setRootViewBackgroundColor` fixes the flash of the wrong colour behind a
 transition.
