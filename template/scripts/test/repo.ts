@@ -9,7 +9,15 @@ process.on("exit", () => {
 });
 
 const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
-const isolated = { ...inherited, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+// what: with no identity configured, git guesses one on most Macs and fails on most Linux machines; here it always fails
+const isolated = {
+  ...inherited,
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
+  GIT_CONFIG_COUNT: "1",
+  GIT_CONFIG_KEY_0: "user.useConfigOnly",
+  GIT_CONFIG_VALUE_0: "true",
+};
 
 export const scratchDir = () => mkdtempSync(join(home, "dir-"));
 
