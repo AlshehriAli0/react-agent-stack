@@ -18,7 +18,6 @@ const OWNED = [
   ".codex/hooks.json",
   ".cursor/hooks.json",
 ];
-const TOOLS = ["agent-device", "genie-react", "@genie-react/cli", "@ashstack/lint", "@ashstack/fmt"];
 
 const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
 
@@ -80,7 +79,8 @@ const latestPins = latestManifest.devDependencies;
 const scaffoldedPins = scaffoldedManifest.devDependencies;
 const myPins: Record<string, string> = packageJson.devDependencies ?? {};
 
-const toolSteps = TOOLS.filter(tool => latestPins[tool] !== undefined).map(tool => ({
+// what: the updated scripts call these tools, so every pin moves with them
+const toolSteps = Object.keys(latestPins).map(tool => ({
   tool,
   step: planPin(myPins[tool], scaffoldedPins[tool], latestPins[tool]),
 }));

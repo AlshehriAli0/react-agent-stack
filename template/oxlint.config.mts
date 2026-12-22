@@ -73,7 +73,7 @@ export default defineConfig({
             object: "Intl",
             property,
             message:
-              "Hermes does not implement it, so it crashes on device. See agent-docs/performance/startup-and-size.md#polyfills.",
+              "Hermes does not implement it, so it crashes on device. Install a polyfill (agent-docs/performance/startup-and-size.md#polyfills), then delete this name from MISSING_IN_HERMES in oxlint.config.mts.",
           })),
         ],
         "no-restricted-globals": [

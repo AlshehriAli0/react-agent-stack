@@ -109,11 +109,10 @@ matter how well memoised the children are, so the fix is to move the read down, 
 
 ## Going deeper
 
-- Legend Doctor — <https://github.com/Genie-sa/legend-doctor>
-
 Making an interaction measurably faster, including `useDeferredValue` and `useTransition`, is
 [`performance/index.md`](performance/index.md); this doc is the correctness side of the same subject.
 
+- Legend Doctor — <https://github.com/Genie-sa/legend-doctor>
 - You Might Not Need an Effect — <https://react.dev/learn/you-might-not-need-an-effect>
 - Separating events from effects — <https://react.dev/learn/separating-events-from-effects>
 - Choosing the state structure — <https://react.dev/learn/choosing-the-state-structure>

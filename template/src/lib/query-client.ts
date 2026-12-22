@@ -1,4 +1,4 @@
-// what: the API client already retries HTTP error statuses; only a request that got no answer is retried here.
+// what: the API client already retried an HTTP error, so an ApiError is final here.
 import { QueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/api/lib/client";

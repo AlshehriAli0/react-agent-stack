@@ -163,10 +163,10 @@ validation failure — and a generic retry for everything else. For a failure th
 `useQueryErrorResetBoundary` so the retry refetches instead of re-rendering the same failure.
 
 Each failure is retried by one layer. The client retries a GET, PUT or DELETE answered 429 or 5xx, with
-backoff, and `queryClient` retries only what never became an `ApiError` — no network, a timeout — so an HTTP
-error reaches the UI after at most three requests. A POST or PATCH is sent once, because repeating it can
-create the thing twice; pass `retries` on that request only when the endpoint deduplicates, for example by an
-idempotency key.
+backoff, and `queryClient` retries only what never became an `ApiError` — no network, a timeout, a failed
+`parse` — so an HTTP error reaches the UI after at most three requests. A POST or PATCH is sent once, because
+repeating it can create the thing twice; pass `retries` on that request only when the endpoint deduplicates,
+for example by an idempotency key.
 
 Forward the `AbortSignal` a `queryFn` receives through the request function to `api`. The client combines it
 with its timeout, and either one ends the request, backoff included.
