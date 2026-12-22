@@ -1,11 +1,8 @@
 # Re-render a fragment, not the component around it
 
 `useValue` re-renders the component that calls it. When the value changes often and the component around it
-is expensive, the fix is to make the _fragment_ the subscriber instead — a small component that owns the
-subscription so the parent never re-runs.
-
-This is an optimisation. Reach for it when a measured re-render is a problem, not by default: every reactive
-boundary is one more component and one more subscription.
+is expensive, make the _fragment_ the subscriber instead, so the parent never re-runs. Each reactive boundary
+is one more component and subscription, so reach for one when a measured re-render is a problem.
 
 ## Contents
 
@@ -29,14 +26,11 @@ boundary is one more component and one more subscription.
 </Memo>
 ```
 
-The parent renders once. The text updates on every change to `count$`. Inside the function, `get()` is in a
-tracking context, so it subscribes. Read into a local first, as above: the linter rejects a `get()` written
-inside JSX braces, `Memo` or not.
+The parent renders once and the text follows `count$`, because the function is a tracking context. Read into
+a local first, as above: the linter rejects a `get()` written inside JSX braces, `Memo` or not.
 
-`Computed` is the same idea for a fragment that also depends on something from the parent's render — a prop,
-a local variable. It re-renders when the observable changes _or_ when the parent does.
-
-The rule of thumb: if the fragment closes over nothing from the parent, `Memo`. If it does, `Computed`.
+`Computed` is for a fragment that also closes over something from the parent's render, such as a prop or a
+local variable. It re-renders when the observable changes _or_ when the parent does.
 
 ## Show and Switch
 
@@ -48,9 +42,7 @@ The rule of thumb: if the fragment closes over nothing from the parent, `Memo`. 
 
 `if` takes an observable or a selector function. `else` takes the fallback, and `ifReady` waits for a value
 that is still loading. Children may be a function or plain JSX; the function form is what defers the work.
-
-The value over `{isOpen && <Panel />}` is only that the parent stays put — a screen with six independently
-toggling sections re-renders once at mount rather than six times.
+The gain over `{isOpen && <Panel />}` is only that the parent stays put.
 
 `Switch` is the same for more than two branches. Its children are an object keyed by the value, not JSX:
 
@@ -60,8 +52,7 @@ toggling sections re-renders once at mount rather than six times.
 </Switch>
 ```
 
-`null`, `undefined` and `default` are valid keys, so a missing branch is a rendering decision rather than a
-blank screen.
+`null`, `undefined` and `default` are valid keys, so what an unmatched value renders is your choice.
 
 ## For
 
@@ -92,9 +83,6 @@ accepts an observable or a selector and updates that one prop without re-renderi
 <$View $style={() => ({ opacity: isDimmed$.get() ? 0.4 : 1 })} />
 ```
 
-Reach for one when a heavy component has one cheap, frequently-changing prop. If the whole component is
-cheap, `useValue` in the component is simpler and there is nothing to gain.
-
 ## Choosing
 
 | The thing that changes                               | Use                                     |
@@ -108,8 +96,7 @@ cheap, `useValue` in the component is simpler and there is nothing to gain.
 | one prop of an expensive component                   | `$View`, `$Text`, and the rest          |
 | everything in a small component                      | `useValue`, and stop here               |
 
-The last row is the default. Start there and move up only when a profile shows the parent re-rendering for a
-reason it does not care about.
+The last row is the default.
 
 ## Going deeper
 

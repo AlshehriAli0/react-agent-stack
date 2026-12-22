@@ -1,13 +1,13 @@
 # Keep the UI thread free and cross threads rarely
 
-React renders on the JS thread. Animations, gesture callbacks and scroll handlers run as worklets on the UI
-thread, which is also the thread that draws every frame. Two rules follow, and almost every worklet
-performance bug breaks one of them: **work on the UI thread delays the frame**, and **every hop between
-threads costs a copy**.
+React renders on the JS thread. Animations, gesture callbacks, scroll handlers and animation completion
+callbacks run as worklets on the UI thread, which is also the thread that draws every frame. Two rules follow,
+and almost every worklet performance bug breaks one of them: **work on the UI thread delays the frame**, and
+**every hop between threads costs a copy**.
 
 ## Contents
 
-- [What runs where](#what-runs-where)
+- [The UI runtime's event loop](#the-ui-runtimes-event-loop)
 - [Crossing threads](#crossing-threads)
 - [Reuse the same worklet](#reuse-the-same-worklet)
 - [Send values, not objects](#send-values-not-objects)
@@ -16,25 +16,19 @@ threads costs a copy**.
 - [Worker runtimes](#worker-runtimes)
 - [Going deeper](#going-deeper)
 
-## What runs where
+## The UI runtime's event loop
 
-| Runs on the UI thread                                                           | Runs on the JS thread                               |
-| ------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `useAnimatedStyle`, `useDerivedValue`, `useAnimatedReaction`, gesture callbacks | component bodies, effects, event handlers, fetches  |
-| `useAnimatedScrollHandler`, animation completion callbacks                      | state setters, navigation, most native module calls |
-| anything marked `"worklet"` and scheduled with `scheduleOnUI`                   | everything else                                     |
-
-The UI runtime's event loop is driven by rendering itself: a timer or `requestAnimationFrame` callback there
-blocks the next native frame until it returns, and timers on it fire at most once a frame. A worklet that
-takes 20ms costs a dropped frame however fast the JS thread is. Keep UI-thread work to reading and writing
-shared values and the arithmetic between them; sorting, parsing and formatting happen on the JS thread or a
-worker, and the UI thread gets the result.
+It is driven by rendering itself: a timer or `requestAnimationFrame` callback there blocks the next native
+frame until it returns, and timers on it fire at most once a frame. A worklet that takes 20ms costs a dropped
+frame however fast the JS thread is. Keep UI-thread work to reading and writing shared values and the
+arithmetic between them; sort, parse and format on the JS thread or a worker, and hand the UI thread the
+result.
 
 ## Crossing threads
 
-A hop is `scheduleOnRN` (UI to JS), `scheduleOnUI` (JS to UI) or a shared value read from the other side. Each
-one serialises its arguments and queues a job. That is cheap once and ruinous sixty times a second, so the
-rule is: **cross on events, never per frame**.
+A hop is `scheduleOnRN` (UI to JS), `scheduleOnUI` (JS to UI) or a shared value read from the other side.
+Each serialises its arguments and queues a job: cheap once, ruinous sixty times a second. So **cross on
+events, never per frame**.
 
 - From a gesture or scroll handler, reach React in `onDeactivate`, `onFinalize` or `onMomentumEnd`, not in
   `onUpdate` or `onScroll`.
@@ -61,11 +55,9 @@ function logValue(value: number) {
 onPress={() => scheduleOnUI(logValue, value)}
 ```
 
-Two consequences. Pass values as **arguments** rather than capturing them, because a worklet whose closure
-changes has to be rebuilt. And do not write a **wrapper worklet** whose only job is to call another one,
-`scheduleOnUI(() => { "worklet"; foo(a, b); })`: it is a new function with a new closure on every call.
-`scheduleOnUI(foo, a, b)` is the same call without the wrapper. The linter rejects an inline function passed to
-any of the scheduling calls for this reason.
+So pass values as **arguments** rather than capturing them, because a worklet whose closure changes has to be
+rebuilt, and call `scheduleOnUI(foo, a, b)` directly. A wrapper worklet,
+`scheduleOnUI(() => { "worklet"; foo(a, b); })`, is a new function with a new closure on every call.
 
 ## Send values, not objects
 
@@ -88,15 +80,14 @@ object across even if it reads one field.
 | `runOnUIAsync` | a `Promise` of the result | no                |
 | `runOnUISync`  | the result                | **yes**           |
 
-`runOnUISync` stops the JS thread until the UI thread answers, and the UI thread may be mid-frame. Use
-`await runOnUIAsync(measure)` when you need a value back, and keep the sync form for the rare case where the
-answer must exist in the same synchronous step; the linter flags the sync forms so that choice is explicit. Returned values must be serialisable. The worker variants,
+Use `await runOnUIAsync(measure)` when you need a value back: `runOnUISync` stops the JS thread until the UI
+thread answers, and the UI thread may be mid-frame. Keep the sync form for the rare case where the answer must
+exist in the same synchronous step. Returned values must be serialisable. The worker variants,
 `runOnRuntimeAsync` and `runOnRuntimeSync`, follow the same rule.
 
 ## Repeating work belongs on its own runtime
 
-A `setInterval` on the JS thread that schedules work elsewhere waits for the JS thread on every tick and then
-sends a new job. Start the timer on the runtime that does the work instead, and stop it there:
+Start a repeating timer on the runtime that does the work, and stop it there:
 
 ```ts
 scheduleOnRuntime(worker, () => {
@@ -112,10 +103,10 @@ several times in one.
 ## Worker runtimes
 
 `createWorkletRuntime` starts a JS runtime and, by default, a thread for it. Create it once, at module scope
-or at startup, and keep the reference; creating one inside a component or a frequently called function
-starts and tears down a runtime each time, which is why the linter rejects it inside a component or hook. The exception is deliberate: a fresh runtime because you need one
-with no prior state. Leave its options at their defaults (event loop on, locking on); disabling locking is
-for code that can prove every access to the runtime is thread-safe.
+or at startup, and keep the reference; a frequently called function that creates one starts and tears down a
+runtime each time. The deliberate exception is a fresh runtime because you need one with no prior state. Leave
+its options at their defaults (event loop on, locking on); disabling locking is for code that can prove every
+access to the runtime is thread-safe.
 
 ## Going deeper
 

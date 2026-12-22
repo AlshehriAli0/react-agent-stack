@@ -1,8 +1,8 @@
 # Get a number before you change anything
 
-Every tool below answers a different question, and picking the wrong one is how an afternoon disappears. The
-Perf Monitor says _whether_ frames are dropping and on which thread. The React profiler says _which
-component_ and _why it rendered_. Native profilers say what the platform is doing underneath both.
+Every tool below answers a different question. The Perf Monitor says _whether_ frames are dropping and on
+which thread, the React profiler says _which component_ and _why it rendered_, and native profilers say what
+the platform is doing underneath both.
 
 If you already have the number and know which component is slow, stop reading and go fix it.
 
@@ -20,74 +20,41 @@ If you already have the number and know which component is slow, stop reading an
 
 ## Frames
 
-The Perf Monitor is in the dev menu — shake the device, `Ctrl+Cmd+Z` on the iOS simulator, `Cmd+M` on
-Android. It shows UI frame rate, JS frame rate, and RAM, live and continuously.
+The Perf Monitor is in the dev menu (shake the device, `Ctrl+Cmd+Z` on the iOS simulator, `Cmd+M` on
+Android): live UI frame rate, JS frame rate and RAM. Which of the two rates falls splits the problem —
+[which thread](index.md#which-thread-is-the-problem). Read the drops during the exact interaction that feels
+bad, not the average; a frame is 16.6ms at 60fps and 8.3ms at 120Hz.
 
-60fps is a 16.6ms budget per frame; a 120Hz screen gives 8.3ms. What matters is not the average but the
-drops: a run of frames at 40 during the exact interaction that feels bad.
-
-Watch which of the two numbers falls. That single observation splits the problem in half — UI thread work
-versus JavaScript work — and everything after it depends on getting it right.
-
-Turn dev mode off before believing a frame rate. The default dev bundle warns on every render and skips
-minification; `npx expo start --no-dev --minify` is closer to what ships, and a real release build is closer
-still.
+Turn dev mode off before believing a frame rate. `npx expo start --no-dev --minify` is closer to what ships,
+and a real release build is closer still.
 
 ## React renders
 
-React DevTools attaches from Metro. Press `j` in the Metro terminal, or open the Dev Menu, and use the
-Profiler tab.
-
-The loop:
-
-1. Start recording.
-2. Drive exactly one interaction — one scroll, one tap, one keystroke sequence.
-3. Stop.
-4. Read the commit list.
-
-One interaction per recording. A recording of "using the app for a bit" produces a flame graph that averages
-away the thing you were looking for.
+React DevTools attaches from Metro (`j` in the Metro terminal, or the Dev Menu); use the Profiler tab. Record
+exactly one interaction: one scroll, one tap, one keystroke sequence. A recording of "using the app for a bit"
+averages away the thing you were looking for.
 
 ## Reading a commit
 
-Three things, in order:
-
-**Which components rendered.** Anything in the list rendered; anything greyed out did not.
-
-**How long the commit took.** A commit under a frame budget is not a problem regardless of how many
-components are in it. Sort by duration, not by count.
-
-**Why each component rendered.** The profiler tells you: props changed, state changed, hooks changed, or the
-parent rendered. That last one is the interesting case — it means the component itself had no reason to
-render, and the fix is upstream, not here.
-
-A component rendering because a hook changed, where that hook is a store subscription, is a subscription
-that is too broad. A component rendering because its parent did, where the parent had no reason either, is a
-read placed too high.
+Sort commits by duration, not by component count: one under the frame budget is not a problem. Then read why
+each component rendered. "The parent rendered" means it had no reason of its own, so the fix is upstream, and
+a parent with no reason either is a read placed too high. "Hooks changed", where the hook is a store
+subscription, is a subscription that is too broad — [`../react.md`](../react.md).
 
 ## Asking the running app
 
-Source code cannot tell you which components rendered, why, what the query cache holds, which effects fired,
-or which route is mounted. A DevTools-driving CLI can: it attaches to the app running right now and returns
-those answers as text rather than a screenshot, and it can drive the device to reach the state first. Reach
-for that class of tool whenever the question is "what is it actually doing", and skip it for anything
-reading a file answers.
-
-Two cautions carry over from every such tool. Clear the recording immediately before the interaction, or the
-result mixes in work from before it. And a render whose cause was not observed is an unanswered question,
-not proof that nothing caused it.
+For which components rendered and why, what the query cache holds, which effects fired or which route is
+mounted, use Genie, a DevTools CLI attached to the running app, after the person
+[says yes](../testing/agentic-testing.md#asking). Clear the recording immediately before the interaction, and
+treat a render whose cause was not observed as an unanswered question.
 
 ## Comparing two builds
 
 Feel is not comparable across two runs, and neither is a number read off a live overlay. For a real
-before-and-after, script the interaction and export.
-
-On Android, Flashlight runs a scripted flow and produces a score with a frame-rate graph and CPU and memory
-traces, as JSON. That is what makes "this change helped" a statement rather than an impression.
-
-Whatever the tool, hold everything else constant: same device, same build type, same data, same starting
-state, same interaction. A comparison against a different data set measures the data. Run the flow several
-times per side and drop the first — the first run pays for caches no later run pays for.
+before-and-after, script the interaction and export. On Android, Flashlight runs a scripted flow and produces
+a score with a frame-rate graph and CPU and memory traces, as JSON. Hold device, build type, data, starting
+state and interaction constant; run several times per side and drop the first, which pays for caches no later
+run pays for.
 
 ## Startup timing
 
@@ -110,31 +77,26 @@ outliers rather than averaging them in.
 
 ## Native profilers
 
-For when the UI thread is dropping frames and no JavaScript explains it. Both platforms profile the
-generated native project, so this follows `bun prebuild:ios` and `bun ios`.
+For when the UI thread drops frames and no JavaScript explains it: a native module, a heavy image decode, an
+over-deep view hierarchy. Both platforms profile the generated native project, so run `bun prebuild:ios` and
+`bun ios` first, or the Android pair.
 
-**iOS.** Xcode → Product → Profile. Time Profiler for CPU, Allocations and Leaks for memory, Hangs for main
-thread blocks, Core Animation for render-time hotspots. Hide system libraries and invert the call tree, or
-the top of every list is the run loop. Debug View Hierarchy shows the real native view tree, which is often
-shallower than the JSX because of view flattening.
+**iOS.** Xcode → Product → Profile: Time Profiler for CPU, Allocations and Leaks for memory, Hangs for main
+thread blocks, Core Animation for render-time hotspots. Hide system libraries and invert the call tree, or the
+top of every list is the run loop. Debug View Hierarchy shows the real native view tree, often shallower than
+the JSX because of [view flattening](memory-and-native.md#view-flattening).
 
-**Android.** Android Studio → Profiler for CPU and memory. Layout Inspector for the view tree. Perfetto for
-a full system trace when the problem might not be your app at all.
+**Android.** Android Studio → Profiler for CPU and memory, Layout Inspector for the view tree, Perfetto for a
+full system trace when the problem might not be your app at all.
 
-Separate the threads before reading anything. The main thread, the JS thread and the native modules thread
-tell different stories, and a saturated background thread is usually fine while a saturated main thread
-never is.
-
-These are the tools for a native module, a heavy image decode, an over-deep view hierarchy, or a main-thread
-block that never touches JavaScript.
+Separate the main, JS and native modules threads before reading anything: a saturated background thread is
+usually fine, a saturated main thread never is.
 
 ## Release builds
 
-Everything above should be repeated on a release build before a conclusion is drawn. Development builds
-carry dev-only warnings, unminified code and no bytecode precompilation.
-
-React DevTools does not attach to a release build by default. `@callstack/inspector` makes it possible when
-you need component-level profiling of the build users actually get.
+Confirm every conclusion on a release build. React DevTools does not attach to one by default;
+`@callstack/inspector` makes it possible when you need component-level profiling of the build users actually
+get.
 
 ## Going deeper
 

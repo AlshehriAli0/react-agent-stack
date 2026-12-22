@@ -73,7 +73,7 @@ if (attempts > state.budget) {
     [
       `The checks still fail after ${state.budget} attempts, so the gate has stopped blocking.`,
       "",
-      "Do not try another fix. Tell the person, in plain language they can act on:",
+      "Stop here and tell the person, in plain language they can act on:",
       "  1. what is broken, described by what they would see rather than by the error text",
       "  2. what you tried",
       "  3. what you would need in order to fix it",
@@ -94,9 +94,8 @@ block(
   [
     `\`bun verify\` failed. Attempt ${attempts} of ${state.budget}${remaining === 0 ? " — this was the last one" : ""}.`,
     "",
-    "Fix the cause, not the symptom. Never reach for `as any`, a non-null `!`, an empty",
-    "catch, or a suppression: those are themselves errors here, and a rule you cannot",
-    "satisfy honestly is one to report rather than dodge.",
+    "Fix the cause. A cast, a non-null `!`, an empty catch or a suppression fails the gate too, so a rule",
+    "you cannot satisfy honestly is one to report to the person.",
     "",
     output,
   ].join("\n")

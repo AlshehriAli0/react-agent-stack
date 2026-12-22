@@ -1,13 +1,11 @@
 # Persisted state is read back in whatever shape it was written
 
-The moment a store persists, its interface is a storage format. A field removed from the type is still on
-disk; a field whose type changed is still there in the old type. The device that has been running the app
-since three versions ago is the one that finds out.
+Once a store persists, its interface is a storage format: a field removed from the type, or one whose type
+changed, is still on disk on every device that wrote it.
 
 ## Contents
 
 - [How it is wired](#how-it-is-wired)
-- [Defaults](#defaults)
 - [Waiting for the load](#waiting-for-the-load)
 - [Changing the shape](#changing-the-shape)
 - [What not to persist](#what-not-to-persist)
@@ -16,12 +14,7 @@ since three versions ago is the one that finds out.
 
 ## How it is wired
 
-```ts
-export const persist = <T>(observable$: ObservableParam<T>, name: string) =>
-  syncObservable(observable$, { persist: { name, plugin: ObservablePersistMMKV } });
-```
-
-One line per store:
+One line per store, with `persist()` from `src/lib/storage.ts`:
 
 ```ts
 export const settings$ = observable<SettingsState>(initialState());
@@ -31,31 +24,10 @@ persist(settings$, "settings");
 The `name` is the storage key. Renaming it orphans the old data and the store silently starts empty, which
 looks exactly like a user who cleared the app — so treat it as a migration, not a rename.
 
-MMKV is synchronous and memory-mapped, so a read is not a promise and there is no loading state for small
-stores. The persister for the query cache is different and does have one; see
-[`../server-state/index.md`](../server-state/index.md).
+Put the complete default in the observable's initial value: a first launch and a corrupted read then behave
+identically, and no consumer needs a fallback.
 
-`syncObservable` attaches persistence to an observable that already exists and starts immediately.
-`synced(...)` makes it part of the observable's definition instead and activates lazily on the first `get()`
-— which is what you want when the source is a network call rather than local storage.
-
-## Defaults
-
-Put the complete default in the observable's initial value:
-
-```ts
-const initialState = (): SettingsState => ({ themeMode: "system", hapticsEnabled: true });
-export const settings$ = observable<SettingsState>(initialState());
-```
-
-A first launch and a corrupted read then behave identically, and every field has a value at every moment,
-so no consumer needs a fallback.
-
-Type the observable explicitly. Inferring from the literal widens `"system"` to `string`, and the store's
-job is to be the thing that cannot hold a wrong value.
-
-Persisted data is merged over the defaults, so a field added in a new version gets its default on a device
-that has old data. That is the one migration that happens for free.
+MMKV is synchronous and memory-mapped, so a small store has no loading state.
 
 ## Waiting for the load
 
@@ -73,8 +45,8 @@ first route. For ordinary rendering it is unnecessary: the defaults are already 
 
 Three changes, three different costs:
 
-**Adding a field with a default** — free. Old data merges over the defaults and the new field takes its
-default.
+**Adding a field with a default** — free. Persisted data is merged over the defaults, so a device with old
+data gets the new field's default.
 
 **Removing a field** — the value stays on disk and is merged back in on every launch. Harmless unless the
 name is later reused for something else, at which point old data becomes wrong data.
@@ -107,23 +79,23 @@ check rather than at module scope.
 
 Persist what the user would be annoyed to lose: preferences, a draft, a session, a dismissed banner.
 
-Do not persist anything derived, anything from the server (the query cache already handles that), or
-anything with a short life — a scroll position, an open sheet, a form that is mid-validation. Persisting
-those means restoring the app into a state the user did not leave it in.
+Derived values, server data (the query cache already persists it) and short-lived UI state — a scroll
+position, an open sheet, a form that is mid-validation — stay in memory. Restoring those puts the app in a
+state the user did not leave it in.
 
-Anything sensitive belongs in the keychain, not in MMKV. MMKV is fast local storage; it is not secure
-storage.
+Anything sensitive belongs in the keychain: MMKV is fast local storage, not secure storage.
 
 ## Remote sync
 
 `synced({ get, set, ... })` turns an observable into something backed by a remote source, with retry,
-`waitFor`, and transforms built in. `configureSynced` makes a reusable configuration so every synced
-observable in the app shares one set of defaults.
+`waitFor`, and transforms built in. It is part of the observable's definition and activates lazily on the
+first `get()`, where `syncObservable` attaches to an observable that already exists and starts immediately.
+`configureSynced` makes a reusable configuration so every synced observable shares one set of defaults.
 
-Before reaching for it: server data in this project is TanStack Query, and it has caching, invalidation,
-retry and persistence already. Legend State's sync is the right tool when the data is genuinely
-bidirectional and local-first — a collaborative document, an offline-first record the user edits — and the
-wrong tool for a read endpoint with a refresh button.
+Server data in this project is TanStack Query, which already has caching, invalidation, retry and
+persistence. Legend State's sync is the right tool when the data is genuinely bidirectional and local-first —
+a collaborative document, an offline-first record the user edits — and the wrong tool for a read endpoint
+with a refresh button.
 
 ## Going deeper
 

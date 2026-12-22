@@ -1,10 +1,7 @@
 # Pick the keyboard component by what has to move
 
-Four different things can happen when the keyboard opens, and each has one answer. Getting this wrong is not
-a crash — it is an input sitting under the keyboard on Android while looking correct on the simulator you
-tested. **Stop reading if nothing on the screen accepts text.**
-
-`KeyboardProvider` is already mounted in `src/app/_layout.tsx`.
+The wrong choice is not a crash: it is an input sitting under the keyboard on Android while looking correct
+on the simulator you tested. **Stop reading if nothing on the screen accepts text.**
 
 ## Contents
 
@@ -13,7 +10,6 @@ tested. **Stop reading if nothing on the screen accepts text.**
 - [Moving one element](#moving-one-element)
 - [A form](#a-form)
 - [Something that rides the keyboard](#something-that-rides-the-keyboard)
-- [What differs between the platforms](#what-differs-between-the-platforms)
 - [Going deeper](#going-deeper)
 
 ## Which one
@@ -30,13 +26,10 @@ Everything but the first comes from `react-native-keyboard-controller`.
 ## Why the built-in one is not an option here
 
 React Native's `KeyboardAvoidingView` waits for `keyboardDidShow`, which Android fires _after_ the animation
-has already finished, and it never subscribes to the per-frame inset callback. On iOS that is close enough
-to look right. On Android it is a frame late at best.
-
-The part that actually breaks is edge-to-edge. Expo makes every Android build edge-to-edge, and Android 16
-mandates it, so the window no longer resizes itself when the IME appears. The built-in
-component is still waiting for a resize that the OS has stopped doing, and the input stays under the
-keyboard. The linter rejects the import and names the replacement.
+has finished, and it never subscribes to the per-frame inset callback. On iOS that is close enough to look
+right. The part that breaks is edge-to-edge: Expo makes every Android build edge-to-edge and Android 16
+mandates it, so the window no longer resizes when the IME appears. The built-in component waits for a resize
+the OS has stopped doing, and the input stays under the keyboard.
 
 ## Moving one element
 
@@ -51,22 +44,19 @@ const styles = StyleSheet.create((_theme, rt) => ({
 ```
 
 Unistyles subscribes to the same per-frame Android callback the keyboard library does, so this tracks the
-animation rather than jumping at the end of it, and it updates in C++ with no re-render
-([`styling.md`](styling.md#the-runtime)). Reach for this first — it is already installed, it costs nothing,
-and it does not wrap the tree in another view.
+animation and updates in C++ with no re-render ([`styling.md`](styling.md#the-runtime)). Reach for this
+first. Keep the function form, which limits the per-frame recompute to the views that call it.
 
-The function form matters: it limits the per-frame recompute to the views that call it
-([`styling.md`](styling.md#the-runtime)). The one limit is old Android: the system animates IME insets from
-Android 11, so below that `rt.insets.ime` jumps instead of tracking the keyboard. Where that shows, use a
-component from `react-native-keyboard-controller`.
+The one limit is old Android: the system animates IME insets from Android 11, so below that `rt.insets.ime`
+jumps instead of tracking the keyboard. Where that shows, use a component from
+`react-native-keyboard-controller`.
 
 ## A form
 
-`KeyboardAwareScrollView` is not a nicer `KeyboardAvoidingView`, and the difference is the reason it exists:
-it tracks the **focused input and the caret**, not just the keyboard height. That is what handles moving
-between fields while the keyboard stays open, a validation message appearing and pushing an input down
-behind it, and a caret that has travelled below the visible area of a multiline field. An inset cannot know
-any of that, so no amount of `rt.insets.ime` gets there.
+`KeyboardAwareScrollView` tracks the **focused input and the caret**, not just the keyboard height. That
+handles moving between fields while the keyboard stays open, a validation message appearing and pushing an
+input down behind it, and a caret that has travelled below the visible area of a multiline field. An inset
+cannot know any of that.
 
 ```tsx
 <KeyboardAwareScrollView bottomOffset={24}>
@@ -81,9 +71,8 @@ points, so an offset of 24 leaves about 5 points of visible clearance — the in
 behind the keyboard, and the person fixes it by scrolling by hand. `theme.space.xxxl` is the floor that
 survives the overhang; go higher for a tall or multiline field.
 
-It scrolls the minimum distance needed, which is what makes it feel like nothing happened. `KeyboardToolbar`
-adds the previous/next/done bar over the keyboard, and on a form with more than about three fields it is the
-difference between tabbing through and dismissing the keyboard to find the next input.
+`KeyboardToolbar` adds the previous/next/done bar over the keyboard, and on a form with more than about three
+fields it is the difference between tabbing through and dismissing the keyboard to find the next input.
 
 ## Something that rides the keyboard
 
@@ -96,19 +85,7 @@ no cascade through siblings. A chat composer or a submit bar pinned to the botto
 </KeyboardStickyView>
 ```
 
-`offset` takes both states, so the resting position and the raised position are set in one place rather than
-by branching on whether the keyboard is open.
-
-## What differs between the platforms
-
-Worth knowing because it explains every bug in this area. iOS announces the keyboard before it moves, with a
-duration and a curve, and animates the rest itself — two snapshots and a contract. Android exposes the IME
-as a window inset with no advance notice, delivered frame by frame, and the app is responsible for keeping
-up.
-
-The consequence that catches people: the `keyboardWillShow` and `keyboardWillHide` events are iOS-only. On
-Android the listener registers, never fires, and the code reads as working. The linter rejects those two
-event names for that reason.
+`offset` sets both the resting (`closed`) and the raised (`opened`) position.
 
 ## Going deeper
 

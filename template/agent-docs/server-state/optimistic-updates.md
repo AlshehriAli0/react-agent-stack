@@ -1,10 +1,8 @@
 # Cancel, snapshot, write, roll back, reconcile
 
-An optimistic update writes the expected result into the cache before the server confirms it. Four steps,
-and skipping any one produces UI that looks correct until the next refresh — the worst class of bug, because
-nobody reports it and everybody stops trusting the app. Reach for it when the outcome is predictable: a
-toggle, a rename, a reorder, a like. Skip it when the server decides something you need back — a generated
-id, a computed total, a validated transformation — where invalidating is simpler and still feels instant.
+Reach for an optimistic update when the outcome is predictable: a toggle, a rename, a reorder, a like. When
+the server decides something you need back — a generated id, a computed total, a validated transformation —
+invalidate instead, which is simpler and still feels instant.
 
 ## Contents
 
@@ -14,7 +12,6 @@ id, a computed total, a validated transformation — where invalidating is simpl
 - [When the change shows in one place](#when-the-change-shows-in-one-place)
 - [Overlapping mutations](#overlapping-mutations)
 - [Showing that something is pending](#showing-that-something-is-pending)
-- [Offline](#offline)
 - [Going deeper](#going-deeper)
 
 ## The whole thing
@@ -57,31 +54,19 @@ export const useToggleLike = () => {
 
 ## Why each step is there
 
-**`cancelQueries`** stops any refetch already in flight for that key. Without it, a response that left the
-server before your write can land after it, silently reverting the change. This is the step people skip, and
-it fails intermittently, which makes it expensive to find.
-
-**The snapshot** returned from `onMutate` is `onMutateResult`: the third argument of `onError`, the fourth of
-`onSettled`. It is
-the only record of what to restore, so it has to cover every key you are about to write — patch a list as
-well as a detail and you snapshot both. `getQueryData` returns `undefined` when nothing is cached, which is
-fine: there is then nothing to roll back to.
-
-**`onError`** puts the snapshot back. Roll back to the snapshot, not to a value you recompute — recomputing
-assumes you know what was there, and after two overlapping mutations you do not.
-
-**`onSuccess`** writes the server's version over your guess. The server almost always knows something you did
-not: an `updatedAt`, a normalised string, a counter that also moved. Skipping this leaves your approximation
-in the cache until something else evicts it — and, because successful queries are persisted, on the device
-until then too.
-
-**`onSettled`** refreshes the lists whether the write succeeded or failed, because a list that contains this
-item is now wrong either way.
+- **Cancel and snapshot every key you are about to write**: patch a list as well as a detail and you do both
+  for both. What `onMutate` returns reaches `onError` as its third argument and `onSettled` as its fourth.
+- **Roll back to the snapshot**, not to a value you recompute: after two overlapping mutations you no longer
+  know what was there.
+- **`onSuccess` writes the server's version over your guess**, which may carry what you did not know: an
+  `updatedAt`, a normalised string, a counter that also moved. Without it the approximation stays in the
+  cache and, because successful queries are persisted, on the device.
+- **`onSettled` refreshes the lists on success and failure alike**: a list containing this item is wrong
+  either way.
 
 ## Patching a list instead of a detail
 
-When the mutation changes an item that appears inside a cached list, patch the list in place rather than
-invalidating it — invalidation blanks or flickers a list the user is looking at:
+When the item also appears in a cached list, patch the list in place too; invalidating waits for the server:
 
 ```ts
 queryClient.setQueriesData<Post[]>({ queryKey: postQueries.lists() }, previous =>
@@ -91,20 +76,9 @@ queryClient.setQueriesData<Post[]>({ queryKey: postQueries.lists() }, previous =
 
 `setQueriesData` takes a filter and patches every cached variant behind that prefix, which is what a list
 cached once per filter needs. `setQueryData` writes the one exact key it is given, so handed a prefix it
-either does nothing or creates an entry no query will ever read.
-
-For an infinite query the cached shape is `{ pages, pageParams }`, so the map is one level deeper:
-
-```ts
-queryClient.setQueryData<InfiniteData<Post[]>>(
-  postQueries.infinite().queryKey,
-  previous =>
-    previous && {
-      ...previous,
-      pages: previous.pages.map(page => page.map(post => (post.id === id ? { ...post, liked } : post))),
-    }
-);
-```
+either does nothing or creates an entry no query will ever read. An infinite query caches
+`{ pages, pageParams }`, so its map is one level deeper:
+[`infinite-queries.md`](infinite-queries.md#patching-pages-from-a-mutation).
 
 ## When the change shows in one place
 
@@ -120,29 +94,16 @@ const liked = isPending ? variables.liked : post.liked;
 
 ## Overlapping mutations
 
-A user tapping a toggle four times fires four mutations at once. Each snapshots what the previous one wrote,
-so rolling one back restores an intermediate state rather than the original.
-
-`scope: { id }` on the mutation makes every mutation sharing that id run one after another instead, which is
-the fix when the order matters — a rename, a counter, anything where the last write must win. Where it does
-not matter, the final `onSettled` invalidation corrects everything anyway, and that is usually the honest
-answer.
+Four quick taps on a toggle are four concurrent mutations. Each snapshots what the previous one wrote, so
+rolling one back restores an intermediate state rather than the original. Where the last write must win — a
+rename, a counter — `scope: { id }` makes every mutation sharing that id run one after another. Where order
+does not matter, let the final `onSettled` invalidation correct the cache.
 
 ## Showing that something is pending
 
-`isPending` on the hook covers the component that fired the mutation. For a different component that needs
-to know — a header badge, a disabled tab — `useMutationState` reads mutations matching a filter from
-anywhere in the tree. Filtering by `mutationKey` needs the mutation to have set one; `status: "pending"`
-alone matches every mutation in flight.
-
-## Offline
-
-TanStack Query is not wired to this device's connectivity, so a mutation with no network is not paused. It
-fails immediately — mutations do not retry by default — and lands in `onError`, which rolls the optimistic
-write back. For a like or a rename that is the right outcome: the tap simply did not take.
-
-A write that must survive going through a tunnel or being killed mid-flight belongs in a persisted queue,
-which is a feature you build, not a flag you set.
+For a component other than the one that fired the mutation — a header badge, a disabled tab —
+`useMutationState` reads mutations matching a filter from anywhere in the tree. Filtering by `mutationKey`
+needs the mutation to have set one; `status: "pending"` alone matches every mutation in flight.
 
 ## Going deeper
 

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a diff through every lens. Use before a commit, push or pull request, or when asked to review code, a branch or a PR.
+description: Review a diff through every lens. Use before a commit, push or PR, or when asked for a review.
 ---
 
 # Review
@@ -43,14 +43,13 @@ Done when every applicable lens has covered the whole diff and each kept finding
    changed. Report wider restructuring to the person and leave it undone.
 2. Re-review the updated diff through the lenses. Return to 1 until a full pass finds nothing actionable.
 3. Run `bun reviewed`: the full verify which, when green, records this exact tree as reviewed and lets commit, push
-   and PR commands through. Where `package.json` has no `reviewed` script, run `bun verify`, or else the repo's
-   tests, typecheck and lint. A failing check is a finding: go back to step 1 of this list.
+   and PR commands through. A failing check is a finding: go back to 1.
 
 Done when a clean pass and a green `bun reviewed` both describe the current tree. A later edit to anything but
 Markdown reopens the review.
 
-After three passes that still find something, or a check you cannot get green, stop and tell the person what is
-left. They can commit from their own terminal, where no hook runs.
+The loop's other exit is the third pass that still finds something, or a check you cannot get green: tell the person
+what is left. They can commit from their own terminal, where no hook runs.
 
 ## 3b. Someone else's work
 

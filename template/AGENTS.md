@@ -1,66 +1,56 @@
 # The rules here are enforced by commands, not by this file
 
-An Expo app built with ashStack react-agent. Almost everything that would normally be written in a file like this
-is a lint message instead, and it will find you at the line where it matters.
+An Expo app built with ashStack react-agent. Most rules are lint messages, and each finds you at the line where it
+matters.
 
 The stack is fixed: **react-native-unistyles** for styling, **Legend State** for client state,
 **TanStack Query** for server state, **Legend List** for lists, **Reanimated** with
-**react-native-worklets** for animation, **@expo/ui** for native controls. Bring a problem with one of them
-to the person as a proposal — removing a chosen dependency is their decision, not a fix, and a second
-library for the same job is the failure this list exists to prevent.
+**react-native-worklets** for animation, **@expo/ui** for native controls. Replacing one, or adding a second
+library for the same job, is the person's decision: bring them the problem as a proposal.
 
-Build on what is installed before writing your own or adding a package. Most of what a feature needs is
-already in `package.json`, and a hand-rolled version of it is code the person now owns and nobody maintains.
+Build on what is installed before writing your own or adding a package.
 
-This app has one user and no external consumers, so the only contract is the one in front of you. When a
-shape is wrong, change it and change its callers — a compatibility path, a deprecated alias or a second code
-path kept "just in case" is permanent complexity bought for a caller that does not exist. Write the simplest
-thing that fully meets what was asked: one wrapper, one config option or one helper with a single caller is
-a concept the next reader learns for nothing.
+The app has no external consumers. When a shape is wrong, change it and every caller in the same change. Write the
+simplest thing that fully meets what was asked: a wrapper, an option or a helper earns its place at its second
+caller.
 
 ## Commands
 
-`bun` only — the lockfile is `bun.lock`, and a second package manager's lockfile changes what actually
-installs.
+`bun` only: another package manager's lockfile changes what installs.
 
-- `bun verify` — the gate. Claude Code and Codex run it when a turn ends; in any other agent, run it before you
-  finish.
-- `bun legend:doctor` — inspect state/effect findings before and after state changes. The gate blocks only
-  `change` findings. Read the named source for `candidate` findings; do not convert them without proof.
-- `bun doctor` — React Doctor’s complementary React/native diagnostics.
-- `bun agent:update` — pulls the newest `AGENTS.md`, agent docs, skills, scripts, hooks and lint. Anything
-  edited in this project is left alone and listed. The person runs it; suggest it when an agent doc names an API the
-  installed types do not have.
-- `bun genie:hub` — start the hub for the installed Genie native dev tools; `genie:status` shows connected apps.
-- `bun fix` — applies every safe autofix. Do this before hand-editing anything the linter flagged.
-
-Done means `bun verify` passes. No CI catches more.
+- `bun verify` — the gate. Done means it passes; no CI catches more. Claude Code and Codex run it when a turn
+  ends; in any other agent, run it before you finish.
+- `bun fix` — every safe autofix. Run it before hand-editing anything the linter flagged.
+- `bun legend:doctor` — state and effect findings, before and after a state change. Read
+  `node_modules/legend-doctor/skills/legend-doctor/SKILL.md` before acting on one. The gate blocks `change`
+  findings; a `candidate` needs proof from the source it names.
+- `bun doctor` — React Doctor, outside the gate.
+- `bun agent:update` — the person runs it, for the newest docs, skills, scripts, hooks and lint. Suggest it when an
+  agent doc names an API the installed types do not have.
 
 **Review before every commit and PR**: run the `review` skill (`.agents/skills/review/SKILL.md`), which ends
 in `bun reviewed`. A hook holds `git commit`, `git push` and `gh pr create|merge` until then; where no hook runs,
 holding them is yours.
 
 The gate cannot see a layout, a dropped frame or a re-render storm. Driving the finished feature on a device
-against its spec is what does — `agent-docs/testing/agentic-testing.md`. It takes minutes and it is the person's
-call, so offer once the feature works and the gate is green, and name what stays unverified if they decline.
+against its spec does — `agent-docs/testing/agentic-testing.md`. It takes minutes and it is the person's call, so
+offer once the feature works and the gate is green, and name what stays unverified if they decline.
 
-Fifteen skills ship in `.claude/skills/`, mirrored in `.agents/skills/`. Three are the person's to invoke and
-never yours — `build-new`, `new-feature`, `fix` — each ending in a spec under `specs/` before any code. You call
-the rest: `agent-device` and `genie` drive and read a running app, `diagnose` and `diagnose-fix-loop` loop until
-a proven cause is fixed, `grilling` and `domain-modeling` turn a request into a spec, and `review` runs the
-`simplify`, `prune-tests`, `improve-animations` and two `thermo-nuclear` lenses. Codex lists skills by name only,
-so open the `SKILL.md`. Run `agent-device` with `bunx agent-device`, never a global install, whatever a skill
-says. Read `node_modules/legend-doctor/skills/legend-doctor/SKILL.md` before acting on state/effect findings.
+## Skills
+
+They live in `.agents/skills/`, mirrored in `.claude/skills/`. Codex lists them by name only, so open the `SKILL.md`.
+
+- **The person's to invoke**: `build-new`, `new-feature`, `fix`.
+- **Read and drive the running app**: `genie`, and `agent-device`, always run as `bunx agent-device`.
+- **Loop until a cause is proven and gone**: `diagnose`, then `diagnose-fix-loop`.
+- **Turn a request into a spec**: `grilling`, `domain-modeling`.
+- **Before a commit**: `review`, which runs the other review skills as its lenses.
 
 ## Read `agent-docs/index.md` before you answer
 
-Match its rows against the words in the request — a list, a gesture, dark mode, a slow launch, an API call,
-a crash. One screen, one row per doc. Nothing opens it for you, so a missed row is a bug the gate cannot
-catch, and a plan or a question you give without the row is wrong the same way the code would have been.
-
-Then match a second time, against your own plan. A feature request names the outcome, not the parts: "show
-my saved recipes" contains no list, no fetch and no component, and needs all three. Answer yes or no to
-every row — both passes end at the bottom of the table, not at the first row that matches.
+A plan or a question given without the matching doc is wrong the same way the code would have been, and nothing
+opens the doc for you. Match every row twice: against the words in the request, then against your own plan. "Show my
+saved recipes" contains no list, no fetch and no component, and needs all three.
 
 The rows that match most work, inlined here to save the hop:
 
@@ -82,33 +72,26 @@ Most requests match no row, and looking is the whole job.
 
 - **A `baseUrl` in a tsconfig kills type-aware linting silently.** Every type-aware rule then stops finding
   anything, and the gate still passes.
-- **On this stack a remembered API is usually a version behind.** The installed types in `node_modules` are
-  the current one, and the official docs each doc links to are the second opinion. This cuts both ways:
-  before concluding a library cannot do something, read its types and its docs rather than working around
-  the gap. Building a workaround for a capability that already shipped is the most expensive way to be
+- **On this stack a remembered API is usually a version behind.** The installed types in `node_modules` are the
+  current one, and the official docs each doc links to are the second opinion. Read both before concluding that a
+  library cannot do something: a workaround for a capability that already shipped is the most expensive way to be
   wrong here.
 - **A patch forces a new build and can never ship as an update**, so it is never the quick option.
 - **`ios/` and `android/` are generated, and every `prebuild` recreates them.** Native changes go in
-  `app.config.ts` or a config plugin; an edit inside either folder is gone at the next prebuild.
+  `app.config.ts` or a config plugin.
 
 ## When the gate fails
 
-Read the message: it names the fix and the reason, so it is usually enough on its own.
-
-You get five attempts. After that the gate stops blocking and you must tell the person what is broken, in
-plain language they can act on, what you tried, and what you would need. If they ask you to keep going, run
-`bun rethink` first: it grants three more attempts, and it is only worth spending on a **different
-approach** — repeating a fix that failed five times is not a new attempt.
+The message names the fix and the reason. You get five attempts; after that the gate stops blocking, and the
+person needs to hear what is broken, what you tried and what you would need. `bun rethink` grants three more when
+they ask you to keep going, and those are for a **different approach**.
 
 ## After installing a package
 
-Which one you need depends on whether the package has native code, and getting it wrong looks like the
-package not working at all.
+A package with native code looks broken until the app is rebuilt.
 
 - **Native code, or the first run of the project**: `bun prebuild:ios`, then `bun ios`. The same with `:android`.
-- **JavaScript only**: no rebuild. Stop the Metro server and start it again with `bun start`.
-
-Run `prebuild` deliberately, never from a script or a check.
+- **JavaScript only**: stop the Metro server and start it again with `bun start`.
 
 ## Where things go
 
