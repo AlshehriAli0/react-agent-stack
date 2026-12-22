@@ -73,6 +73,14 @@ agent opened the right doc before writing code, every time.
 Both finished apps, both request texts, the frozen key and every script are at that commit, so each number can be
 checked against the code that produced it. [Eval 3](eval/README.md) is in `eval/`.
 
+## Built with it
+
+| App                                                             | What it is                                        | Standing                                                         |
+| --------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| [**Najeeb** (نجيب)](https://apps.apple.com/sa/app/id6835119383) | Eleven Arabic party games for family and friends. | **No. 1 free trivia app** on the Saudi App Store, December 2026. |
+
+Shipped an app that started from `bun create @ashstack/react-agent`? Open a PR that adds a row.
+
 ## The stack
 
 Bun · Expo SDK 58 · React Native 0.88 · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
