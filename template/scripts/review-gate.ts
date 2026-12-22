@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
 
-import { contentTree, git, stampPath } from "./tree";
+import { contentTree, git, gitPath, stampPath } from "./tree";
 
 const LISTED = 15;
 const SHELLS = new Set(["bash", "sh", "zsh"]);
@@ -89,7 +89,7 @@ const stampedTree = (dir: string) => {
   }
 };
 
-// what: the newest commits a remote already has under this tip, or the scaffold's own when nothing was ever pushed
+// what: the commits a remote already has under this tip, or the scaffold's own when nothing was ever pushed
 const publishedUnder = (dir: string, tip: string) => {
   const commits = git(dir, ["rev-list", "--topo-order", "--boundary", tip, "--not", "--remotes"])
     .split("\n")
@@ -99,11 +99,8 @@ const publishedUnder = (dir: string, tip: string) => {
 };
 
 const mergingIn = (dir: string) => {
-  try {
-    return [git(dir, ["rev-parse", "--verify", "MERGE_HEAD"])];
-  } catch {
-    return [];
-  }
+  const file = gitPath(dir, "MERGE_HEAD");
+  return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n") : [];
 };
 
 const codeChanged = (dir: string, from: string, to: string) =>
@@ -116,7 +113,8 @@ const unreviewed = (dir: string) => {
   if (git(dir, ["rev-list", "-n1", "--all"]) === "") return undefined;
 
   const tree = contentTree(dir);
-  const published = ["HEAD", ...mergingIn(dir)].flatMap(tip => publishedUnder(dir, tip));
+  const under = ["HEAD", ...mergingIn(dir)].flatMap(tip => publishedUnder(dir, tip));
+  const published = git(dir, ["merge-base", "--independent", ...under]).split("\n");
   const base = stampedTree(dir) ?? published[0] ?? "HEAD";
   const files = published.reduce(
     (left, commit) => {
@@ -125,7 +123,7 @@ const unreviewed = (dir: string) => {
     },
     codeChanged(dir, base, tree)
   );
-  return files.length === 0 ? undefined : { files, diff: `git add -N --ignore-removal :/ && git diff ${base}` };
+  return files.length === 0 ? undefined : { files, diff: `bun scripts/diff.ts ${base}` };
 };
 
 const denial = ({ files, diff }: { files: string[]; diff: string }) =>

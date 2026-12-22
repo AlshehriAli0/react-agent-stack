@@ -60,10 +60,10 @@ to the underlying set and never tracks, so the selector would never re-run — s
 
 ## useRecyclingEffect
 
-Runs when the row's item or index changes, and not for the first item the view shows. A refetch and a prepend
-count, so the same post can fire it. It is for clearing something imperative that the next item must not
-inherit, and that is safe to lose then — a nested scroll position, a native view's text, an animation
-mid-flight:
+Runs when the row's item, its index or the callback's identity changes, so a refetch, a prepend or a
+callback that captures changing state fires it for the same post. It is for clearing something imperative
+that the next item must not inherit, and that is safe to lose then — a nested scroll position, a native
+view's text, an animation mid-flight:
 
 ```tsx
 useRecyclingEffect(() => {

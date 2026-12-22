@@ -10,7 +10,7 @@ A **lens** is one review skill applied to the whole diff. Scope the work, run th
 ## 1. Scope
 
 Name the slice and its author: uncommitted changes, a branch against its base, or a PR. When the commit hook sent
-you here, its `git diff` command is the slice.
+you here, the diff command it printed is the slice.
 
 Done when one diff command shows the whole slice, new files included.
 

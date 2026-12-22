@@ -14,7 +14,8 @@ export const git = (cwd: string, args: string[], env?: Record<string, string>) =
   return proc.stdout.toString().trim();
 };
 
-const gitPath = (cwd: string, name: string) => git(cwd, ["rev-parse", "--path-format=absolute", "--git-path", name]);
+export const gitPath = (cwd: string, name: string) =>
+  git(cwd, ["rev-parse", "--path-format=absolute", "--git-path", name]);
 
 export const stampPath = (cwd: string) => gitPath(cwd, "ashstack-reviewed");
 
