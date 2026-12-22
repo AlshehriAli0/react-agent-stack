@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { planFile } from "../plan";
+import { planFile, planPin } from "../plan";
 
 test("a file nobody edited takes the latest version", () => {
   expect(planFile("v1", "v1", "v2")).toBe("replace");
@@ -26,4 +26,13 @@ test("a file the user deleted stays deleted", () => {
 
 test("a file already at the latest version is left alone", () => {
   expect(planFile("v2", "v1", "v2")).toBe("skip");
+});
+
+test("a caret range bun rewrote within its line still moves to the next minor", () => {
+  expect(planPin("^0.18.2", "^0.18.0", "^0.19.0")).toBe("replace");
+});
+
+test("a pin the user moved off the scaffolded line is kept", () => {
+  expect(planPin("^0.17.0", "^0.18.0", "^0.19.0")).toBe("keep");
+  expect(planPin("0.18.0", "^0.18.0", "^0.19.0")).toBe("keep");
 });

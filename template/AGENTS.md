@@ -23,31 +23,34 @@ a concept the next reader learns for nothing.
 `bun` only — the lockfile is `bun.lock`, and a second package manager's lockfile changes what actually
 installs.
 
-- `bun verify` — the gate: lint, format, types, tests, config, patches, docs, Legend Doctor proven changes, compiler bailouts. It runs automatically when a turn
-  ends. Run it yourself when you want to check early.
+- `bun verify` — the gate. Claude Code and Codex run it when a turn ends; in any other agent, run it before you
+  finish.
 - `bun legend:doctor` — inspect state/effect findings before and after state changes. The gate blocks only
   `change` findings. Read the named source for `candidate` findings; do not convert them without proof.
 - `bun doctor` — React Doctor’s complementary React/native diagnostics.
-- `bun agent:update` — pulls the newest agent docs, skills and agent CLIs. Anything edited in this project is
-  left alone and listed. The person runs it; suggest it when an agent doc names an API the installed types
-  do not have.
+- `bun agent:update` — pulls the newest agent docs, skills, scripts, hooks and lint. Anything edited in
+  this project is left alone and listed. The person runs it; suggest it when an agent doc names an API the
+  installed types do not have.
 - `bun genie:hub` — start the hub for the installed Genie native dev tools; `genie:status` shows connected apps.
 - `bun fix` — applies every safe autofix. Do this before hand-editing anything the linter flagged.
-- `bun ios` / `bun android` — run on a device.
 
-Done means `bun verify` passes. There is no second checker and no CI that catches more.
+Done means `bun verify` passes. No CI catches more.
+
+**Review before every commit and PR**: run the `review` skill (`.agents/skills/review/SKILL.md`), which ends
+in `bun reviewed`. A hook holds `git commit`, `git push` and `gh pr create|merge` until then; where no hook runs,
+holding them is yours.
 
 The gate cannot see a layout, a dropped frame or a re-render storm. Driving the finished feature on a device
 against its spec is what does — `agent-docs/testing/agentic-testing.md`. It takes minutes and it is the person's
 call, so offer once the feature works and the gate is green, and name what stays unverified if they decline.
 
-Twelve skills ship in `.claude/skills/`, mirrored in `.agents/skills/`. Three are the person's to invoke and
-never yours — `build-new`, `new-feature`, `fix` — each ending in a spec under `specs/` before any code. The
-nine you call: `agent-device` and `genie` drive and read a running app, `diagnose` and `diagnose-fix-loop`
-loop until a proven cause is fixed, `grilling` and `domain-modeling` turn a request into a spec, `simplify`,
-`improve-animations` and `thermo-nuclear-code-quality-review` review it. Codex loads none of them; open the
-`SKILL.md` yourself. Run `agent-device` with `bunx agent-device`, never a global install, whatever a skill says. Legend Doctor’s maintained guide is installed at
-`node_modules/legend-doctor/skills/legend-doctor/SKILL.md`; read it before acting on state/effect findings.
+Fifteen skills ship in `.claude/skills/`, mirrored in `.agents/skills/`. Three are the person's to invoke and
+never yours — `build-new`, `new-feature`, `fix` — each ending in a spec under `specs/` before any code. You call
+the rest: `agent-device` and `genie` drive and read a running app, `diagnose` and `diagnose-fix-loop` loop until
+a proven cause is fixed, `grilling` and `domain-modeling` turn a request into a spec, and `review` runs the
+`simplify`, `prune-tests`, `improve-animations` and two `thermo-nuclear` lenses. Codex lists skills by name only,
+so open the `SKILL.md`. Run `agent-device` with `bunx agent-device`, never a global install, whatever a skill
+says. Read `node_modules/legend-doctor/skills/legend-doctor/SKILL.md` before acting on state/effect findings.
 
 ## Read `agent-docs/index.md` before you answer
 
@@ -85,8 +88,8 @@ Most requests match no row, and looking is the whole job.
   the gap. Building a workaround for a capability that already shipped is the most expensive way to be
   wrong here.
 - **A patch forces a new build and can never ship as an update**, so it is never the quick option.
-- **`prebuild` writes `ios/` and `android/`, and once those exist a cloud build skips its own config step**
-  — every later change to `app.config.ts` then silently does nothing. Neither directory is ever committed.
+- **`ios/` and `android/` are generated, and every `prebuild` recreates them.** Native changes go in
+  `app.config.ts` or a config plugin; an edit inside either folder is gone at the next prebuild.
 
 ## When the gate fails
 
@@ -97,17 +100,13 @@ plain language they can act on, what you tried, and what you would need. If they
 `bun rethink` first: it grants three more attempts, and it is only worth spending on a **different
 approach** — repeating a fix that failed five times is not a new attempt.
 
-Satisfy a rule honestly or report it. A rule you cannot satisfy without a suppression is worth telling the
-person about rather than dodging.
-
 ## After installing a package
 
 Which one you need depends on whether the package has native code, and getting it wrong looks like the
 package not working at all.
 
-- **Native code, or the first run of the project**: `bun prebuild:ios` (`expo prebuild -p ios --clean`),
-  then `bun ios`. The same with `:android`.
-- **JavaScript only**: no rebuild. Stop the Metro server and start it again with `bun start:clear`.
+- **Native code, or the first run of the project**: `bun prebuild:ios`, then `bun ios`. The same with `:android`.
+- **JavaScript only**: no rebuild. Stop the Metro server and start it again with `bun start`.
 
 Run `prebuild` deliberately, never from a script or a check.
 

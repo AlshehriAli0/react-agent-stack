@@ -31,18 +31,24 @@ const column = Math.max(...selected.map(step => step.name.length));
 const failures: { name: string; output: string }[] = [];
 const startedAll = performance.now();
 
-for (const step of selected) {
+const running = selected.map(async ({ name, cmd }) => {
   const started = performance.now();
-  const proc = Bun.spawnSync(["bunx", ...step.cmd], {
+  const proc = Bun.spawn(["bunx", ...cmd], {
     stdout: "pipe",
     stderr: "pipe",
     env: { ...process.env, TSRS_FAST: "1" },
   });
-  const elapsed = took(performance.now() - started);
-  console.log(`${proc.exitCode === 0 ? "✓" : "✗"} ${step.name.padEnd(column)}  ${elapsed.padStart(6)}`);
-  if (proc.exitCode === 0) continue;
-  const output = [proc.stdout.toString(), proc.stderr.toString()].filter(Boolean).join("\n").trim();
-  failures.push({ name: step.name, output });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { name, exitCode, stdout, stderr, elapsed: took(performance.now() - started) };
+});
+
+for (const { name, exitCode, stdout, stderr, elapsed } of await Promise.all(running)) {
+  console.log(`${exitCode === 0 ? "✓" : "✗"} ${name.padEnd(column)}  ${elapsed.padStart(6)}`);
+  if (exitCode !== 0) failures.push({ name, output: [stdout, stderr].filter(Boolean).join("\n").trim() });
 }
 
 const total = took(performance.now() - startedAll);

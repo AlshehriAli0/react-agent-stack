@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { contentTree } from "./tree";
+
 const BLOCK_BUDGET = 5;
 const STATE_DIR = join(tmpdir(), "ashstack-gate");
 
@@ -30,26 +32,12 @@ const saveState = (id: string, state: State) => {
   writeFileSync(statePath(id), JSON.stringify(state));
 };
 
-const fileHash = (path: string) => {
-  try {
-    return Bun.hash(readFileSync(path)).toString(36);
-  } catch {
-    return "0";
-  }
-};
-
-const TOO_MANY_TO_HASH = 1000;
-
 const treeFingerprint = () => {
-  const proc = Bun.spawnSync(["git", "status", "--porcelain", "-z", "-uall"], { stdout: "pipe", stderr: "pipe" });
-  if (proc.exitCode !== 0) return null;
-
-  const entries = proc.stdout.toString().split("\0").filter(Boolean);
-  if (entries.length > TOO_MANY_TO_HASH) return null;
-
-  const detail = entries.map(entry => (entry[2] === " " ? `${entry}:${fileHash(entry.slice(3))}` : entry));
-
-  return Bun.hash(detail.join("\n")).toString(36);
+  try {
+    return contentTree(".");
+  } catch {
+    return null;
+  }
 };
 
 const allow = () => process.exit(0);
@@ -58,6 +46,8 @@ const block = (reason: string) => {
   console.log(JSON.stringify({ decision: "block", reason }));
   process.exit(0);
 };
+
+process.chdir(join(import.meta.dir, ".."));
 
 const id = await sessionId();
 const state = loadState(id);

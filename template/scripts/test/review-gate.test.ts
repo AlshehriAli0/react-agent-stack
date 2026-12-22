@@ -1,0 +1,124 @@
+import { beforeAll, describe, expect, test } from "bun:test";
+
+import { commit, project, run, scratchDir, write } from "./repo";
+
+const hook = async (root: string, command: string, cwd = root) => {
+  const input = JSON.stringify({ cwd, tool_name: "Bash", tool_input: { command } });
+  const { out } = await run(root, ["bun", "scripts/review-gate.ts"], input);
+  return out === "" ? {} : JSON.parse(out);
+};
+
+const decision = async (root: string, command: string) =>
+  (await hook(root, command)).hookSpecificOutput?.permissionDecision ?? "allow";
+
+const review = (root: string) => run(root, ["bun", "scripts/reviewed.ts"]);
+
+const edited = async () => {
+  const root = await project();
+  write(root, "src/app.ts", "export const app = 2;\n");
+  return root;
+};
+
+describe("with unreviewed code", () => {
+  let root = "";
+  beforeAll(async () => {
+    root = await edited();
+  });
+
+  test.concurrent.each([
+    "git commit -m x",
+    "git -C . commit -m x",
+    "cd src && git -c core.editor=true push origin HEAD",
+    "npm test && git push",
+    "git add -A\ngit commit -m \"$(cat <<'EOF'\nfix: it\nEOF\n)\"",
+    'bash -lc "git push"',
+    "FOO=1 git commit -m x",
+    "if true; then git push; fi",
+    "(git push)",
+    "gh pr create --fill",
+    "gh -R owner/name pr merge 1",
+  ])("holds %p", async command => {
+    const { hookSpecificOutput } = await hook(root, command);
+    expect(hookSpecificOutput.permissionDecision).toBe("deny");
+    expect(hookSpecificOutput.permissionDecisionReason).toContain("src/app.ts");
+  });
+
+  test.concurrent.each([
+    "git log --grep commit",
+    'echo "git commit"',
+    "git status # git push comes later",
+    "git stash push",
+    "git push --dry-run",
+    "cat > notes.md <<EOF\ngit push\nEOF",
+    "gh pr view 1",
+  ])("passes %p", async command => {
+    expect(await hook(root, command)).toEqual({});
+  });
+
+  test.concurrent("passes a commit in another repository", async () => {
+    const other = await edited();
+    expect(await hook(root, `git -C ${other} commit -m x`)).toEqual({});
+  });
+
+  test.concurrent("follows cd into the repository", async () => {
+    const { hookSpecificOutput } = await hook(root, `cd ${root} && git push`, scratchDir());
+    expect(hookSpecificOutput?.permissionDecision).toBe("deny");
+  });
+
+  test.concurrent("answers Cursor in its own shape", async () => {
+    const input = JSON.stringify({ hook_event_name: "beforeShellExecution", command: "git push", cwd: root });
+    const { out } = await run(root, ["bun", "scripts/review-gate.ts"], input);
+    expect(JSON.parse(out).permission).toBe("deny");
+  });
+
+  test.concurrent("lets the command run, and says so, when git cannot be read", async () => {
+    const answer = await hook(root, "git commit -m x", scratchDir());
+    expect(answer.systemMessage).toContain("unchecked");
+    expect(answer.hookSpecificOutput).toBeUndefined();
+  });
+});
+
+test.concurrent("one green review covers the commit and the push, until the code changes", async () => {
+  const root = await edited();
+  write(root, "src/new.ts", "export const added = 1;\n");
+  await review(root);
+  expect(await decision(root, "git commit -m x")).toBe("allow");
+
+  await commit(root);
+  expect(await decision(root, "git push")).toBe("allow");
+
+  write(root, "src/new.ts", "export const added = 2;\n");
+  await commit(root);
+  expect(await decision(root, "git push")).toBe("deny");
+});
+
+test.concurrent("work committed before any review is held", async () => {
+  const root = await edited();
+  await commit(root);
+  expect(await decision(root, "git push")).toBe("deny");
+});
+
+test.concurrent("commits a remote already has need no review", async () => {
+  const root = await edited();
+  await commit(root);
+  await run(root, ["git", "update-ref", "refs/remotes/origin/main", "HEAD"]);
+  expect(await decision(root, "gh pr create --fill")).toBe("allow");
+
+  write(root, "src/new.ts", "export const added = 1;\n");
+  const { hookSpecificOutput } = await hook(root, "git commit -m x");
+  expect(hookSpecificOutput.permissionDecisionReason).toContain("src/new.ts");
+  expect(hookSpecificOutput.permissionDecisionReason).not.toContain("src/app.ts");
+});
+
+test.concurrent("a failing verify records nothing", async () => {
+  const root = await edited();
+  write(root, "src/broken.ts", "broken\n");
+  expect((await review(root)).code).not.toBe(0);
+  expect(await decision(root, "git commit -m x")).toBe("deny");
+});
+
+test.concurrent("Markdown-only changes need no review", async () => {
+  const root = await project();
+  write(root, "docs/notes.md", "# notes\n");
+  expect(await decision(root, "git commit -m x")).toBe("allow");
+});
