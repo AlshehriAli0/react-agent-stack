@@ -3,6 +3,7 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   extends: [reactNative()],
+  options: { typeAware: true, reportUnusedDisableDirectives: "error" },
   env: { node: true },
   ignorePatterns: ["**/node_modules/**", "**/dist/**", "**/*.d.ts"],
   rules: {

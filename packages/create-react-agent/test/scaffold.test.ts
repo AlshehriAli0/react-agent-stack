@@ -184,10 +184,20 @@ describe("scaffold", () => {
     expect(existsSync(join(target, "assets", "images", "icon.png"))).toBe(true);
   });
 
+  test("Genie's runtime state is ignored alongside what Expo already ignores", async () => {
+    const { finished, target } = await run();
+    await finished;
+
+    const ignored = (await readFile(join(target, ".gitignore"), "utf8")).split("\n");
+
+    expect(ignored).toContain("node_modules/");
+    expect(ignored).toContain(".genie/");
+  });
+
   test("a template that did not overwrite tsconfig fails the run", async () => {
     const { finished } = await run({ tsconfig: "{}" });
 
-    expect(finished).rejects.toThrow("did not overwrite tsconfig.json");
+    await expect(finished).rejects.toThrow("did not overwrite tsconfig.json");
   });
 
   test("everything the template ships arrives, not just the files we assert on", async () => {
@@ -229,8 +239,7 @@ describe("--allow-recent-packages", () => {
       failure: { on: "expo install", output: "boom" },
     });
 
-    expect(finished).rejects.toThrow();
-    await finished.catch(() => undefined);
+    await expect(finished).rejects.toThrow();
 
     expect(await readFile(join(target, "bunfig.toml"), "utf8")).not.toContain("minimumReleaseAge");
   });

@@ -2,7 +2,7 @@ import { Text as PlainText, type TextProps } from "react-native-plain-text";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 
 type Variant = "display" | "title" | "body" | "label" | "caption";
-type Tone = "default" | "muted" | "accent" | "danger";
+type Tone = "default" | "muted" | "accent" | "danger" | "inverted";
 
 interface Props extends TextProps {
   variant?: Variant;
@@ -63,6 +63,7 @@ const styles = StyleSheet.create(theme => ({
       muted: theme.colors.textMuted,
       accent: theme.colors.accent,
       danger: theme.colors.danger,
+      inverted: theme.colors.textInverted,
     }[tone],
   }),
 }));

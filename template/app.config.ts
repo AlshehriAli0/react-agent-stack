@@ -37,7 +37,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
 
     plugins: [
-      ...(config.plugins ?? []),
+      // what: `expo install` adds the bare entry, and a second run of the plugin resets options to defaults.
+      ...(config.plugins ?? []).filter(plugin => plugin !== "expo-build-properties"),
       [
         "expo-build-properties",
         {

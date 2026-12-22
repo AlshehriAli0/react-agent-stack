@@ -107,6 +107,7 @@ export const makeRunner = (target: string, calls: Call[], failure?: Failure, git
         JSON.stringify({ name: "demo", version: "1.0.0", dependencies: { expo: "~57.0.9" } })
       );
       await writeFile(join(target, "tsconfig.json"), "{}");
+      await writeFile(join(target, ".gitignore"), "node_modules/\n");
 
       // The demo screens, components and artwork the real template ships.
       await writeFile(join(target, "src", "app", "explore.tsx"), "export default () => null;\n");
