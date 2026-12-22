@@ -24,7 +24,7 @@ export const persist = <T>(observable$: ObservableParam<T>, name: string) =>
 One line per store:
 
 ```ts
-export const settings$ = observable<SettingsState>(initialState);
+export const settings$ = observable<SettingsState>(initialState());
 persist(settings$, "settings");
 ```
 
@@ -44,8 +44,8 @@ stores. The persister for the query cache is different and does have one; see
 Put the complete default in the observable's initial value:
 
 ```ts
-const initialState: SettingsState = { themeMode: "system", hapticsEnabled: true };
-export const settings$ = observable<SettingsState>(initialState);
+const initialState = (): SettingsState => ({ themeMode: "system", hapticsEnabled: true });
+export const settings$ = observable<SettingsState>(initialState());
 ```
 
 A first launch and a corrupted read then behave identically, and every field has a value at every moment,
@@ -95,7 +95,9 @@ syncObservable(settings$, {
 
 `load` runs on the stored value before it is merged into the observable, so every consumer sees one shape
 and the migration lives in one function instead of in every reader. `save` is its inverse, for when the
-stored form should differ from the in-memory one.
+stored form should differ from the in-memory one. On a nested write `save` receives only the changed path —
+`{ themeMode }`, not the whole state — and has to return a single path of the same depth, or nothing is
+written.
 
 `syncState(store$).resetPersistence()` deletes the stored table and its metadata. It is the escape hatch for
 data too broken to migrate, and it silently discards whatever the user had, so it belongs behind a version

@@ -74,23 +74,30 @@ The call site now shows the whole structure. Nothing is hidden behind a conditio
 up.
 
 The context has no sensible default, so it starts `null` and one hook narrows it. Doing that once is what
-keeps a non-null assertion — which the gate rejects — out of every part:
+keeps a non-null assertion — which the gate rejects — out of every part. A `.tsx` file may not define a
+hook and `src/components/` holds only files that render, so the context and its hook sit together in
+`src/hooks/use-composer.ts`:
 
-```tsx
-const ComposerContext = createContext<ComposerContextValue | null>(null);
+```ts
+export const ComposerContext = createContext<ComposerContextValue | null>(null);
 
 export const useComposer = () => {
   const value = use(ComposerContext);
   if (value === null) throw new Error("Composer parts must render inside Composer.Provider");
   return value;
 };
+```
 
+A `.tsx` file holds one component. A compound family is the exception: the parts share
+`composer.tsx` and leave it as one namespace object.
+
+```tsx
 export const Composer = { Provider, Frame, Header, Input, Footer, Submit };
 ```
 
 The throw turns a part rendered outside its provider into a named error on the first render instead of a
 crash reading a property of `null` somewhere further in. The namespace object is what makes the call site
-read as one thing; each part is an ordinary component in the same folder.
+read as one thing.
 
 A component that accepts either a string or a node for the same prop has to guess what it was handed. A
 button that takes text is `Button` plus `Button.Text`, not `Button` with `typeof children === "string"` in
@@ -115,7 +122,7 @@ Put the state in a provider component that wraps both. The provider boundary is 
 nesting: anything inside the provider can read the state, wherever it sits on screen.
 
 ```tsx
-<ComposerProvider>
+<Composer.Provider>
   <Dialog>
     <Composer.Frame>
       <Composer.Input />
@@ -126,7 +133,7 @@ nesting: anything inside the provider can read the state, wherever it sits on sc
       <SubmitButton />
     </DialogActions>
   </Dialog>
-</ComposerProvider>
+</Composer.Provider>
 ```
 
 ## state, actions, meta

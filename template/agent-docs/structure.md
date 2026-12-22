@@ -23,7 +23,7 @@ private to it.
 A module is anything with an interface and an implementation — a function, a folder, a subsystem. Depth is
 how much behaviour a caller gets per thing they have to learn.
 
-`src/api/lib/client.ts` is the example in this project. Its interface is `api.get`, `api.post`, and four
+`src/api/lib/client.ts` is the example in this project. Its interface is `api.get`, `api.post`, and three
 more; behind that sit auth headers, timeouts, retry with backoff, error normalisation, body parsing, and
 URL building. Nobody calling `api.get<Post[]>("/posts")` needs to know any of it, and when the retry policy
 changes it changes in one place.
@@ -83,7 +83,8 @@ Split a component when the split isolates an update, clarifies who owns what, or
 boundary. A parent that re-renders for a reason its expensive child does not care about is two components
 that are currently one.
 
-Do not split because a file got long. Two files that must be read together are worse than one file that is
+A second component goes in its own file unless it belongs to a compound family
+([`components.md`](components.md#compound-components)). Length alone is no reason to split. Two files that must be read together are worse than one file that is
 long, and a component folder that has grown its own `utils/` and `lib/` has usually invented a second copy
 of the project's structure rather than solving anything.
 

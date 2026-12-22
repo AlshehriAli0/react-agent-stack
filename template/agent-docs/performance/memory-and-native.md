@@ -51,7 +51,7 @@ A recycled row does not unmount, so a `useEffect` with an empty dependency array
 not once per item. The subscription opened for the first item is still open when the row is showing the
 fortieth.
 
-`useRecyclingEffect` is what tears down on item change. See [`../lists/recycling.md`](../lists/recycling.md).
+An effect keyed on the item id tears down on item change. See [`../lists/recycling.md`](../lists/recycling.md).
 
 ## Finding a leak
 
@@ -89,9 +89,6 @@ Image memory is decoded pixels, not file size. A 4000 × 3000 JPEG is a few hund
 Request the size you will draw, at 2x for the screen, and pass that width as `TurboImage`'s `resize` so the
 decode matches it. `cachePolicy="dataCache"` then keeps the bytes across cold starts, and clearing both caches
 on sign-out is what stops the next account seeing them.
-
-`recyclingKey` on an image inside a recycled row tells the cache the view is now showing a different image,
-which prevents the previous one being held.
 
 ## Native memory
 

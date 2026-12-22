@@ -20,13 +20,14 @@ way. A list with a known end, or a table with numbered pages, is an ordinary que
 ```ts
 export const postQueries = {
   all: () => ["posts"] as const,
+  infinites: () => [...postQueries.all(), "infinite"] as const,
 
   infinite: (filters?: PostFilters) => {
     const limit = 40;
     return infiniteQueryOptions({
-      queryKey: [...postQueries.all(), "infinite", { filters, limit }],
+      queryKey: [...postQueries.infinites(), { filters, limit }],
       initialPageParam: null as { id: string; createdAt: string } | null,
-      queryFn: ({ pageParam }) => fetchPostsPage({ limit, filters, cursor: pageParam }),
+      queryFn: ({ pageParam, signal }) => fetchPostsPage({ limit, filters, cursor: pageParam }, signal),
       getNextPageParam: lastPage => {
         if (lastPage.length < limit) return undefined;
         const last = lastPage[lastPage.length - 1];
@@ -66,7 +67,7 @@ Same shape, simpler:
 
 ```ts
 initialPageParam: 0,
-queryFn: ({ pageParam }) => fetchPostsPage({ offset: pageParam, limit: 40 }),
+queryFn: ({ pageParam, signal }) => fetchPostsPage({ offset: pageParam, limit: 40 }, signal),
 getNextPageParam: (lastPage, _pages, lastOffset) =>
   lastPage.length < 40 ? undefined : lastOffset + 40,
 ```
@@ -105,7 +106,7 @@ filter variant that is cached rather than to the one key you guessed at:
 
 ```ts
 queryClient.setQueriesData<InfiniteData<Post[]>>(
-  { queryKey: [...postQueries.all(), "infinite"] },
+  { queryKey: postQueries.infinites() },
   previous =>
     previous && {
       ...previous,

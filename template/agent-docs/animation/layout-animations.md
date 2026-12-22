@@ -27,8 +27,8 @@ Reach for these when the motion is driven by something _appearing_, _disappearin
 ```
 
 The presets cover almost everything. Four of them are whole names — `FadeIn`/`FadeOut`, `ZoomIn`/`ZoomOut`,
-`BounceIn`/`BounceOut`, `PinwheelIn`/`PinwheelOut` — and the rest carry a direction in the name, because in
-4.5 there is no bare `RotateIn`, `RollIn`, `StretchIn` or `LightSpeedIn` to import:
+`BounceIn`/`BounceOut`, `PinwheelIn`/`PinwheelOut` — and the rest carry a direction in the name, because there is
+no bare `RotateIn`, `RollIn`, `StretchIn` or `LightSpeedIn` to import:
 
 | Family     | What exists                                                                             |
 | ---------- | --------------------------------------------------------------------------------------- |
@@ -57,7 +57,7 @@ entering={SlideInDown.springify().dampingRatio(0.8)}
 ```
 
 `.duration(ms)`, `.delay(ms)`, `.easing(fn)`, `.springify(duration?)`, `.dampingRatio(n)`, `.damping(n)`,
-`.stiffness(n)`, `.mass(n)`, `.overshootClamping(n)`, `.energyThreshold(n)`, `.rotate(deg)`,
+`.stiffness(n)`, `.mass(n)`, `.overshootClamping(bool)`, `.energyThreshold(n)`, `.rotate(deg)`,
 `.reduceMotion(...)`, `.withCallback(finished => {})`.
 
 `.springify()` converts a preset from a timing curve to a spring, which is what you want for anything the
@@ -68,7 +68,7 @@ number.
 
 `.reduceMotion(ReduceMotion.System)` makes the preset honour the accessibility setting.
 
-`.randomDelay()` still works but is deprecated in 4.5; write `.delay(Math.random() * 200)` instead.
+`.randomDelay()` still works but is deprecated; write `.delay(Math.random() * 200)` instead.
 
 ## Layout transitions
 

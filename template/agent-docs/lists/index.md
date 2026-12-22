@@ -32,6 +32,7 @@ Rendering a fixed handful of things that never scroll? None of this applies.
 import { LegendList } from "@legendapp/list/react-native";
 
 const renderItem = ({ item }: { item: Post }) => <PostRow id={item.id} title={item.title} />;
+const keyOf = (item: Post) => item.id;
 
 export function Feed({ posts }: { posts: Post[] }) {
   return (
@@ -66,8 +67,8 @@ where most of the speed comes from on native, and it is the reason a row cannot 
 `useState`: the state survives the item change.
 
 Anything in the row that belongs to _this_ item — an expanded flag, an uncontrolled input, a shared value, a
-timer, a subscription, a video handle — needs `useRecyclingState` so it resets with the key, or
-`useRecyclingEffect` so it tears down when the item changes.
+timer, a subscription, a video handle — needs `useRecyclingState` so it resets with the key, or an effect
+keyed on the item id so it tears down when the item changes.
 
 Turning `recycleItems` off makes those bugs go away by remounting every row, and it is the expensive answer.
 

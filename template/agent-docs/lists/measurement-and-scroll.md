@@ -61,6 +61,8 @@ getFixedItemSize={(_item, _index, type) => (type === "divider" ? 1 : undefined)}
 Return `undefined` for anything dynamic. A wrong fixed size is worse than no fixed size — the list trusts it
 and never measures, so the rows overlap or leave gaps and nothing ever corrects it.
 
+When the sizes it returns change, change `extraData` with them.
+
 The number must include the row's own wrapper spacing, whatever separators contribute, and any padding on
 the row itself.
 
@@ -96,7 +98,9 @@ Four separate contracts, and conflating them is what produces a chat that jumps:
 
 `maintainVisibleContentPosition` has size stabilisation on by default and data-change anchoring off; passing
 `true` enables both. `maintainScrollAtEnd` also takes `{ on: { dataChange, footerLayout, itemLayout } }` when
-only some of those should re-pin — a typing indicator appearing in the footer is `footerLayout`.
+only some of those should re-pin — a typing indicator appearing in the footer is `footerLayout`. The object
+form of `maintainVisibleContentPosition` takes `anchor: "start" | "end"` to choose whether the first or last
+visible item stays put.
 
 `anchoredEndSpace` keeps an item anchored to the top of the viewport by adding trailing space when the
 content below it is too short to scroll it there: the question you just sent stays at the top while the
@@ -136,7 +140,7 @@ Prove they are stale before clearing. Clearing caches makes a symptom disappear 
 which also hides the identity bug that was the real cause — usually a `keyExtractor` returning something
 unstable.
 
-When one row's content changes size outside a normal layout pass, `setItemSize(key, size)` on the ref
+When one row's content changes size outside a normal layout pass, `setItemSize(key, { width, height })` on the ref
 corrects that one measurement instead of throwing away every other row's.
 
 ## Going deeper

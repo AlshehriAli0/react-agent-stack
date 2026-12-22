@@ -131,7 +131,7 @@ block that never touches JavaScript.
 ## Release builds
 
 Everything above should be repeated on a release build before a conclusion is drawn. Development builds
-carry dev-only warnings, unminified code, no bytecode precompilation, and a bridge that logs.
+carry dev-only warnings, unminified code and no bytecode precompilation.
 
 React DevTools does not attach to a release build by default. `@callstack/inspector` makes it possible when
 you need component-level profiling of the build users actually get.

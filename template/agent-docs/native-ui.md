@@ -179,7 +179,7 @@ changed, or every layout pass re-renders:
 `setSize(prev => (prev?.width === width && prev?.height === height ? prev : { width, height }))`.
 If the initial size is needed before paint, read `ref.current.getBoundingClientRect()` in `useLayoutEffect`
 and keep `onLayout` for updates. When only an animation needs the number, `measure` on the UI thread avoids
-the render entirely — [`animation/index.md`](animation/index.md#layout-and-colour).
+the render entirely — [`animation/index.md`](animation/index.md#measuring-and-colour).
 
 ## Fonts
 

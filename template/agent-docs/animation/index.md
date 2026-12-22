@@ -1,6 +1,6 @@
 # Animate a shared value on the UI thread, and animate transform or opacity
 
-Motion is Reanimated 4.5 with `react-native-worklets` 0.10: a shared value holds the _state_,
+Motion is Reanimated 4 with `react-native-worklets`: a shared value holds the _state_,
 `useAnimatedStyle` derives the _look_, and both run on the UI thread, which is how an animation holds 60fps
 while JavaScript is busy. Showing or hiding something that needs no motion of its own? None of this applies.
 
@@ -201,8 +201,8 @@ the rare worklet that must read the theme live.
 `entering`, `exiting` and `layout` are props on an `Animated.*` component, need no shared value, and are
 cheaper to write than the equivalent one — [`animation/layout-animations.md`](layout-animations.md).
 
-Press feedback is Gesture Handler's `Touchable`, which runs opacity, scale and underlay natively without
-touching the JS thread, while React Native's `Pressable` sends `onPressIn` / `onPressOut` through JavaScript
+Press feedback is `Pressable` from `@/components/ui/pressable`, Gesture Handler's `Touchable` underneath. It
+runs opacity, scale and underlay natively without touching the JS thread, while React Native's `Pressable` sends `onPressIn` / `onPressOut` through JavaScript
 and arrives late whenever the app is doing anything. A gesture hook and `GestureDetector` take over the moment
 something has to follow the finger. The root needs `GestureHandlerRootView`, which `src/app/_layout.tsx`
 already has. Pan, pinch, swipe-to-dismiss, momentum and composition: [`animation/gestures.md`](gestures.md).
@@ -210,11 +210,23 @@ What may run inside a worklet, and what a thread hop costs: [`performance/thread
 
 ## Between screens
 
-Shared element transitions are on by default since Reanimated 4.8: the same `sharedTransitionTag` on an
-`Animated` component in both screens animates it between them. They work on the native stack only, not
-across a tab navigator, so check the target navigator before promising one. The version that always works: give both screens
-the same `TurboImage` source so the detail image is already in the data cache and paints on the first frame,
-then animate the rest of the screen in around it.
+A shared element transition needs two things on **both** screens: the same `sharedTransitionTag` on an
+`Animated` component, and a `SharedTransitionBoundary` around the screen that knows whether it is focused.
+A tag with no boundary does nothing, silently.
+
+```tsx
+import { useIsFocused } from "expo-router";
+import Animated, { SharedTransitionBoundary } from "react-native-reanimated";
+
+const isFocused = useIsFocused();
+
+<SharedTransitionBoundary isActive={isFocused}>
+  <Animated.View sharedTransitionTag={`photo-${id}`} />
+</SharedTransitionBoundary>;
+```
+
+The version that always works: give both screens the same `TurboImage` source so the detail image is already
+in the data cache and paints on the first frame, then animate the rest of the screen in around it.
 
 ## Reduced motion
 
@@ -244,6 +256,7 @@ the clamp from its own module and assert on its return value. That is the part t
 - `useFrameCallback` — <https://docs.swmansion.com/react-native-reanimated/docs/advanced/useFrameCallback>
 - `measure` — <https://docs.swmansion.com/react-native-reanimated/docs/advanced/measure>
 - `interpolateColor` — <https://docs.swmansion.com/react-native-reanimated/docs/utilities/interpolateColor>
+- Shared element transitions — <https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview>
 - `useReducedMotion` — <https://docs.swmansion.com/react-native-reanimated/docs/device/useReducedMotion>
 - Which properties are animatable, per platform — <https://docs.swmansion.com/react-native-reanimated/docs/guides/supported-properties>
 - Gesture Handler — <https://docs.swmansion.com/react-native-gesture-handler/docs/>

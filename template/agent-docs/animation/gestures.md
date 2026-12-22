@@ -81,13 +81,13 @@ it then costs no re-render, and the gesture reads the new value from the next to
 
 ## Press feedback
 
-A plain tap with a pressed state is `Touchable`, not a gesture. It runs the feedback natively, with no worklet
-and no shared value:
+A plain tap with a pressed state is `Pressable` from `@/components/ui/pressable`, not a gesture. It runs the
+feedback natively, with no worklet and no shared value:
 
 ```tsx
-<Touchable onPress={onSave} activeOpacity={0.6} activeScale={0.97} animationDuration={{ tap: { in: 0, out: 150 } }}>
+<Pressable onPress={onSave} activeOpacity={0.6} activeScale={0.97} animationDuration={{ in: 0, out: 150 }}>
   <Text>Save</Text>
-</Touchable>
+</Pressable>
 ```
 
 It also starts the feedback on touch-down without stealing the touch from a parent scroll, which is the

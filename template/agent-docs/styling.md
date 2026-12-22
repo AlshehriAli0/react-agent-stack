@@ -94,7 +94,7 @@ A second argument gives the stylesheet device state, still with no re-render:
 ```ts
 const styles = StyleSheet.create((theme, rt) => ({
   screen: { paddingTop: rt.insets.top, paddingBottom: rt.insets.bottom },
-  composer: { marginBottom: rt.insets.ime },
+  composer: (gap: number) => ({ paddingBottom: rt.insets.ime + gap }),
 }));
 ```
 
@@ -103,6 +103,10 @@ const styles = StyleSheet.create((theme, rt) => ({
 `{ width, height }` sizes only — hiding a bar is `UnistylesRuntime.statusBar.setHidden(true)`, an action
 rather than a style. Because `rt` updates in C++, `rt.insets.ime` moves a composer with the keyboard with no
 state update and no animation code.
+
+Anything a stylesheet reads at its top level or in a plain style object recomputes **every** style in it when
+that value changes. A value that changes every frame, `ime` above all, is read inside a dynamic function —
+`style={styles.composer(0)}` — so only the views that call it are recomputed.
 
 Outside a stylesheet the same values are on `UnistylesRuntime` — `insets`, `screen`, `isPortrait`,
 `fontScale`, `breakpoint`. It is an object rather than a hook, so it reads the value now and does not

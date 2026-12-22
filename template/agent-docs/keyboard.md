@@ -43,9 +43,11 @@ keyboard. The linter rejects the import and names the replacement.
 If the only requirement is "this sits above the keyboard", no component is involved:
 
 ```ts
-const styles = StyleSheet.create((theme, rt) => ({
-  composer: { marginBottom: rt.insets.ime },
+const styles = StyleSheet.create((_theme, rt) => ({
+  composer: (gap: number) => ({ paddingBottom: rt.insets.ime + gap }),
 }));
+
+<View style={styles.composer(0)} />;
 ```
 
 Unistyles subscribes to the same per-frame Android callback the keyboard library does, so this tracks the
@@ -53,9 +55,10 @@ animation rather than jumping at the end of it, and it updates in C++ with no re
 ([`styling.md`](styling.md#the-runtime)). Reach for this first — it is already installed, it costs nothing,
 and it does not wrap the tree in another view.
 
-Its one limit is old Android: IME insets exist from Android 11, and below that `rt.insets.ime` stays at zero
-while the components from `react-native-keyboard-controller` polyfill it. If the app still supports Android
-10, use the component.
+The function form matters: it limits the per-frame recompute to the views that call it
+([`styling.md`](styling.md#the-runtime)). The one limit is old Android: the system animates IME insets from
+Android 11, so below that `rt.insets.ime` jumps instead of tracking the keyboard. Where that shows, use a
+component from `react-native-keyboard-controller`.
 
 ## A form
 

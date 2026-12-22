@@ -91,12 +91,8 @@ testable, a module that reaches for the global one is not.
 ## Testing without a native runtime
 
 `bun test` runs in Bun, not in React Native, so anything reaching MMKV, Nitro, or a native module will not
-load. Keep the logic separable from the native call and test the logic:
-
-```ts
-// what: MMKV imports need a native runtime; tests replace the storage boundary.
-const makeStore = () => observable({ themeMode: "system", hapticsEnabled: true });
-```
+load. `src/test/setup.ts`, preloaded by `bunfig.toml`, replaces `@/lib/storage` before any test file, so a
+test imports the real store and calls its real actions.
 
 `mock.module` can replace a module's exports when there is no other way, but reach for it last — it binds to
 a module id, so it keeps working exactly until someone moves the file.

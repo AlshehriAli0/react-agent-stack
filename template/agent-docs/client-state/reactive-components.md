@@ -21,11 +21,17 @@ boundary is one more component and one more subscription.
 `Memo` renders a fragment that re-renders on its own and **never** with its parent:
 
 ```tsx
-<Memo>{() => <Text>{count$.get()}</Text>}</Memo>
+<Memo>
+  {() => {
+    const count = count$.get();
+    return <Text>{count}</Text>;
+  }}
+</Memo>
 ```
 
 The parent renders once. The text updates on every change to `count$`. Inside the function, `get()` is in a
-tracking context, so it subscribes.
+tracking context, so it subscribes. Read into a local first, as above: the linter rejects a `get()` written
+inside JSX braces, `Memo` or not.
 
 `Computed` is the same idea for a fragment that also depends on something from the parent's render — a prop,
 a local variable. It re-renders when the observable changes _or_ when the parent does.

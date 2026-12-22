@@ -42,9 +42,9 @@ Two of its call sites reach production:
 Nothing you write changes the first one. `unstable_settings` is not the cause — the load happens whether or not
 you export one, and reading it is only the reason the load exists.
 
-One version note that catches everyone: **expo-router 57 vendors its own fork of React Navigation, and
-`@react-navigation/*` is not installed.** Import from `expo-router/js-tabs`, `expo-router/drawer`,
-`expo-router/react-navigation`. This moved in expo-router 56, so a remembered import path is wrong here.
+**expo-router vendors its own fork of React Navigation, and `@react-navigation/*` is not installed.** Import
+from `expo-router/js-tabs`, `expo-router/drawer`, `expo-router/react-navigation`; a remembered
+`@react-navigation` path is wrong here.
 
 ## The startup you are watching is probably dev-only
 
@@ -218,16 +218,6 @@ before the first render, not how large it is:
 ```ts
 performance.rnStartupTiming; // executeJavaScriptBundleEntryPointStart / …End
 ```
-
-To see _which_ modules evaluated rather than how long they took, ask Metro's registry, which this project
-patches so it is available in release builds too:
-
-```ts
-const evaluated = [...global.__r.getModules()].filter(([, m]) => m.isInitialized).length;
-```
-
-Read it at first render, again after navigating, and the difference is what you actually deferred. This is not a
-documented Expo technique, so treat it as a probe rather than a number to report.
 
 Expo Atlas is worth opening for the import graph — it is how you find the layout import you did not know about —
 but it shows what shipped, never what evaluated. Everything else is [`profiling.md`](profiling.md).

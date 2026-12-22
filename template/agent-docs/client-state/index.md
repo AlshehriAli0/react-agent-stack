@@ -4,7 +4,7 @@ Client state is a Legend State observable in `src/stores/`, holding the state fi
 collected in a sibling `actions` object. Components read it with `useValue`, and they read the narrowest
 thing they can — the primitive that decides what renders, not the object it lives in.
 
-If the value is server data, this is the wrong doc: see `server-state.md`.
+If the value is server data, this is the wrong doc: see [`server-state/index.md`](../server-state/index.md).
 
 **Open one of these too when it applies:**
 
@@ -35,19 +35,22 @@ interface SettingsState {
   hapticsEnabled: boolean;
 }
 
-const initialState: SettingsState = { themeMode: "system", hapticsEnabled: true };
+const initialState = (): SettingsState => ({ themeMode: "system", hapticsEnabled: true });
 
-export const settings$ = observable<SettingsState>(initialState);
+export const settings$ = observable<SettingsState>(initialState());
 
 export const settingsActions = {
   setThemeMode: (mode: ThemeMode) => {
     settings$.themeMode.set(mode);
   },
   reset: () => {
-    settings$.set(initialState);
+    settings$.set(initialState());
   },
 };
 ```
+
+`initialState` is a function because Legend State writes into the object it was given: reset to a shared
+constant and the "defaults" are whatever was last set.
 
 Type the observable with an interface rather than letting it infer from the initial value. Inference widens
 `"system"` to `string`, and then nothing catches a typo in a theme name.

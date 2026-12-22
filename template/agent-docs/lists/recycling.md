@@ -60,22 +60,30 @@ to the underlying set and never tracks, so the selector would never re-run — s
 
 ## useRecyclingEffect
 
-Runs when the row is handed a different item, with a cleanup for the previous one:
+Runs when the row is handed a different item, and not for the first item the view shows. It is for clearing
+something imperative that the next item must not inherit — a nested scroll position, a native view's text,
+an animation mid-flight:
 
 ```tsx
-useRecyclingEffect(({ item, prevItem }) => {
-  const sub = subscribeToPost(item.id);
-  return () => sub.remove();
+useRecyclingEffect(() => {
+  void carouselRef.current?.scrollToOffset({ offset: 0, animated: false });
 });
 ```
 
-This is what a plain `useEffect(..., [])` cannot do inside a recycled row: the empty dependency array means
-it runs once for the _view_, not once per item, so the subscription for item 1 is still open when the row is
-showing item 40.
+The callback receives `item`, `prevItem`, `index` and `prevIndex`, with the items typed `unknown`.
 
-The callback receives `item`, `prevItem`, `index` and `prevIndex`, so the teardown can address the item it
-is leaving rather than the one it is arriving at. Anything registered per item — a listener, a timer, a
-media handle — goes here.
+Anything started per item — a subscription, a listener, a timer, a media handle — has to start for the first
+item too, so it is a plain effect keyed on the id:
+
+```tsx
+useEffect(() => {
+  const sub = subscribeToPost(id);
+  return () => sub.remove();
+}, [id]);
+```
+
+An empty dependency array here runs once for the _view_, so the subscription for item 1 is still open when
+the row is showing item 40.
 
 ## Things that are safe
 

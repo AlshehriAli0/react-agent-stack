@@ -4,7 +4,7 @@ Every endpoint is a typed function in `<feature>.requests.ts`, its cache key is 
 `<feature>.keys.ts` inside `queryOptions()`, and hooks spread that factory. A `queryKey` array written
 anywhere else is the bug this whole layout exists to prevent, and the linter will stop you writing one.
 
-Reading or writing something the server does not own? That is `client-state.md`.
+Reading or writing something the server does not own? That is [`client-state/index.md`](../client-state/index.md).
 
 **Open one of these too when it applies:**
 
@@ -46,9 +46,9 @@ unrelated feature names has stopped being greppable — the only reason to group
 
 ## Requests
 
-A request is one line: `export const fetchPosts = () => api.get<Post[]>("/posts")`. That client
-(`src/api/lib/client.ts`) attaches the auth token, applies the 20-second timeout, retries 429 and 5xx with
-backoff, and throws `ApiError` carrying the status and parsed body — which is why the linter rejects a bare
+A request is one line: `export const fetchPosts = (signal: AbortSignal) => api.get<Post[]>("/posts", { signal })`.
+That client (`src/api/lib/client.ts`) attaches the auth token, applies the 20-second timeout, retries a GET,
+PUT or DELETE answered 429 or 5xx with backoff, and throws `ApiError` carrying the status and parsed body — which is why the linter rejects a bare
 `fetch` in a `queryFn`. `publicApi` is the same client with `auth: false`, for endpoints that must not send
 a token.
 
@@ -67,12 +67,12 @@ export const postQueries = {
   lists: () => [...postQueries.all(), "list"] as const,
   details: () => [...postQueries.all(), "detail"] as const,
 
-  list: () => queryOptions({ queryKey: postQueries.lists(), queryFn: fetchPosts }),
+  list: () => queryOptions({ queryKey: postQueries.lists(), queryFn: ({ signal }) => fetchPosts(signal) }),
 
   detail: (id: string) =>
     queryOptions({
       queryKey: [...postQueries.details(), id],
-      queryFn: () => fetchPost(id),
+      queryFn: ({ signal }) => fetchPost(id, signal),
       enabled: id.length > 0,
     }),
 };
@@ -84,7 +84,7 @@ mutation invalidates: naming the scope lets a mutation say "the lists changed" w
 
 A factory entry holds four things: `queryKey`, `queryFn`, `enabled`, `meta`. `staleTime`, `gcTime`,
 `select`, `placeholderData` are per-use decisions and belong in the hook. The entry itself is accepted
-anywhere options are — `prefetchQuery`, `ensureQueryData`, `setQueryData(entry.queryKey, …)`.
+anywhere options are — `queryClient.query`, `setQueryData(entry.queryKey, …)`.
 
 Every value the result depends on goes in the key: a user id, a filter, a locale, a sort order. Leave one
 out and the cache serves one user's data to another. Key parts must survive `JSON.stringify` — no `Date`
@@ -151,7 +151,8 @@ those and the UI looks right until a refresh. Doing one:
 
 ## Freshness, and what reaches the disk
 
-`src/lib/query-client.ts` sets the defaults: `staleTime: 30_000`, `gcTime` a day, `retry: 2`. Override in
+`src/lib/query-client.ts` sets the defaults: `staleTime: 30_000`, `gcTime` a day, and two retries for a
+request that got no HTTP answer. Override in
 the hook only when this query's volatility genuinely differs — reference data that changes weekly, or a
 counter that must be current on every mount.
 
@@ -161,8 +162,8 @@ unmounted". A `gcTime` below the `staleTime` throws data away while it is still 
 `src/app/_layout.tsx` writes every **successful** query into MMKV and restores it next launch, so a cold
 start shows the last known data instead of a spinner. Persistence is opt-out, and the opt-out is
 `meta: { persist: false }` in the factory entry: whatever a query holds sits unencrypted on the device
-otherwise, so a token, a precise location, or a megabyte of search results needs that meta — or `gcTime: 0`,
-if it should not outlive the screen either. The stored snapshot is dropped once it is a day old or when
+otherwise, so a token, a precise location, or a megabyte of search results needs that meta. `gcTime: 0`
+drops an entry once its screen closes, and it is still written to disk while the screen is open. The stored snapshot is dropped once it is a day old or when
 `buster` in `_layout.tsx` changes. Sign-out is `queryClient.clear()`, which empties memory and disk
 together; without it the next person to use the device gets the previous account's data at launch.
 
@@ -205,25 +206,26 @@ and a generic retry for everything else. For a failure that belongs to the whole
 sends it to that route's exported expo-router `ErrorBoundary`; pair that with `useQueryErrorResetBoundary`
 so the retry refetches instead of re-rendering the same failure.
 
-The client already retries a 429 or a 5xx twice before throwing, and `retry: 2` retries the whole thing
-twice more, so one dead endpoint costs up to nine requests. A 4xx deserves none of them — it fails
-identically every time, and retrying only delays the error UI by seconds — so a hook that should fail fast
-passes `retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status < 500)`.
+Each failure is retried by one layer. The client retries the HTTP statuses, and `queryClient` retries only
+what never became an `ApiError` — no network, a timeout — so an HTTP error reaches the UI after at most
+three requests. A POST or PATCH is sent once, because repeating it can create the thing twice; pass
+`retries` on that request only when the endpoint deduplicates, for example by an idempotency key.
 
 `queryFn` receives an `AbortSignal`. Forward it through the request function to `api` and a superseded
 search or an abandoned screen stops its request instead of paying for a response nobody reads. The client
-uses a signal you pass in place of its own timeout, so from then on cancelling is the only thing that ends
-that request early.
+combines that signal with its timeout, and either one ends the request, backoff included.
 
 ## Prefetching
 
-`void queryClient.prefetchQuery(postQueries.detail(id))` fetches before the screen that needs it mounts. A
+`void queryClient.query(postQueries.detail(id)).catch(noop)` fetches before the screen that needs it mounts. A
 row that has been rendered is a detail screen about to be opened, so prefetching on render for a visible
 list is usually the right trade; prefetching everything is not.
 
 It uses the client's default `staleTime` rather than the hook's, so pass one when the hook has a longer
-freshness window, and it never throws. `ensureQueryData` is the same thing awaited and returning the data,
-for something that must not render before it has some; `fetchQuery` always fetches and throws.
+freshness window. `noop`, from `@tanstack/react-query`, swallows the failure; `await` the call without it for
+the data and the error. `staleTime: "static"` returns whatever is cached and fetches only when nothing is,
+for something that must not render before it has some. `query` replaces the deprecated `prefetchQuery`,
+`fetchQuery` and `ensureQueryData`.
 
 ## Offline and connectivity
 

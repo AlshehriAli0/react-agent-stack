@@ -20,8 +20,8 @@ the old app forever. That single fact decides everything below.
 ## The three profiles
 
 `eas.json` defines `development`, `preview` and `production`, each on its own channel, each with an
-`APP_VARIANT` that `app.config.ts` turns into a distinct name and bundle id — so all three can be installed
-on one device at once.
+`APP_VARIANT` that `app.config.ts` turns into a distinct name. The variants share one bundle id, so installing
+one on a device replaces another.
 
 - `development` — a dev client, internal distribution. What you install once and then reload JS into. Its
   channel is declared but ignored: a development build can load an update from any channel.
@@ -105,8 +105,9 @@ flow you cannot easily test.
 
 ## Native directories
 
-`ios/` and `android/` are generated and never committed. Once they exist locally, a cloud build skips its own
-prebuild step, and from then on every change to `app.config.ts` silently does nothing.
+`ios/` and `android/` are generated, never committed and never uploaded, so a cloud build runs its own
+prebuild. Locally, `expo run` reuses the directories that exist, so a change to `app.config.ts` does nothing
+there until the next prebuild.
 
 So `prebuild` is only ever run deliberately — `bun prebuild:ios`, then `bun ios` — and never from a script or
 a check.

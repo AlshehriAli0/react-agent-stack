@@ -61,7 +61,8 @@ export const useToggleLike = () => {
 server before your write can land after it, silently reverting the change. This is the step people skip, and
 it fails intermittently, which makes it expensive to find.
 
-**The snapshot** returned from `onMutate` becomes the third argument of `onError` and `onSettled`, named `onMutateResult` in TanStack Query 5's types. It is
+**The snapshot** returned from `onMutate` is `onMutateResult`: the third argument of `onError`, the fourth of
+`onSettled`. It is
 the only record of what to restore, so it has to cover every key you are about to write — patch a list as
 well as a detail and you snapshot both. `getQueryData` returns `undefined` when nothing is cached, which is
 fine: there is then nothing to roll back to.
