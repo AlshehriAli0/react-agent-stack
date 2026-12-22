@@ -1,6 +1,6 @@
 {
   "name": "@ashstack/create-react-agent",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Scaffold a React Native app that a coding agent can build in without breaking it",
   "keywords": [
     "expo",
