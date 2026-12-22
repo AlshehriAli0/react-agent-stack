@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
 
-import { contentTree, git, gitPath, stampPath } from "./tree";
+import { publishedCommit } from "./published";
+import { contentTree, git, stampPath } from "./tree";
 
 const LISTED = 15;
 const SHELLS = new Set(["bash", "sh", "zsh"]);
@@ -89,20 +90,6 @@ const stampedTree = (dir: string) => {
   }
 };
 
-// what: the commits a remote already has under this tip, or the scaffold's own when nothing was ever pushed
-const publishedUnder = (dir: string, tip: string) => {
-  const commits = git(dir, ["rev-list", "--topo-order", "--boundary", tip, "--not", "--remotes"])
-    .split("\n")
-    .filter(Boolean);
-  const published = commits.filter(commit => commit.startsWith("-")).map(commit => commit.slice(1));
-  return published.length > 0 ? published : [commits.at(-1) ?? tip];
-};
-
-const mergingIn = (dir: string) => {
-  const file = gitPath(dir, "MERGE_HEAD");
-  return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n") : [];
-};
-
 const codeChanged = (dir: string, from: string, to: string) =>
   git(dir, ["diff-tree", "-r", "-z", "--name-only", "--no-renames", from, to])
     .split("\0")
@@ -113,17 +100,11 @@ const unreviewed = (dir: string) => {
   if (git(dir, ["rev-list", "-n1", "--all"]) === "") return undefined;
 
   const tree = contentTree(dir);
-  const under = ["HEAD", ...mergingIn(dir)].flatMap(tip => publishedUnder(dir, tip));
-  const published = git(dir, ["merge-base", "--independent", ...under]).split("\n");
-  const base = stampedTree(dir) ?? published[0] ?? "HEAD";
-  const files = published.reduce(
-    (left, commit) => {
-      const unpublished = new Set(codeChanged(dir, commit, tree));
-      return left.filter(file => unpublished.has(file));
-    },
-    codeChanged(dir, base, tree)
-  );
-  return files.length === 0 ? undefined : { files, diff: `bun scripts/diff.ts ${base}` };
+  const published = publishedCommit(dir);
+  const base = stampedTree(dir) ?? published;
+  const unpublished = new Set(codeChanged(dir, published, tree));
+  const files = codeChanged(dir, base, tree).filter(file => unpublished.has(file));
+  return files.length === 0 ? undefined : { files, diff: `bun "${import.meta.dir}/diff.ts" ${base}` };
 };
 
 const denial = ({ files, diff }: { files: string[]; diff: string }) =>

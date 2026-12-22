@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
+import { join } from "node:path";
 
 import { commit, project, run, scratchDir, write } from "./repo";
 
@@ -142,21 +143,30 @@ test.concurrent("merging work a remote already has holds only what is new here",
   expect(hookSpecificOutput.permissionDecisionReason).toContain("1 file(s)");
 });
 
-test.concurrent("deleting a teammate's published file after merging it is held", async () => {
-  const root = await edited();
-  await commit(root);
+test.concurrent.each([
+  ["never pushed", false],
+  ["already pushed", true],
+])("undoing a teammate's published work after merging it into a branch %s is held", async (_, pushed) => {
+  const root = await project();
+  await run(root, ["git", "switch", "-qc", "teammate"]);
   write(root, "src/teammate.ts", "export const theirs = 1;\n");
+  write(root, "src/app.ts", "export const app = 2;\n");
   await commit(root);
   await run(root, ["git", "update-ref", "refs/remotes/origin/main", "HEAD"]);
   await run(root, ["git", "switch", "-qc", "mine", "HEAD~1"]);
   write(root, "src/mine.ts", "export const mine = 1;\n");
-  await commit(root);
-  await merge(root, "origin/main");
   await review(root);
+  await commit(root);
+  if (pushed) await run(root, ["git", "update-ref", "refs/remotes/origin/mine", "HEAD"]);
+  await merge(root, "origin/main");
+  expect(await decision(root, "git push")).toBe("allow");
 
+  await review(root);
   await run(root, ["rm", "src/teammate.ts"]);
+  write(root, "src/app.ts", "export const app = 1;\n");
   const { hookSpecificOutput } = await hook(root, "git commit -m x");
   expect(hookSpecificOutput?.permissionDecisionReason).toContain("src/teammate.ts");
+  expect(hookSpecificOutput?.permissionDecisionReason).toContain("src/app.ts");
 });
 
 test.concurrent("the diff it prints is live, has new files, and leaves a conflict unresolved", async () => {
@@ -171,7 +181,7 @@ test.concurrent("the diff it prints is live, has new files, and leaves a conflic
 
   write(root, "src/app.ts", "export const app = 4;\n");
   write(root, "src/new.ts", "export const added = 1;\n");
-  const { out } = await run(root, ["sh", "-c", printed]);
+  const { out } = await run(join(root, "src"), ["sh", "-c", printed]);
   expect(out).toContain("app = 4");
   expect(out).toContain("src/new.ts");
   expect((await run(root, ["git", "status", "--porcelain", "src/app.ts"])).out).toBe("UU src/app.ts");
