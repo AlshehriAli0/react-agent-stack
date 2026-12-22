@@ -65,6 +65,14 @@ describe("with unreviewed code", () => {
     expect(hookSpecificOutput?.permissionDecision).toBe("deny");
   });
 
+  test.concurrent.each([
+    (outside: string) => `git -C ${outside} commit -m x; git push`,
+    (outside: string) => `cd ${outside} && ls; cd - && git push`,
+  ])("still holds the project after a visit elsewhere (%#)", async command => {
+    const { hookSpecificOutput } = await hook(root, command(scratchDir()));
+    expect(hookSpecificOutput?.permissionDecision).toBe("deny");
+  });
+
   test.concurrent("answers Cursor in its own shape", async () => {
     const input = JSON.stringify({ hook_event_name: "beforeShellExecution", command: "git push", cwd: root });
     const { out } = await run(root, ["bun", "scripts/review-gate.ts"], input);
@@ -108,6 +116,27 @@ test.concurrent("commits a remote already has need no review", async () => {
   const { hookSpecificOutput } = await hook(root, "git commit -m x");
   expect(hookSpecificOutput.permissionDecisionReason).toContain("src/new.ts");
   expect(hookSpecificOutput.permissionDecisionReason).not.toContain("src/app.ts");
+});
+
+test.concurrent("merging work a remote already has holds only what is new here", async () => {
+  const root = await edited();
+  await run(root, ["git", "branch", "teammate"]);
+  await review(root);
+  await commit(root);
+  await run(root, ["git", "switch", "-q", "teammate"]);
+  write(root, "src/teammate.ts", "export const theirs = 1;\n");
+  await commit(root);
+  await run(root, ["git", "update-ref", "refs/remotes/origin/main", "teammate"]);
+  await run(root, ["git", "switch", "-q", "-"]);
+
+  await run(root, ["git", "merge", "--no-commit", "origin/main"]);
+  expect(await decision(root, "git commit -m merge")).toBe("allow");
+  await commit(root);
+  expect(await decision(root, "git push")).toBe("allow");
+
+  write(root, "src/new.ts", "export const added = 1;\n");
+  const { hookSpecificOutput } = await hook(root, "git push");
+  expect(hookSpecificOutput.permissionDecisionReason).toContain("1 file(s)");
 });
 
 test.concurrent("a failing verify records nothing", async () => {

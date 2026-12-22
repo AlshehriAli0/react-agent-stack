@@ -61,11 +61,12 @@ const ghPublishes = (args: string[], cwd: string) => {
 
 const publishDirs = (script: string, cwd: string): string[] => {
   let dir = cwd;
+  let previous = cwd;
   return commandsIn(script).flatMap(words => {
     const start = words.findIndex(word => !PREFIXES.has(word) && !/^\w+=/.test(word));
     const [name = "", ...args] = start < 0 ? [] : words.slice(start);
     const program = basename(name);
-    if (program === "cd") dir = enter(dir, args[0] ?? ".");
+    if (program === "cd") [dir, previous] = [args[0] === "-" ? previous : enter(dir, args[0] ?? "."), dir];
     if (SHELLS.has(program)) {
       const flag = args.findIndex(arg => /^-\w*c$/.test(arg));
       return flag < 0 ? [] : publishDirs(args[flag + 1] ?? "", dir);
@@ -88,11 +89,21 @@ const stampedTree = (dir: string) => {
   }
 };
 
-// what: the last commit a remote already has, or the scaffold's own commit when nothing was ever pushed
-const publishedTree = (dir: string) => {
-  const unpushed = git(dir, ["rev-list", "--first-parent", "--parents", "HEAD", "--not", "--remotes"]).split("\n");
-  const [oldest = "", parent = oldest] = unpushed.at(-1)?.split(" ") ?? [];
-  return git(dir, ["rev-parse", `${oldest === "" ? "HEAD" : parent}^{tree}`]);
+// what: the newest commits a remote already has under this tip, or the scaffold's own when nothing was ever pushed
+const publishedUnder = (dir: string, tip: string) => {
+  const commits = git(dir, ["rev-list", "--topo-order", "--boundary", tip, "--not", "--remotes"])
+    .split("\n")
+    .filter(Boolean);
+  const published = commits.filter(commit => commit.startsWith("-")).map(commit => commit.slice(1));
+  return published.length > 0 ? published : [commits.at(-1) ?? tip];
+};
+
+const mergingIn = (dir: string) => {
+  try {
+    return [git(dir, ["rev-parse", "--verify", "MERGE_HEAD"])];
+  } catch {
+    return [];
+  }
 };
 
 const codeChanged = (dir: string, from: string, to: string) =>
@@ -105,11 +116,16 @@ const unreviewed = (dir: string) => {
   if (git(dir, ["rev-list", "-n1", "--all"]) === "") return undefined;
 
   const tree = contentTree(dir);
-  const published = publishedTree(dir);
-  const base = stampedTree(dir) ?? published;
-  const unpublished = new Set(codeChanged(dir, published, tree));
-  const files = codeChanged(dir, base, tree).filter(file => unpublished.has(file));
-  return files.length === 0 ? undefined : { files, diff: `git diff ${base} ${tree}` };
+  const published = ["HEAD", ...mergingIn(dir)].flatMap(tip => publishedUnder(dir, tip));
+  const base = stampedTree(dir) ?? published[0] ?? "HEAD";
+  const files = published.reduce(
+    (left, commit) => {
+      const unpublished = new Set(codeChanged(dir, commit, tree));
+      return left.filter(file => unpublished.has(file));
+    },
+    codeChanged(dir, base, tree)
+  );
+  return files.length === 0 ? undefined : { files, diff: `git add -N --ignore-removal :/ && git diff ${base}` };
 };
 
 const denial = ({ files, diff }: { files: string[]; diff: string }) =>
@@ -147,11 +163,17 @@ const deny = (reason: string) =>
         }
   );
 
-try {
-  const dirs = typeof command === "string" ? publishDirs(command, input.cwd ?? process.cwd()) : [];
-  const work = [...new Set(dirs)].map(unreviewed).find(found => found !== undefined);
-  if (work === undefined) allow();
-  else deny(denial(work));
-} catch (error) {
-  allow(`Review gate skipped, so this command ran unchecked. ${String(error)}`);
-}
+const inspect = (dir: string) => {
+  try {
+    return { work: unreviewed(dir) };
+  } catch (error) {
+    return { skipped: `Review gate skipped, so this command ran unchecked. ${String(error)}` };
+  }
+};
+
+const dirs = typeof command === "string" ? publishDirs(command, input.cwd ?? process.cwd()) : [];
+const results = [...new Set(dirs)].map(inspect);
+const work = results.find(result => result.work !== undefined)?.work;
+
+if (work === undefined) allow(results.find(result => result.skipped !== undefined)?.skipped);
+else deny(denial(work));
