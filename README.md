@@ -38,15 +38,18 @@ much less headroom: a phone has a fraction of a laptop's compute power.
 An agent writes good code when it knows the right pattern and finds out immediately when it does not. So everything a
 command can check is a rule, and everything else is a doc.
 
-|              |                                                                                                                                           |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                               |
-| **Taught**   | 13 docs, one per topic, behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
+|              |                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                     |
+| **Taught**   | 14 doc topics behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
 
 `bun verify` checks lint, formatting, types, tests when present, Expo config, dependency patches, doc links, Legend Doctor and React Compiler.
-Claude Code's Stop hook runs it automatically at the end of a turn. Codex and Cursor are instructed through `AGENTS.md`
-to run it before finishing work. The Stop hook blocks failed checks for five attempts, then requires an explanation
-of what remains broken.
+The Stop hook in Claude Code and Codex runs it automatically at the end of a turn. Cursor is instructed through
+`AGENTS.md` to run it before finishing work. The Stop hook blocks failed checks for five attempts, then requires an
+explanation of what remains broken.
+
+Agents also have to pass a review before they commit or open a PR. A hook holds those commands until the `review`
+skill has run and `bun reviewed` has recorded the checked tree.
 
 ## Results
 
@@ -84,7 +87,7 @@ the agent reads the matching topic before it writes.
 ```
 src/app/            expo-router screens
 src/components/     themed primitives, the examples the agent copies
-agent-docs/               13 topics, routed by agent-docs/index.md
+agent-docs/         14 topics, routed by agent-docs/index.md
 oxlint.config.mts   shared ashStack rules and app-specific UI enforcement
 oxfmt.config.mts    shared ashStack formatting
 scripts/verify.ts   the gate
@@ -94,11 +97,12 @@ AGENTS.md           read by Claude Code, Codex and Cursor
 ```bash
 bun ios                # run it
 bun verify             # run the project checks
+bun reviewed           # record the tree as reviewed, once bun verify passes
 bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
 bun legend:doctor      # inspect state and effect diagnostics
 bun compiler:check     # every component the React Compiler bailed on
-bun agent:update       # newest agent docs, skills and CLIs; keeps your edits
+bun agent:update       # newest agent docs, skills, scripts, hooks and lint; keeps your edits
 bun genie:hub          # start the Genie dev-tools hub
 bun genie:status       # inspect connected apps
 bun genie:tools        # list available inspection tools
