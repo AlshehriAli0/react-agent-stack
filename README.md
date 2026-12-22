@@ -19,29 +19,25 @@ and we'll add it.
 
 ## Start your app
 
-1. **Install the phone tools.** Get [Xcode](https://developer.apple.com/xcode/) for iPhone apps, which needs a Mac, or
-   [Android Studio](https://developer.android.com/studio) for Android apps. Both are free.
-
-2. **Paste this into your AI agent.** Change `my-app` to your app's name, in lowercase with dashes instead of spaces.
+1. **Paste this into Claude Code, Codex or Cursor:**
 
    ```text
-   Run `bun create @ashstack/react-agent my-app` to make me a new app.
-   If Bun isn't installed, install it from bun.sh first.
-   Then open the app in the iPhone simulator.
+   Ask me for an app name, and iPhone or Android.
+   Run `bun create @ashstack/react-agent <name>`, read its AGENTS.md, and open the app in the simulator.
+   Install what's missing, and walk me through what only I can do.
+   Then have me start a new chat in that folder and run its build-new skill.
    ```
 
-   The simulator is a phone on your computer screen. For Android, ask for the Android emulator instead. The first start
-   is slow, and later ones are much faster.
+   The simulator is a phone on your computer screen. iPhone apps need a Mac and Xcode, Apple's free app-building tool,
+   which is a big download.
 
-3. **Open the new `my-app` folder in your agent and start a new chat.** The guides and checks only work from inside that
-   folder. If the agent asks whether you trust the folder or its hooks, say yes, because the hooks run the checks.
+2. **Open the new folder in a new chat and type `/build-new`**, or `$build-new` in Codex. It asks about your idea, writes
+   a plan for you to approve, then builds one screen at a time.
 
-4. **Say what you want.** Start with one screen:
+   If it asks whether you trust the folder or its hooks, say yes. The hooks run the checks.
 
-   > Build a habit tracker. The first screen lists today's habits, and tapping one marks it as done.
-
-Then try it, and say what to change in your own words: "the list feels slow", "make the text bigger", "help me put this
-on the App Store".
+After that, say what to change in your own words: "the list feels slow", "make the text bigger", "help me put this on the
+App Store".
 
 ## What it does for you
 

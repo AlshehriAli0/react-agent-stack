@@ -90,7 +90,8 @@ they ask you to keep going, and those are for a **different approach**.
 
 A package with native code looks broken until the app is rebuilt.
 
-- **Native code, or the first run of the project**: `bun prebuild:ios`, then `bun ios`. The same with `:android`.
+- **Native code, or the first run of the project**: `bun prebuild:ios`, then `bunx expo run:ios`. The same for Android.
+  `bun ios` is the person's: it waits for them to pick a device.
 - **JavaScript only**: stop the Metro server and start it again with `bun start`.
 
 ## Where things go
