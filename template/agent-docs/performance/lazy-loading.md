@@ -164,10 +164,12 @@ first use**. This is the shape React Native's own docs give, and because there i
 three problems with `React.lazy` apply:
 
 ```tsx
-let Scanner: ComponentType<ScannerProps> | null = null;
+import type * as ScannerModule from "@/components/scanner";
+
+let scanner: typeof ScannerModule | undefined;
 
 const openScanner = () => {
-  Scanner ??= require("@/components/scanner").default;
+  scanner ??= require("@/components/scanner");
   setScanning(true);
 };
 ```
@@ -176,9 +178,10 @@ Expensify's context menu is the worked example of the payoff: invisible on load,
 17,000-line utility module, and every module in that chain evaluated at startup because module loading is
 recursive. Deferring it moved their P90 from 4755ms to 3976ms.
 
-Two things this asks of you. The `require` is not typed, so annotate what you assign it to. And the module must
-be genuinely side-effect free at import, because you are changing when its top level runs — if it registers a
-polyfill, a locale, or a native handler, deferring it moves that registration too.
+Two things this asks of you. The `require` is not typed, so annotate what you assign it to; the type-only
+import above is erased and loads nothing. And the module must be genuinely side-effect free at import, because
+you are changing when its top level runs — if it registers a polyfill, a locale, or a native handler,
+deferring it moves that registration too.
 
 ## Freezing and prefetching are not lazy loading
 

@@ -4,7 +4,7 @@ Four different things can happen when the keyboard opens, and each has one answe
 a crash — it is an input sitting under the keyboard on Android while looking correct on the simulator you
 tested. **Stop reading if nothing on the screen accepts text.**
 
-`KeyboardProvider` is already mounted in `src/app/_layout.tsx`. Do not add a second one.
+`KeyboardProvider` is already mounted in `src/app/_layout.tsx`.
 
 ## Contents
 

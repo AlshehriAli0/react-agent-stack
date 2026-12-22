@@ -37,9 +37,8 @@ through `Stack.Screen` options rather than replacing it:
 />
 ```
 
-`headerLargeTitleEnabled` is the current name and `headerLargeTitle` is the deprecated one. A custom `header`
-component gives up large titles, the search bar, the blur behind scrolled content, and the safe-area
-handling, and those are most of what makes an iOS screen look like an iOS screen.
+A custom `header` component gives up large titles, the search bar, the blur behind scrolled content, and the
+safe-area handling, and those are most of what makes an iOS screen look like an iOS screen.
 
 For tabs, `NativeTabs` from `expo-router/unstable-native-tabs`. It gets the real tab bar, scroll-to-top on a
 second tap, and — on iOS — automatic content insets on the first `ScrollView` in each tab, so content clears
@@ -168,8 +167,8 @@ relaying out the content.
 
 Native form sheets and native headers handle the keyboard themselves. Everything else — which component
 moves out of its way, and why the one built into React Native is not among them — is
-[`keyboard.md`](keyboard.md). Reanimated's `useAnimatedKeyboard` is deprecated in v4; a shared value driven
-by a scroll or gesture is still fine, a `useState` per frame is not.
+[`keyboard.md`](keyboard.md). A shared value driven by a scroll or gesture is still fine, a `useState` per
+frame is not.
 
 ## Measuring a view
 
