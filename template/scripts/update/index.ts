@@ -9,6 +9,7 @@ import { planFile, planPin } from "./plan";
 const PACKAGE = "@ashstack/create-react-agent";
 const SKILLS_CLI = "skills@1.12.2";
 const OWNED = [
+  "AGENTS.md",
   "agent-docs/**/*",
   ".claude/skills/**/*",
   ".agents/skills/**/*",

@@ -60,9 +60,10 @@ to the underlying set and never tracks, so the selector would never re-run — s
 
 ## useRecyclingEffect
 
-Runs when the row is handed a different item, and not for the first item the view shows. It is for clearing
-something imperative that the next item must not inherit — a nested scroll position, a native view's text,
-an animation mid-flight:
+Runs when the row's item or index changes, and not for the first item the view shows. A refetch and a prepend
+count, so the same post can fire it. It is for clearing something imperative that the next item must not
+inherit, and that is safe to lose then — a nested scroll position, a native view's text, an animation
+mid-flight:
 
 ```tsx
 useRecyclingEffect(() => {

@@ -102,11 +102,13 @@ bun fix                # autofix lint and formatting
 bun doctor             # react-doctor
 bun legend:doctor      # inspect state and effect diagnostics
 bun compiler:check     # every component the React Compiler bailed on
-bun agent:update       # newest agent docs, skills, scripts, hooks and lint; keeps your edits
+bun agent:update       # newest AGENTS.md, docs, skills, scripts, hooks and lint; keeps your edits
 bun genie:hub          # start the Genie dev-tools hub
 bun genie:status       # inspect connected apps
 bun genie:tools        # list available inspection tools
 ```
+
+Projects created with 0.1.3 or earlier do not have `bun agent:update`.
 
 ## This repo
 
