@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 572" role="img" aria-labelledby="t d" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">New issues AI models add per 100 React coding attempts</title>
+<desc id="d">Opus 5.5 (Anthropic): 39; Qwen 3.8 Max (Alibaba): 42; Kimi K3 (Moonshot AI): 48; GPT-5.6 Sol (OpenAI): 54; GLM 5.3 Flash (Z.ai): 55; Apex (Callstack): 68; Grok 4.6 (xAI): 78; Particle 1 (Particle): 80; DeepSeek V4.1 Flash (DeepSeek): 83; Muse Spark 1.2 (Meta): 113; Gemini 3.8 Flash (Google): 156. Most are bugs and security problems. Source: ReactBench v1.2.</desc>
+<rect width="860" height="572" rx="14" fill="#0b0d14"/>
+<text x="28" y="42" font-size="20" font-weight="600" fill="#efefef">New issues added per 100 attempts at React work</text>
+<rect x="28" y="64" width="12" height="12" rx="3" fill="#338ced"/><text x="47" y="75" font-size="14" fill="#a1a1aa">Bugs and security</text>
+<rect x="186" y="64" width="12" height="12" rx="3" fill="#e76624"/><text x="205" y="75" font-size="14" fill="#a1a1aa">Performance and accessibility</text>
+<text x="832" y="75" font-size="14" fill="#a1a1aa" text-anchor="end">Shorter is better</text>
+<path d="M262.0 108V514" stroke="#23262f"/><text x="262.0" y="534" font-size="13" fill="#a1a1aa" text-anchor="middle">0</text>
+<path d="M430.1 108V514" stroke="#23262f"/><text x="430.1" y="534" font-size="13" fill="#a1a1aa" text-anchor="middle">50</text>
+<path d="M598.2 108V514" stroke="#23262f"/><text x="598.2" y="534" font-size="13" fill="#a1a1aa" text-anchor="middle">100</text>
+<path d="M766.4 108V514" stroke="#23262f"/><text x="766.4" y="534" font-size="13" fill="#a1a1aa" text-anchor="middle">150</text>
+<text x="28" y="133.0" font-size="15" fill="#efefef">Opus 5.5<tspan dx="7" font-size="13" fill="#a1a1aa">Anthropic</tspan></text>
+<path d="M262 118H384.4V138H262z" fill="#338ced"/>
+<path d="M386.4 118h2.7q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-2.7z" fill="#e76624"/>
+<text x="402.1" y="133.0" font-size="15" font-weight="600" fill="#efefef">39</text>
+<text x="28" y="169.0" font-size="15" fill="#efefef">Qwen 3.8 Max<tspan dx="7" font-size="13" fill="#a1a1aa">Alibaba</tspan></text>
+<path d="M262 154H391.8V174H262z" fill="#338ced"/>
+<path d="M393.8 154h5.8q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-5.8z" fill="#e76624"/>
+<text x="412.6" y="169.0" font-size="15" font-weight="600" fill="#efefef">42</text>
+<text x="28" y="205.0" font-size="15" fill="#efefef">Kimi K3<tspan dx="7" font-size="13" fill="#a1a1aa">Moonshot AI</tspan></text>
+<path d="M262 190H418.0V210H262z" fill="#338ced"/>
+<path d="M420.0 190h0.0q3.0 0 3.0 3.0v13.9q0 3.0 -3.0 3.0h-0.0z" fill="#e76624"/>
+<text x="432.1" y="205.0" font-size="15" font-weight="600" fill="#efefef">48</text>
+<text x="28" y="241.0" font-size="15" fill="#efefef">GPT-5.6 Sol<tspan dx="7" font-size="13" fill="#a1a1aa">OpenAI</tspan></text>
+<path d="M262 226H429.8V246H262z" fill="#338ced"/>
+<path d="M431.8 226h6.4q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-6.4z" fill="#e76624"/>
+<text x="451.2" y="241.0" font-size="15" font-weight="600" fill="#efefef">54</text>
+<text x="28" y="277.0" font-size="15" fill="#efefef">GLM 5.3 Flash<tspan dx="7" font-size="13" fill="#a1a1aa">Z.ai</tspan></text>
+<path d="M262 262H430.1V282H262z" fill="#338ced"/>
+<path d="M432.1 262h10.8q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-10.8z" fill="#e76624"/>
+<text x="455.9" y="277.0" font-size="15" font-weight="600" fill="#efefef">55</text>
+<text x="28" y="313.0" font-size="15" fill="#efefef">Apex<tspan dx="7" font-size="13" fill="#a1a1aa">Callstack</tspan></text>
+<path d="M262 298H476.5V318H262z" fill="#338ced"/>
+<path d="M478.5 298h8.5q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-8.5z" fill="#e76624"/>
+<text x="500.0" y="313.0" font-size="15" font-weight="600" fill="#efefef">68</text>
+<text x="28" y="349.0" font-size="15" fill="#efefef">Grok 4.6<tspan dx="7" font-size="13" fill="#a1a1aa">xAI</tspan></text>
+<path d="M262 334H518.6V354H262z" fill="#338ced"/>
+<path d="M520.6 334h0.0q2.7 0 2.7 2.7v14.6q0 2.7 -2.7 2.7h-0.0z" fill="#e76624"/>
+<text x="532.3" y="349.0" font-size="15" font-weight="600" fill="#efefef">78</text>
+<text x="28" y="385.0" font-size="15" fill="#efefef">Particle 1</text>
+<path d="M262 370H508.5V390H262z" fill="#338ced"/>
+<path d="M510.5 370h17.5q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-17.5z" fill="#e76624"/>
+<text x="541.0" y="385.0" font-size="15" font-weight="600" fill="#efefef">80</text>
+<text x="28" y="421.0" font-size="15" fill="#efefef">DeepSeek V4.1 Flash</text>
+<path d="M262 406H518.6V426H262z" fill="#338ced"/>
+<path d="M520.6 406h16.5q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-16.5z" fill="#e76624"/>
+<text x="550.1" y="421.0" font-size="15" font-weight="600" fill="#efefef">83</text>
+<text x="28" y="457.0" font-size="15" fill="#efefef">Muse Spark 1.2<tspan dx="7" font-size="13" fill="#a1a1aa">Meta</tspan></text>
+<path d="M262 442H598.2V462H262z" fill="#338ced"/>
+<path d="M600.2 442h37.4q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-37.4z" fill="#e76624"/>
+<text x="650.6" y="457.0" font-size="15" font-weight="600" fill="#efefef">113</text>
+<text x="28" y="493.0" font-size="15" fill="#efefef">Gemini 3.8 Flash<tspan dx="7" font-size="13" fill="#a1a1aa">Google</tspan></text>
+<path d="M262 478H692.1V498H262z" fill="#338ced"/>
+<path d="M694.1 478h87.5q4.0 0 4.0 4.0v12.0q0 4.0 -4.0 4.0h-87.5z" fill="#e76624"/>
+<text x="794.5" y="493.0" font-size="15" font-weight="600" fill="#efefef">156</text>
+<text x="28" y="558" font-size="13" fill="#a1a1aa">The top-ranked model from each lab on the leaderboard. Data: ReactBench v1.2, read December 2026.</text></svg>

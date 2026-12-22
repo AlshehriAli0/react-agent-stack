@@ -1,121 +1,98 @@
 # ashStack react-agent
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img src="https://img.shields.io/npm/v/%40ashstack%2Fcreate-react-agent" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img src="https://img.shields.io/npm/dm/%40ashstack%2Fcreate-react-agent" alt="npm downloads" /></a>
-  <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/%40ashstack%2Fcreate-react-agent" alt="license" /></a>
-</p>
+<img src="https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/header.svg" alt="React Agent Stack: vibe code React Native apps with production-grade performance" width="100%" />
 
-<img src=".github/assets/header.svg" alt="React Agent Stack: vibe code React Native apps with production-grade performance" width="100%" />
+**Describe the app you want. Your AI agent builds it for iPhone and Android, and this project keeps the agent on track.**
 
-The React template that makes coding agents write production-grade React Native.
+AI writes app code quickly, but a lot of it has hidden bugs or feels slow on a phone. This is a starting point for your
+app that shows the AI how to build it well, then checks its work automatically. You don't need to know how to code.
 
-```bash
-bun create @ashstack/react-agent
-```
+It works with Claude Code and Codex, where the checks run by themselves, and with Cursor, which is told to run them.
 
-## Why skills are not enough
+## Built with it
 
-A skill only helps on the turns it is loaded, and the agent decides that by matching the turn against a one-line
-description. So a correct, well-written skill still misses most of the turns it was written for. Beyond that:
+**[Najeeb (نجيب)](https://apps.apple.com/sa/app/id6835119383)**: eleven Arabic party games for family and friends.
+No. 1 free trivia app on the Saudi App Store, December 2026.
 
-- Once loaded, it stays in context after a compaction, on work it has nothing to do with.
-- Two skills on one topic disagree, and the agent picks.
-- A skill can be wrong, and nothing checks it.
+Made something with it? [Send us the store link](https://github.com/AlshehriAli0/react-agent-stack/issues)
+and we'll add it.
 
-None of this fails a command, so the code still lands.
+## Start your app
 
-Plain React is not safer. Across eight models on the same React tasks, every model introduced new
-issues, 17 to 67 per 100 trials, 77% of them bugs rather than taste.
+1. **Install the phone tools.** Get [Xcode](https://developer.apple.com/xcode/) for iPhone apps, which needs a Mac, or
+   [Android Studio](https://developer.android.com/studio) for Android apps. Both are free.
 
-[![New issues per 100 trials, eight models](https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/react-issues-per-100-trials.jpeg)](https://x.com/aidenybai/status/2077422965332037679)
+2. **Paste this into your AI agent.** Change `my-app` to your app's name, in lowercase with dashes instead of spaces.
 
-Chart by [@aidenybai](https://x.com/aidenybai/status/2077422965332037679). React Native has far less training data and
-much less headroom: a phone has a fraction of a laptop's compute power.
+   ```text
+   Run `bun create @ashstack/react-agent my-app` to make me a new app.
+   If Bun isn't installed, install it from bun.sh first.
+   Then open the app in the iPhone simulator.
+   ```
 
-## How it works
+   The simulator is a phone on your computer screen. For Android, ask for the Android emulator instead. The first start
+   is slow, and later ones are much faster.
 
-An agent writes good code when it knows the right pattern and finds out immediately when it does not. So everything a
-command can check is a rule, and everything else is a doc.
+3. **Open the new `my-app` folder in your agent and start a new chat.** The guides and checks only work from inside that
+   folder. If the agent asks whether you trust the folder or its hooks, say yes, because the hooks run the checks.
 
-|              |                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Enforced** | `@ashstack/lint`, `@ashstack/fmt`, Legend Doctor, compiler bailout checks, types and tests.                                     |
-| **Taught**   | 14 doc topics behind a router table. Each teaches one principle and why it holds, so it applies to code the doc never mentions. |
+4. **Say what you want.** Start with one screen:
 
-`bun verify` checks lint, formatting, types, tests when present, Expo config, dependency patches, doc links, Legend Doctor and React Compiler.
-The Stop hook in Claude Code and Codex runs it automatically at the end of a turn. Cursor is instructed through
-`AGENTS.md` to run it before finishing work. The Stop hook blocks failed checks for five attempts, then requires an
-explanation of what remains broken.
+   > Build a habit tracker. The first screen lists today's habits, and tapping one marks it as done.
 
-Agents also have to pass a review before they commit or open a PR. A hook holds those commands until the `review`
-skill has run and `bun reviewed` has recorded the checked tree.
+Then try it, and say what to change in your own words: "the list feels slow", "make the text bigger", "help me put this
+on the App Store".
 
-## Results
+## What it does for you
 
-These are eval 2's numbers, measured on its two finished apps. They have not been rerun against the current template.
-Eval 3, which adds a third arm with the same libraries and none of the opinions, is set up and not yet run.
+1. **Teaches the AI.** Your app comes with 14 short guides on things like smooth lists, animations and typing. The AI
+   opens the ones that match your request before it writes code.
+2. **Checks the work.** Automatic checks look for known mistakes, and the AI has to fix what they find. If it can't, it
+   has to tell you what's still broken.
+3. **Makes the AI review itself.** It can't save finished work to your project's history until it has reviewed it.
 
-The same app, built twice by the same model from the same prompt. Once here, once in a plain `create-expo-app`.
+The checks catch many mistakes, not all of them, so try each new feature yourself.
 
-|                                  | here, against plain Expo             |
-| -------------------------------- | ------------------------------------ |
-| React work for one keystroke     | **22x fewer re-renders**, 35x faster |
-| clearing a search field          | **10x fewer re-renders**, 19x faster |
-| `react-doctor` score             | **71% higher**                       |
-| blind judge, six questions       | **2x the score**                     |
-| right doc opened before any code | **100%**                             |
+## Does it help?
 
-This is not a library comparison. The apps differ in patterns too, and the last row is where those come from: the
-agent opened the right doc before writing code, every time.
+We asked the same AI to build the same app twice: once with this project, and once with the standard starter.
 
-[Read eval 2](https://github.com/AlshehriAli0/react-agent-stack/blob/fe0c977c1ab7b23d7a35bdbcd75334f24ae22f2e/eval/README.md).
-Both finished apps, both request texts, the frozen key and every script are at that commit, so each number can be
-checked against the code that produced it. [Eval 3](eval/README.md) is in `eval/`.
+|                                              | With this project | Without it |
+| -------------------------------------------- | ----------------- | ---------- |
+| Updating the screen after you type a letter  | **5.5 ms**        | 191 ms     |
+| Updating the screen after you clear a search | **4.6 ms**        | 86 ms      |
+| Automated code health score                  | **96 / 100**      | 56 / 100   |
+| Blind review by another AI                   | **8 / 10**        | 4 / 10     |
 
-## The stack
+For the times, lower is better: 1,000 ms is one second. For the scores, higher is better. This was one test on an
+earlier version, so take it as a good sign, not a promise. [See the full test](https://github.com/AlshehriAli0/react-agent-stack/blob/fe0c977c1ab7b23d7a35bdbcd75334f24ae22f2e/eval/README.md).
 
-Bun · Expo SDK 58 · React Native 0.88 · expo-router · React Compiler · TanStack Query · Legend State · LegendList · Unistyles · Nitro Modules ·
-Nitro Fetch · MMKV · Turbo Image · Plain Text · Keyboard Controller · Reanimated · Worklets · Gesture Handler · @ashstack/lint · @ashstack/fmt · React Doctor · Legend Doctor · Genie
+## Why AI needs the help
 
-The stack uses native modules and narrow state subscriptions. An agent has barely seen some of these libraries, though familiarity is not the deciding
-factor: the chart above measures React, which it has seen more of than anything else. The docs cover both cases, and
-the agent reads the matching topic before it writes.
+[ReactBench](https://reactbench.com) tests AI models on real work with React, the technology behind these apps. As of
+December 2026, the best model gets it right 54% of the time.
 
-## Your project
+All 31 models also added new problems to the code: between 39 and 156 for every 100 tries. Nine in ten were bugs or
+security problems.
 
-```
-src/app/            expo-router screens
-src/components/     themed primitives, the examples the agent copies
-agent-docs/         14 topics, routed by agent-docs/index.md
-oxlint.config.mts   shared ashStack rules and app-specific UI enforcement
-oxfmt.config.mts    shared ashStack formatting
-scripts/verify.ts   the gate
-AGENTS.md           read by Claude Code, Codex and Cursor
-```
+[![New issues added per 100 attempts at React work, for the top-ranked model from each of 11 labs. The lowest is Opus 5.5 with 39 and the highest is Gemini 3.8 Flash with 156.](https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/reactbench-new-issues.svg)](https://reactbench.com/blog)
 
-```bash
-bun ios                # run it
-bun verify             # run the project checks
-bun reviewed           # record the tree as reviewed, once bun verify passes
-bun fix                # autofix lint and formatting
-bun doctor             # react-doctor
-bun legend:doctor      # inspect state and effect diagnostics
-bun compiler:check     # every component the React Compiler bailed on
-bun agent:update       # newest AGENTS.md, docs, skills, scripts, hooks and lint; keeps your edits
-bun genie:hub          # start the Genie dev-tools hub
-bun genie:status       # inspect connected apps
-bun genie:tools        # list available inspection tools
-```
+## Questions
 
-Projects created with 0.1.3 or earlier do not have `bun agent:update`.
+**Is it free?** Yes, and it's open source. You pay for your AI agent, and Apple and Google charge for the developer
+accounts you need to publish.
 
-## This repo
+**Do I need a Mac?** For iPhone apps, yes. For Android apps, you need Android Studio instead.
 
-```
-template/     what lands in your project
-packages/     the @ashstack/create-react-agent CLI
-eval/         the eval: key, scripts, and the finished apps once eval 3 runs
-```
+**Can I add it to an app I already have?** No, it's for starting new apps.
 
-Pre-1.0. Issues welcome. MIT.
+**How do I get newer guides and checks later?** Open the Terminal app in your app's folder and run `bun agent:update`. It
+keeps your changes.
+
+**Something isn't working?** Paste the error into your agent first. If that doesn't fix it,
+[open an issue](https://github.com/AlshehriAli0/react-agent-stack/issues).
+
+---
+
+Developers: how it works, the stack and every command are in
+[the developer guide](https://github.com/AlshehriAli0/react-agent-stack/blob/main/DEVELOPERS.md).

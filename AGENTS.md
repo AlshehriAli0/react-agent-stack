@@ -1,7 +1,7 @@
 # Working on the scaffold
 
 This repository generates projects: everything under `template/` ships to someone else's app, where coding agents
-read it. `README.md` maps the folders.
+read it. `DEVELOPERS.md` maps the folders.
 
 ## Writing for agents is mandatory
 
