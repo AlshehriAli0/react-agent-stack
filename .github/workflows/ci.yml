@@ -118,9 +118,17 @@ jobs:
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
 
       # The gate never starts Metro, so it stays green on a Metro install that cannot
-      # bundle. That shipped for four weeks.
+      # bundle.
       - name: the new project bundles for both platforms
         run: bunx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
+        working-directory: ${{ runner.temp }}/scaffold/demo
+
+      # A cached transform names worklet files that a reinstall deletes.
+      - name: it still bundles after Worklets is reinstalled
+        run: |
+          rm -rf node_modules/react-native-worklets
+          bun install --frozen-lockfile
+          bunx expo export --platform ios --output-dir "$RUNNER_TEMP/export-again"
         working-directory: ${{ runner.temp }}/scaffold/demo
 
       - name: expo-doctor

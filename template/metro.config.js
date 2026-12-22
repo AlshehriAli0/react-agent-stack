@@ -12,8 +12,9 @@ const cacheDir = path.resolve(__dirname, "node_modules/.cache/metro");
 
 config.watchFolders = [...config.watchFolders, workletsDir];
 
-// what: a cache hit skips writing its worklet file, so the cache is per project and goes when those files do.
-if (!fs.existsSync(workletsDir)) fs.rmSync(cacheDir, { recursive: true, force: true });
+// what: a cache hit skips writing its worklet file, and a reinstall leaves only a placeholder in that directory.
+const hasWorklets = fs.existsSync(workletsDir) && fs.readdirSync(workletsDir).some(file => file.endsWith(".js"));
+if (!hasWorklets) fs.rmSync(cacheDir, { recursive: true, force: true });
 config.cacheStores = [new FileStore({ root: cacheDir })];
 
 config.transformer.getTransformOptions = () =>
