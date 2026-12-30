@@ -2,6 +2,13 @@
 
 <img src="https://raw.githubusercontent.com/AlshehriAli0/react-agent-stack/main/.github/assets/header.svg" alt="React Agent Stack: vibe code React Native apps with production-grade performance" width="100%" />
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img alt="npm version" src="https://img.shields.io/npm/v/@ashstack/create-react-agent?color=%23111"></a>
+  <a href="https://www.npmjs.com/package/@ashstack/create-react-agent"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/@ashstack/create-react-agent?color=%23111"></a>
+  <a href="https://github.com/AlshehriAli0/react-agent-stack/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AlshehriAli0/react-agent-stack/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/AlshehriAli0/react-agent-stack/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/npm/l/@ashstack/create-react-agent?color=%23111"></a>
+</p>
+
 **Describe the app you want. Your AI agent builds it for iPhone and Android, and this keeps the agent on track.**
 
 AI-built apps often have hidden bugs or feel slow. This starter gives your agent:
