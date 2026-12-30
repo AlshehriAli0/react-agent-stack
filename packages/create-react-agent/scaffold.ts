@@ -42,7 +42,7 @@ export const STACK_PACKAGES = [
   "react-native-gesture-handler@3.5.1",
   "expo-build-properties@58.0.12",
   "expo-dev-client@58.0.23",
-  "expo-updates@58.0.24",
+  "expo-updates@58.0.25",
 ];
 
 // Everything the default template ships to demonstrate itself. All of it is
